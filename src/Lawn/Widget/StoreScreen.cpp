@@ -111,8 +111,8 @@ StoreScreen::StoreScreen(LawnApp* theApp) : Dialog(nullptr, nullptr, DIALOG_STOR
 	mBackButton->mOverImage = Sexy::IMAGE_STORE_MAINMENUBUTTONHIGHLIGHT;
 	mBackButton->mDownImage = Sexy::IMAGE_STORE_MAINMENUBUTTONDOWN;
 	mBackButton->SetFont(Sexy::FONT_HOUSEOFTERROR20);
-	mBackButton->SetLabelColor(Color(98, 153, 235));
-	mBackButton->SetLabelHiliteColor(Color(167, 192, 235));
+	mBackButton->SetLabelColor(Color(28, 62, 130));
+	mBackButton->SetLabelHiliteColor(Color(16, 40, 100));
 	mBackButton->Resize(366, 512, aMenuImage->mWidth, aMenuImage->mHeight);
 	mBackButton->mTextOffsetX = -7;
 	mBackButton->mTextOffsetY = 1;
@@ -518,7 +518,7 @@ void StoreScreen::Draw(Graphics* g)
 		}
 
 		std::string aPageString = PvzpReplaceNumberString(PvzpReplaceNumberString("[STORE_PAGE]", "{PAGE}", mPage + 1), "{NUM_PAGES}", aNumPages);
-		PvzpDrawString(g, aPageString, STORESCREEN_PAGESTRING_X, STORESCREEN_PAGESTRING_Y, Sexy::FONT_BRIANNETOD12, Color(80, 80, 80), DS_ALIGN_CENTER);
+		PvzpDrawString(g, aPageString, STORESCREEN_PAGESTRING_X, STORESCREEN_PAGESTRING_Y, Sexy::FONT_BRIANNETOD12, Color(215, 215, 215), DS_ALIGN_CENTER);
 	}
 }
 
