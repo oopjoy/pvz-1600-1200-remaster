@@ -38,6 +38,8 @@
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
+#include <unordered_map>
+#include <cctype>
 #include <mutex>
 #include <vector>
 #include <memory>
@@ -179,6 +181,43 @@ static void CopyImageToTexture(GLInterface* theInterface, MemoryImage *img, int 
 	}
 }
 
+static std::string ToLowerAscii(std::string s)
+{
+	for (char& c : s)
+	{
+		if (c >= 'A' && c <= 'Z')
+			c = static_cast<char>(c - 'A' + 'a');
+		else if (c == '\\')
+			c = '/';
+	}
+	return s;
+}
+
+static const std::unordered_map<std::string, std::filesystem::path>& GetHd2xIndex(const std::filesystem::path& baseDir)
+{
+	static std::unordered_map<std::string, std::filesystem::path> sIndex;
+	static bool sInitialized = false;
+	if (!sInitialized)
+	{
+		sInitialized = true;
+		const std::filesystem::path hdRoot = baseDir / "hd2x";
+		std::error_code ec;
+		if (std::filesystem::is_directory(hdRoot, ec))
+		{
+			for (const auto& entry : std::filesystem::recursive_directory_iterator(hdRoot, ec))
+			{
+				if (ec) break;
+				if (!entry.is_regular_file(ec)) continue;
+				std::filesystem::path relP = std::filesystem::relative(entry.path(), hdRoot, ec);
+				if (ec) continue;
+				std::string key = ToLowerAscii(Sexy::PathToU8(relP));
+				sIndex.emplace(std::move(key), entry.path());
+			}
+		}
+	}
+	return sIndex;
+}
+
 static std::unique_ptr<ImageLib::Image> TryLoadHd2xImage(const MemoryImage* theImage, int theMaxTex)
 {
 	if (!theImage || theImage->mHd2xPath.empty() || theImage->mWidth <= 0 || theImage->mHeight <= 0)
@@ -211,17 +250,25 @@ static std::unique_ptr<ImageLib::Image> TryLoadHd2xImage(const MemoryImage* theI
 	const std::filesystem::path relNoExt = relPath.parent_path() / relPath.stem();
 	const std::string relNoExtU8 = Sexy::PathToU8(relNoExt);
 
-	const std::array<std::filesystem::path, 3> candidates = {
-		baseDir / "hd2x" / Sexy::PathFromU8(relNoExtU8 + ".png"),
-		baseDir / "hd2x" / Sexy::PathFromU8(relNoExtU8 + ".jpg"),
-		baseDir / "hd2x" / relPath,
+	const std::array<std::string, 3> relCandidates = {
+		relNoExtU8 + ".png",
+		relNoExtU8 + ".jpg",
+		rel,
 	};
 
-	for (const auto& cand : candidates)
+	const auto& hdIndex = GetHd2xIndex(baseDir);
+
+	for (const auto& relCand : relCandidates)
 	{
+		std::filesystem::path cand = baseDir / "hd2x" / Sexy::PathFromU8(relCand);
 		std::error_code ec;
 		if (!std::filesystem::exists(cand, ec) || !std::filesystem::is_regular_file(cand, ec))
-			continue;
+		{
+			auto it = hdIndex.find(ToLowerAscii(relCand));
+			if (it == hdIndex.end())
+				continue;
+			cand = it->second;
+		}
 
 		const std::string candU8 = Sexy::PathToU8(cand);
 		std::unique_ptr<ImageLib::Image> img(ImageLib::GetImage(candU8, false));
