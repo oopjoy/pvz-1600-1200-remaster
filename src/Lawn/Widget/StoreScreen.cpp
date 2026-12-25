@@ -421,19 +421,19 @@ void StoreScreen::DrawItem(Graphics* g, int theItemPosition, StoreItem theItemTy
 	}
 	if (IsComingSoon(theItemType))
 	{
-		Rect aRect(aPosX, aPosY, 60, 70);
+		Rect aRect(aPosX - 9, aPosY, 64, 70);
 		if (theItemType == STORE_ITEM_PLANT_TWINSUNFLOWER || theItemType == STORE_ITEM_PACKET_UPGRADE)
 		{
 			aRect.mX -= 4;
 		}
 		// STORE_USE_*_IMAGE_LABEL not checked: no localized image, always draw text.
-		PvzpDrawStringWrapped(g, "[COMING_SOON]", aRect, Sexy::FONT_HOUSEOFTERROR16, Color(255, 0, 0), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+		PvzpDrawStringWrapped(g, "[COMING_SOON]", aRect, Sexy::FONT_BRIANNETOD12, Color(235, 30, 30), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
 	}
 	else if (IsItemSoldOut(theItemType))
 	{
-		Rect aRect(aPosX, aPosY, 50, 70);
+		Rect aRect(aPosX - 6, aPosY, 58, 70);
 		// STORE_USE_*_IMAGE_LABEL not checked: no localized image, always draw text.
-		PvzpDrawStringWrapped(g, "[SOLD_OUT]", aRect, Sexy::FONT_HOUSEOFTERROR16, Color(255, 0, 0), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+		PvzpDrawStringWrapped(g, "[SOLD_OUT]", aRect, Sexy::FONT_BRIANNETOD12, Color(235, 30, 30), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
 	}
 	else if (mMouseOverItem == theItemType)
 	{

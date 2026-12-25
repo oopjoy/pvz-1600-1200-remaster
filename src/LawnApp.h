@@ -131,6 +131,7 @@ public:
 	bool							mSuperMowerMode;
 	bool							mFutureMode;
 	bool							mPinataMode;
+	bool							mIs95Mode;
 	bool							mDanceMode;
 	bool							mDaisyMode;
 	bool							mSukhbirMode;

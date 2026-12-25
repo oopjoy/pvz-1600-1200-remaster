@@ -87,6 +87,7 @@ void MemoryImage::BitsChanged()
 	mBitsChanged = true;
 	mBitsChangedCount++;
 	mFilePath.clear();
+	mHd2xPath.clear();
 
 	mNativeAlphaData.reset();
 	mRLAlphaData.reset();

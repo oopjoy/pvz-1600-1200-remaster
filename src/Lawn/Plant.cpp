@@ -344,7 +344,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		if (IsInPlay())
 		{
 			aBodyReanim->AssignRenderGroupToTrack("anim_glow", RENDER_GROUP_HIDDEN);
-			mStateCountdown = 1500;
+			mStateCountdown = mApp->mIs95Mode ? 1000 : 1500;
 		}
 		else
 		{
@@ -386,7 +386,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 			aBodyReanim->SetFramesForLayer("anim_bigidle");
 
 		mState = PlantState::STATE_SUNSHROOM_SMALL;
-		mStateCountdown = 12000;
+		mStateCountdown = mApp->mIs95Mode ? 6000 : 12000;
 
 		break;
 	}
@@ -1819,7 +1819,7 @@ void Plant::UpdateChomper()
 			}
 
 			mState = PlantState::STATE_CHOMPER_DIGESTING;
-			mStateCountdown = 4000;
+			mStateCountdown = mApp->mIs95Mode ? 2800 : 4000;
 		}
 	}
 	else if (mState == PlantState::STATE_CHOMPER_DIGESTING)
@@ -2089,7 +2089,7 @@ void Plant::UpdateMagnetShroom()
 					continue;
 			}
 			else if (!(aZombie->mHelmType == HelmType::HELMTYPE_PAIL ||
-				aZombie->mHelmType == HelmType::HELMTYPE_FOOTBALL ||
+				(!mApp->mIs95Mode && aZombie->mHelmType == HelmType::HELMTYPE_FOOTBALL) ||
 				aZombie->mShieldType == ShieldType::SHIELDTYPE_DOOR ||
 				aZombie->mShieldType == ShieldType::SHIELDTYPE_LADDER ||
 				aZombie->mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_RUNNING))
@@ -3229,7 +3229,15 @@ void Plant::UpdateShooting()
 	}
 	else if (mSeedType == SeedType::SEED_GATLINGPEA)
 	{
-		if (mShootingCounter == 18 || mShootingCounter == 35 || mShootingCounter == 51 || mShootingCounter == 68)
+		if (mApp->mIs95Mode)
+		{
+			if (mShootingCounter == 16 || mShootingCounter == 32 || mShootingCounter == 48 ||
+				mShootingCounter == 64 || mShootingCounter == 80 || mShootingCounter == 96)
+			{
+				Fire(nullptr, mRow, PlantWeapon::WEAPON_PRIMARY);
+			}
+		}
+		else if (mShootingCounter == 18 || mShootingCounter == 35 || mShootingCounter == 51 || mShootingCounter == 68)
 		{
 			Fire(nullptr, mRow, PlantWeapon::WEAPON_PRIMARY);
 		}
@@ -4269,6 +4277,20 @@ void Plant::BlowAwayFliers()
 			{
 				aZombie->mBlowingAway = true;
 			}
+			else if (mApp->mIs95Mode && aZombie->IsOnBoard() && !aZombie->mMindControlled &&
+				aZombie->mZombieType != ZombieType::ZOMBIE_BOSS &&
+				aZombie->EffectedByDamage(GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY)))
+			{
+				if (aZombie->mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE)
+				{
+					aZombie->DropHelm(0U);
+				}
+				aZombie->TakeDamage(20, 0U);
+				if (!aZombie->IsDeadOrDying())
+				{
+					aZombie->ApplyChill(false);
+				}
+			}
 		}
 	}
 
@@ -4342,7 +4364,34 @@ void Plant::DoSpecial()
 		mBoard->DoFwoosh(mRow);
 		mBoard->ShakeBoard(3, -4);
 
-		BurnRow(mRow);
+		if (mApp->mIs95Mode)
+		{
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aZombie->mDead || aZombie->IsDeadOrDying())
+					continue;
+				if ((aZombie->mZombieType == ZombieType::ZOMBIE_BOSS || aZombie->mRow == mRow) && aZombie->EffectedByDamage(aDamageRangeFlags))
+				{
+					aZombie->TakeDamage(1200, 18U);
+					if (!aZombie->IsDeadOrDying())
+					{
+						aZombie->ApplyChill(false);
+					}
+				}
+			}
+			for (GridItem* aGridItem : mBoard->mGridItems)
+			{
+				if (!aGridItem->mDead && aGridItem->mGridY == mRow && aGridItem->mGridItemType == GridItemType::GRIDITEM_LADDER)
+					aGridItem->GridItemDie();
+			}
+			Zombie* aBossZombie = mBoard->GetBossZombie();
+			if (aBossZombie && aBossZombie->mFireballRow == mRow)
+				aBossZombie->BossDestroyIceballInRow();
+		}
+		else
+		{
+			BurnRow(mRow);
+		}
 		mBoard->mIceTimer[mRow] = 20;
 
 		Die();
@@ -4375,7 +4424,9 @@ void Plant::DoSpecial()
 		aPosY = mY + mHeight / 2;
 
 		mApp->PlaySample(SOUND_POTATO_MINE);
-		if (mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, 60, 0, false, aDamageRangeFlags) >= 1)
+		const int aRadius = mApp->mIs95Mode ? 115 : 60;
+		const int aRowRange = mApp->mIs95Mode ? 1 : 0;
+		if (mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, aRadius, aRowRange, false, aDamageRangeFlags) >= 1)
 			ReportAchievement::GiveAchievement(mApp, Spudow, true);
 
 		int aRenderPosition = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_PARTICLE, mRow, 0);
@@ -5021,16 +5072,22 @@ int Plant::GetCost(SeedType theSeedType, SeedType theImitaterType)
 	case SeedType::SEED_ZOMBIE_IMP:                 return 50;
 	default:
 	{
-		if (theSeedType == SeedType::SEED_IMITATER && theImitaterType != SeedType::SEED_NONE)
+		const SeedType aEffectiveType = (theSeedType == SeedType::SEED_IMITATER && theImitaterType != SeedType::SEED_NONE) ? theImitaterType : theSeedType;
+		if (gLawnApp && gLawnApp->mIs95Mode)
 		{
-			const PlantDefinition& aPlantDef = GetPlantDefinition(theImitaterType);
-			return aPlantDef.mSeedCost;
+			switch (aEffectiveType)
+			{
+			case SeedType::SEED_POTATOMINE:  return 50;
+			case SeedType::SEED_TALLNUT:     return 175;
+			case SeedType::SEED_GRAVEBUSTER: return 50;
+			case SeedType::SEED_HYPNOSHROOM: return 100;
+			case SeedType::SEED_BLOVER:      return 200;
+			case SeedType::SEED_GATLINGPEA:  return 450;
+			default: break;
+			}
 		}
-		else
-		{
-			const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
-			return aPlantDef.mSeedCost;
-		}
+		const PlantDefinition& aPlantDef = GetPlantDefinition(aEffectiveType);
+		return aPlantDef.mSeedCost;
 	}
 	}
 }
@@ -5173,14 +5230,14 @@ Rect Plant::GetPlantAttackRect(PlantWeapon thePlantWeapon)
 	{
 	case SeedType::SEED_LEFTPEATER:     aRect = Rect(0,             mY,             mX,                 mHeight);               break;
 	case SeedType::SEED_SQUASH:         aRect = Rect(mX + 20,       mY,             mWidth - 35,        mHeight);               break;
-	case SeedType::SEED_CHOMPER:        aRect = Rect(mX + 80,       mY,             40,                 mHeight);               break;
+	case SeedType::SEED_CHOMPER:        aRect = Rect(mX + 80,       mY,             mApp->mIs95Mode ? 120 : 40, mHeight); break;
 	case SeedType::SEED_SPIKEWEED:
 	case SeedType::SEED_SPIKEROCK:      aRect = Rect(mX + 20,       mY,             mWidth - 50,        mHeight);               break;
 	case SeedType::SEED_POTATOMINE:     aRect = Rect(mX,            mY,             mWidth - 25,        mHeight);               break;
 	case SeedType::SEED_TORCHWOOD:      aRect = Rect(mX + 50,       mY,             30,                 mHeight);               break;
 	case SeedType::SEED_PUFFSHROOM:
 	case SeedType::SEED_SEASHROOM:      aRect = Rect(mX + 60,       mY,             230,                mHeight);               break;
-	case SeedType::SEED_FUMESHROOM:     aRect = Rect(mX + 60,       mY,             340,                mHeight);               break;
+	case SeedType::SEED_FUMESHROOM:     aRect = Rect(mX + 60,       mY,             mApp->mIs95Mode ? BOARD_WIDTH : 340, mHeight); break;
 	case SeedType::SEED_GLOOMSHROOM:    aRect = Rect(mX - 80,       mY - 80,        240,                240);                   break;
 	case SeedType::SEED_TANGLEKELP:     aRect = Rect(mX,            mY,             mWidth,             mHeight);               break;
 	case SeedType::SEED_CATTAIL:        aRect = Rect(-BOARD_WIDTH,  -BOARD_HEIGHT,  BOARD_WIDTH * 2,    BOARD_HEIGHT * 2);      break;

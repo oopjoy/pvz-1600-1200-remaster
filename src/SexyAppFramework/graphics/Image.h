@@ -80,6 +80,7 @@ class Image
 public:
 	bool					mDrawn;
 	std::string				mFilePath;
+	std::string				mHd2xPath;
 	int						mWidth;
 	int						mHeight;
 

@@ -43,6 +43,7 @@
 #include <tuple>
 #include <format>
 #include "FileSystem.h"
+#include "graphics/ImageFont.h"
 
 #include <SDL3/SDL.h>
 
@@ -366,6 +367,7 @@ SexyAppBase::~SexyAppBase()
 	Shutdown();
 
 	WaitForLoadingThread();
+	ClearTtfFallbackCache();
 
 	DialogMap::iterator aDialogItr = mDialogMap.begin();
 	while (aDialogItr != mDialogMap.end())
@@ -3050,6 +3052,7 @@ Sexy::MemoryImage* SexyAppBase::GetImage(const std::string& theFileName, bool co
 	const int aHeight = aLoadedImage->GetHeight();
 	anImage->AdoptBits(std::move(aLoadedImage->mBits), aWidth, aHeight, commitBits);
 	anImage->mFilePath = theFileName;
+	anImage->mHd2xPath = theFileName;
 	anImage->mAlphaComposeColor = theAlphaComposeColor;
 #ifdef PVZP_LOW_MEMORY
 	anImage->mPurgeBits = true;

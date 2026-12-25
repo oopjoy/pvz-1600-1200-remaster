@@ -37,26 +37,26 @@
 Rect aBackButtonRect = { 120, 35, 130, 80 };
 
 constinit const AchievementItem gAchievementList[MAX_ACHIEVEMENTS] = {
-	{ "Home Lawn Security", "Complete Adventure Mode." },
-	{ "Nobel Peas Prize", "Get the golden sunflower trophy." },
-	{ "Better Off Dead", "Get to a streak of 10 in I, Zombie Endless" },
-	{ "China Shop", "Get to a streak of 15 in Vasebreaker Endless" },
-	{ "SPUDOW!", "Blow up a zombie using a Potato Mine." },
-	{ "Explodonator", "Take out 10 full-sized zombies with a single Cherry Bomb." },
-	{ "Morticulturalist", "Collect all 49 plants (including plants from Crazy Dave's shop)." },
-	{ "Don't Pea in the Pool", "Complete a daytime pool level without using pea shooters of any kind." },
-	{ "Roll Some Heads", "Bowl over 5 zombies with a single Wall-Nut." },
-	{ "Grounded", "Defeat a normal roof level without using any catapult plants." },
-	{ "Zombologist", "Discover the Yeti zombie." },
-	{ "Penny Pincher", "Pick up 30 coins in a row on a single level without letting any disappear." },
-	{ "Sunny Days", "Get 8000 sun during a single level." },
-	{ "Popcorn Party", "Defeat 2 Gargantuars with Corn Cob missiles in a single level." },
-	{ "Good Morning", "Complete a daytime level by planting only Mushrooms and Coffee Beans." },
-	{ "No Fungus Among Us", "Complete a nighttime level without planting any Mushrooms." },
-	{ "Beyond the Grave", "Beat all 20 mini games." },
-	{ "Immortal", "Survive 20 waves of pure zombie ferocity." },
-	{ "Towering Wisdom", "Grow the Tree of Wisdom to 100 feet." },
-	{ "Mustache Mode", "Enable Mustache Mode" }
+	{ "庭院保卫战", "完成冒险模式。" },
+	{ "最佳豌豆奖", "获得金色向日葵奖杯。" },
+	{ "死得其所", "在“我是僵尸无尽版”中达成 10 连胜。" },
+	{ "砸瓶高手", "在“砸罐子无尽版”中达成 15 连胜。" },
+	{ "爆炸先锋！", "使用土豆雷炸掉一只僵尸。" },
+	{ "爆破专家", "用一颗樱桃炸弹炸飞 10 只标准体型的僵尸。" },
+	{ "园艺大师", "收集全部 49 种植物（含戴夫商店购买）。" },
+	{ "泳池无豌豆", "不使用任何豌豆类植物完成一关白天泳池关卡。" },
+	{ "保龄球之王", "用一颗坚果保龄球连续撞倒 5 只僵尸。" },
+	{ "脚踏实地", "不使用任何投手类植物完成一关普通屋顶关卡。" },
+	{ "僵尸学家", "发现神秘的雪人僵尸。" },
+	{ "一分不差", "在同一关卡连续拾取 30 枚硬币且没有消失。" },
+	{ "阳光满地", "在单个关卡内收集 8000 阳光。" },
+	{ "爆米花派对", "在单个关卡内用玉米加农炮消灭 2 只巨人僵尸。" },
+	{ "早安蘑菇", "仅使用蘑菇与咖啡豆完成一关白天关卡。" },
+	{ "无菇之夜", "不使用任何蘑菇完成一关黑夜关卡。" },
+	{ "越过坟墓", "通关全部 20 个迷你游戏。" },
+	{ "无敌传说", "在无尽生存模式中坚持 20 波。" },
+	{ "智慧参天", "将智慧树培育成 100 英尺高。" },
+	{ "胡子模式", "开启胡子模式（输入 mustache）。" }
 };
 
 AchievementsWidget::AchievementsWidget(LawnApp* theApp) {
@@ -228,7 +228,7 @@ void ReportAchievement::GiveAchievement(LawnApp* theApp, int theAchievement, boo
 		return;
 
 	std::string aAchievementName = theApp->GetString(gAchievementList[theAchievement].name, gAchievementList[theAchievement].name);
-	std::string aMessage = theApp->GetFormattedString("%s Achievement!", "%s Achievement!", aAchievementName.c_str());
+	std::string aMessage = theApp->GetFormattedString("%s Achievement!", "已获得成就：%s", aAchievementName.c_str());
 
 	if (theApp->mBoard) {
 		theApp->mBoard->DisplayAdvice(aMessage, MESSAGE_STYLE_ACHIEVEMENT, AdviceType::ADVICE_NONE);

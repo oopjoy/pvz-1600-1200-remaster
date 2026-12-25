@@ -369,6 +369,20 @@ void ReanimationCreateAtlas(ReanimatorDefinition* theDefinition, ReanimationType
 	if (theDefinition->mReanimAtlas != nullptr || TestBit(aParam.mReanimParamFlags, ReanimFlags::REANIM_NO_ATLAS))
 		return;
 
+	// Skip atlas packing for reanimations that ship hd2x/ textures so individual 2x GPU textures are sampled.
+	if (theReanimationType == ReanimationType::REANIM_SELECTOR_SCREEN ||
+		theReanimationType == ReanimationType::REANIM_LAWNMOWER ||
+		theReanimationType == ReanimationType::REANIM_POOL_CLEANER ||
+		theReanimationType == ReanimationType::REANIM_ROOF_CLEANER ||
+		theReanimationType == ReanimationType::REANIM_ZOMBIES_WON ||
+		theReanimationType == ReanimationType::REANIM_BOSS ||
+		theReanimationType == ReanimationType::REANIM_PEASHOOTER ||
+		theReanimationType == ReanimationType::REANIM_SUNFLOWER ||
+		theReanimationType == ReanimationType::REANIM_SUN ||
+		theReanimationType == ReanimationType::REANIM_COIN_SILVER ||
+		theReanimationType == ReanimationType::REANIM_COIN_GOLD)
+		return;
+
 	PerfTimer aTimer;
 	aTimer.Start();
 	ReanimAtlas* aAtlas = new ReanimAtlas();

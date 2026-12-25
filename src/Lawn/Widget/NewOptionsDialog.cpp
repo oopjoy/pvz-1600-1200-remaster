@@ -18,7 +18,16 @@
  * You should have received a copy of the GNU Lesser General Public License
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
+#include <filesystem>
+#include <fstream>
 #include <memory>
+
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
 
 #include "../Board.h"
 #include "GameButton.h"
@@ -31,11 +40,166 @@
 #include "NewOptionsDialog.h"
 #include "../../ConstEnums.h"
 #include "../../PvzpLib/PvzpFoley.h"
+#include "../../SexyAppFramework/FileSystem.h"
 #include "widget/Slider.h"
 #include "widget/Checkbox.h"
 #include "../../PvzpLib/PvzpStringFile.h"
 
 using namespace Sexy;
+
+namespace
+{
+bool IsChineseLanguageActive(const std::filesystem::path& theResDir)
+{
+	std::error_code ec;
+	if (std::filesystem::is_directory(theResDir / "hd2x" / "data", ec))
+		return true;
+	if (std::filesystem::is_directory(theResDir / "hd2x" / "data_zh", ec))
+		return false;
+
+	std::ifstream aIn(theResDir / "properties" / "pvz-portable.xml", std::ios::binary);
+	if (aIn)
+	{
+		std::string aContent((std::istreambuf_iterator<char>(aIn)), std::istreambuf_iterator<char>());
+		if (aContent.find("OPTIONS_MUSIC_LABEL") != std::string::npos && aContent.find("\xE9\x9F\xB3\xE4\xB9\x90") != std::string::npos)
+			return true;
+	}
+	return false;
+}
+
+bool ApplyLanguageSwitch(const std::filesystem::path& theResDir, bool theToChinese, std::string& outError)
+{
+	std::error_code ec;
+	if (std::filesystem::is_regular_file(theResDir / "main.pak", ec))
+	{
+		outError = theToChinese
+			? "检测到 main.pak，请使用 switch_lang.py 或拆包后切换。"
+			: "main.pak detected. Please use switch_lang.py or unpack it first.";
+		return false;
+	}
+
+	const std::filesystem::path aLangDir = theResDir / "lang" / (theToChinese ? "zh" : "en");
+	const std::filesystem::path aSrcData = aLangDir / "data";
+	const std::filesystem::path aSrcStrings = aLangDir / "LawnStrings.txt";
+	const std::filesystem::path aSrcXml = aLangDir / "pvz-portable.xml";
+	if (!std::filesystem::is_directory(aSrcData, ec) ||
+		!std::filesystem::is_regular_file(aSrcStrings, ec) ||
+		!std::filesystem::is_regular_file(aSrcXml, ec))
+	{
+		outError = theToChinese
+			? "缺少 lang/zh 语言包文件。"
+			: "Missing lang/en language pack files.";
+		return false;
+	}
+
+	// Copy into a temporary sibling directory first so we never leave data/ half-deleted.
+	const std::filesystem::path aDstData = theResDir / "data";
+	const std::filesystem::path aTmpData = theResDir / "data_lang_tmp";
+	std::filesystem::remove_all(aTmpData, ec);
+	ec.clear();
+	std::filesystem::copy(aSrcData, aTmpData, std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing, ec);
+	if (ec)
+	{
+		std::error_code cleanupEc;
+		std::filesystem::remove_all(aTmpData, cleanupEc);
+		outError = "Failed to copy language data: " + ec.message();
+		return false;
+	}
+
+	const std::filesystem::path aOldData = theResDir / "data_lang_old";
+	std::filesystem::remove_all(aOldData, ec);
+	ec.clear();
+	bool aHadOldData = std::filesystem::exists(aDstData, ec);
+	if (aHadOldData)
+	{
+		std::filesystem::rename(aDstData, aOldData, ec);
+		if (ec)
+		{
+			std::error_code cleanupEc;
+			std::filesystem::remove_all(aTmpData, cleanupEc);
+			outError = "Failed to replace data/: " + ec.message();
+			return false;
+		}
+	}
+
+	std::filesystem::rename(aTmpData, aDstData, ec);
+	if (ec)
+	{
+		if (aHadOldData)
+		{
+			std::error_code rollbackEc;
+			std::filesystem::rename(aOldData, aDstData, rollbackEc);
+		}
+		outError = "Failed to activate new data/: " + ec.message();
+		return false;
+	}
+	if (aHadOldData)
+	{
+		std::error_code cleanupEc;
+		std::filesystem::remove_all(aOldData, cleanupEc);
+	}
+
+	std::filesystem::copy_file(aSrcStrings, theResDir / "properties" / "LawnStrings.txt", std::filesystem::copy_options::overwrite_existing, ec);
+	if (ec)
+	{
+		outError = "Failed to copy LawnStrings.txt: " + ec.message();
+		return false;
+	}
+	std::filesystem::copy_file(aSrcXml, theResDir / "properties" / "pvz-portable.xml", std::filesystem::copy_options::overwrite_existing, ec);
+	if (ec)
+	{
+		outError = "Failed to copy pvz-portable.xml: " + ec.message();
+		return false;
+	}
+
+	const std::filesystem::path aHdZh = theResDir / "hd2x" / "data";
+	const std::filesystem::path aHdZhOff = theResDir / "hd2x" / "data_zh";
+	if (!theToChinese && std::filesystem::is_directory(aHdZh, ec))
+	{
+		std::filesystem::rename(aHdZh, aHdZhOff, ec);
+	}
+	else if (theToChinese && std::filesystem::is_directory(aHdZhOff, ec) && !std::filesystem::is_directory(aHdZh, ec))
+	{
+		std::filesystem::rename(aHdZhOff, aHdZh, ec);
+	}
+
+	return true;
+}
+
+bool RelaunchSelf()
+{
+#ifdef _WIN32
+	wchar_t aExePath[MAX_PATH] = {};
+	DWORD aLen = GetModuleFileNameW(nullptr, aExePath, MAX_PATH);
+	if (aLen == 0 || aLen >= MAX_PATH)
+		return false;
+
+	std::filesystem::path aDir = std::filesystem::path(aExePath).parent_path();
+	STARTUPINFOW aSi = {};
+	aSi.cb = sizeof(aSi);
+	PROCESS_INFORMATION aPi = {};
+	BOOL aOk = CreateProcessW(
+		aExePath,
+		nullptr,
+		nullptr,
+		nullptr,
+		FALSE,
+		0,
+		nullptr,
+		aDir.c_str(),
+		&aSi,
+		&aPi
+	);
+	if (!aOk)
+		return false;
+	CloseHandle(aPi.hThread);
+	CloseHandle(aPi.hProcess);
+	return true;
+#else
+	return false;
+#endif
+}
+} // namespace
 
 NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
 	Dialog(nullptr, nullptr, Dialogs::DIALOG_NEWOPTIONS, true, "Options", "", "", Dialog::BUTTONS_NONE)
@@ -46,6 +210,16 @@ NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
 	mAlmanacButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Almanac, this, "[VIEW_ALMANAC_BUTTON]");
 	mRestartButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Restart, this, "[RESTART_LEVEL]");
 	mBackToMainButton = MakeButton(NewOptionsDialog::NewOptionsDialog_MainMenu, this, "[MAIN_MENU_BUTTON]");
+	std::filesystem::path aResDir = PathFromU8(GetResourceFolder());
+	if (aResDir.empty()) aResDir = std::filesystem::current_path();
+	const bool aIsChinese = IsChineseLanguageActive(aResDir);
+	mLanguageButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Language, this, aIsChinese ? "切换英文" : "Switch to 中文");
+	mLanguageButton->SetVisible(mFromGameSelector);
+	const char* aRuleLabel = aIsChinese
+		? (mApp->mIs95Mode ? "规则：95版" : "规则：原版")
+		: (mApp->mIs95Mode ? "Mode: 95 Ed." : "Mode: Classic");
+	mRule95Button = MakeButton(NewOptionsDialog::NewOptionsDialog_Rule95, this, aRuleLabel);
+	mRule95Button->SetVisible(mFromGameSelector);
 
 	mBackToGameButton = MakeNewButton(
 		Dialog::ID_OK,
@@ -124,6 +298,8 @@ void NewOptionsDialog::AddedToManager(Sexy::WidgetManager* theWidgetManager)
 	Dialog::AddedToManager(theWidgetManager);
 	AddWidget(mAlmanacButton.get());
 	AddWidget(mRestartButton.get());
+	AddWidget(mLanguageButton.get());
+	AddWidget(mRule95Button.get());
 	AddWidget(mBackToMainButton.get());
 	AddWidget(mMusicVolumeSlider.get());
 	AddWidget(mSfxVolumeSlider.get());
@@ -142,6 +318,8 @@ void NewOptionsDialog::RemovedFromManager(Sexy::WidgetManager* theWidgetManager)
 	RemoveWidget(mHardwareAccelerationCheckbox.get());
 	RemoveWidget(mBackToMainButton.get());
 	RemoveWidget(mBackToGameButton.get());
+	RemoveWidget(mLanguageButton.get());
+	RemoveWidget(mRule95Button.get());
 	RemoveWidget(mRestartButton.get());
 }
 
@@ -154,16 +332,10 @@ void NewOptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
 	mFullscreenCheckbox->Resize(284, 206, 46, 45);
 	mAlmanacButton->Resize(107, 241, 209, 46);
 	mRestartButton->Resize(mAlmanacButton->mX, mAlmanacButton->mY + 43, 209, 46);
+	mLanguageButton->Resize(mAlmanacButton->mX, mAlmanacButton->mY, 209, 46);
+	mRule95Button->Resize(mAlmanacButton->mX, mAlmanacButton->mY + 43, 209, 46);
 	mBackToMainButton->Resize(mRestartButton->mX, mRestartButton->mY + 43, 209, 46);
 	mBackToGameButton->Resize(30, 381, mBackToGameButton->mWidth, mBackToGameButton->mHeight);
-
-	if (mFromGameSelector)
-	{
-		mMusicVolumeSlider->mY += 5;
-		mSfxVolumeSlider->mY += 10;
-		mHardwareAccelerationCheckbox->mY += 15;
-		mFullscreenCheckbox->mY += 20;
-	}
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
 	{
@@ -179,13 +351,6 @@ void NewOptionsDialog::Draw(Sexy::Graphics* g)
 	int aSfxOffset = 0;
 	int a3DAccelOffset = 0;
 	int aFullScreenOffset = 0;
-	if (mFromGameSelector)
-	{
-		aMusicOffset = 5;
-		aSfxOffset = 10;
-		a3DAccelOffset = 15;
-		aFullScreenOffset = 20;
-	}
 	Sexy::Color aTextColor(107, 109, 145);
 
 	int aSliderLabelsX = mApp->GetInteger("OPTION_DLG_SLIDER_LABELS_OFFSET_X", 186);
@@ -381,6 +546,74 @@ void NewOptionsDialog::ButtonDepress(int theId)
 				mApp->PreNewGame(mApp->mGameMode, false);
 			}
 		}
+		break;
+	}
+
+	case NewOptionsDialog::NewOptionsDialog_Language:
+	{
+		std::filesystem::path aResDir = PathFromU8(GetResourceFolder());
+		if (aResDir.empty()) aResDir = std::filesystem::current_path();
+		const bool aCurrentChinese = IsChineseLanguageActive(aResDir);
+		const bool aToChinese = !aCurrentChinese;
+
+		LawnDialog* aDialog = static_cast<LawnDialog*>(mApp->DoDialog(
+			Dialogs::DIALOG_INFO,
+			true,
+			aCurrentChinese ? "切换英文" : "Switch Language",
+			aCurrentChinese ? "切换到英文需要重启游戏，\n是否立即重启？" : "Switching to Chinese requires\nrestarting the game.\nRestart now?",
+			"",
+			Dialog::BUTTONS_YES_NO
+		));
+		aDialog->mLawnYesButton->mLabel = aCurrentChinese ? "确定" : "Restart";
+		aDialog->mLawnNoButton->mLabel = aCurrentChinese ? "取消" : "Cancel";
+
+		if (aDialog->WaitForResult(true) == Dialog::ID_YES)
+		{
+			std::string aError;
+			if (!ApplyLanguageSwitch(aResDir, aToChinese, aError))
+			{
+				mApp->DoDialog(
+					Dialogs::DIALOG_INFO,
+					true,
+					aCurrentChinese ? "切换失败" : "Switch Failed",
+					aError,
+					"[DIALOG_BUTTON_OK]",
+					Dialog::BUTTONS_FOOTER
+				);
+				break;
+			}
+
+			mApp->WriteToRegistry();
+			mApp->WriteCurrentUserConfig();
+			if (RelaunchSelf())
+			{
+				mApp->Shutdown();
+			}
+			else
+			{
+				mApp->DoDialog(
+					Dialogs::DIALOG_INFO,
+					true,
+					aCurrentChinese ? "切换成功" : "Language Switched",
+					aCurrentChinese ? "请手动重新启动游戏生效。" : "Please restart the game manually.",
+					"[DIALOG_BUTTON_OK]",
+					Dialog::BUTTONS_FOOTER
+				);
+			}
+		}
+		break;
+	}
+
+	case NewOptionsDialog::NewOptionsDialog_Rule95:
+	{
+		mApp->mIs95Mode = !mApp->mIs95Mode;
+		mApp->WriteToRegistry();
+		std::filesystem::path aResDir = PathFromU8(GetResourceFolder());
+		if (aResDir.empty()) aResDir = std::filesystem::current_path();
+		const bool aIsChinese = IsChineseLanguageActive(aResDir);
+		mRule95Button->SetLabel(aIsChinese
+			? (mApp->mIs95Mode ? "规则：95版" : "规则：原版")
+			: (mApp->mIs95Mode ? "Mode: 95 Ed." : "Mode: Classic"));
 		break;
 	}
 

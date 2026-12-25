@@ -28,13 +28,157 @@
 #include "SexyAppBase.h"
 #include "MemoryImage.h"
 #include "FileSystem.h"
+#include "misc/Log.h"
+#include <SDL3/SDL.h>
 #include <algorithm>
+#include <array>
+#include <filesystem>
+#include <fstream>
 #include <mutex>
 #include <format>
 #include <memory>
+#include <unordered_map>
 #include <utility>
 
+#define STB_TRUETYPE_IMPLEMENTATION
+#include "graphics/stb_truetype.h"
+
 using namespace Sexy;
+
+namespace
+{
+struct TtfGlyphEntry
+{
+	std::unique_ptr<MemoryImage> mImage;
+	int mAdvance2x = 0;
+	int mOffsetX2x = 0;
+	int mOffsetY2x = 0;
+	int mW = 0;
+	int mH = 0;
+};
+
+struct TtfFallbackFont
+{
+	bool mTriedInit = false;
+	bool mLoaded = false;
+	std::vector<unsigned char> mFontBuf;
+	stbtt_fontinfo mInfo{};
+	std::unordered_map<uint64_t, TtfGlyphEntry> mCache;
+	std::mutex mMutex;
+
+	bool EnsureInit()
+	{
+		if (mTriedInit) return mLoaded;
+		mTriedInit = true;
+
+		std::filesystem::path baseDir;
+		if (const char* sdlBase = SDL_GetBasePath())
+			baseDir = Sexy::PathFromU8(sdlBase);
+		else
+			baseDir = std::filesystem::current_path();
+
+		const std::array<std::filesystem::path, 2> candidates = {
+			baseDir / "fonts" / "fzse_gbk.ttf",
+			baseDir / "fzse_gbk.ttf",
+		};
+		for (const auto& p : candidates)
+		{
+			std::error_code ec;
+			if (!std::filesystem::exists(p, ec) || !std::filesystem::is_regular_file(p, ec))
+				continue;
+			std::ifstream ifs(p, std::ios::binary | std::ios::ate);
+			if (!ifs) continue;
+			std::streamsize sz = ifs.tellg();
+			if (sz <= 0) continue;
+			ifs.seekg(0, std::ios::beg);
+			mFontBuf.resize(static_cast<size_t>(sz));
+			if (!ifs.read(reinterpret_cast<char*>(mFontBuf.data()), sz))
+				continue;
+			if (stbtt_InitFont(&mInfo, mFontBuf.data(), 0))
+			{
+				mLoaded = true;
+				Sexy::LogInfoLn("[ttf-fallback] loaded {}", Sexy::PathToU8(p));
+				break;
+			}
+		}
+		return mLoaded;
+	}
+
+	const TtfGlyphEntry* GetGlyph(char32_t cp, int pixelHeight2x)
+	{
+		if (!gSexyAppBase || !gSexyAppBase->mGLInterface)
+			return nullptr;
+		std::scoped_lock lock(mMutex);
+		if (!EnsureInit()) return nullptr;
+		if (pixelHeight2x < 12) pixelHeight2x = 12;
+		if (pixelHeight2x > 160) pixelHeight2x = 160;
+
+		const uint64_t key = (static_cast<uint64_t>(cp) << 16) | static_cast<uint64_t>(pixelHeight2x & 0xFFFF);
+		auto it = mCache.find(key);
+		if (it != mCache.end())
+			return it->second.mAdvance2x < 0 ? nullptr : &it->second;
+
+		const float scale = stbtt_ScaleForPixelHeight(&mInfo, static_cast<float>(pixelHeight2x));
+		int glyphIdx = stbtt_FindGlyphIndex(&mInfo, static_cast<int>(cp));
+		if (glyphIdx == 0)
+		{
+			TtfGlyphEntry miss;
+			miss.mAdvance2x = -1;
+			mCache.emplace(key, std::move(miss));
+			return nullptr;
+		}
+
+		int adv = 0, lsb = 0;
+		stbtt_GetGlyphHMetrics(&mInfo, glyphIdx, &adv, &lsb);
+
+		int w = 0, h = 0, xoff = 0, yoff = 0;
+		unsigned char* bitmap = stbtt_GetGlyphBitmap(&mInfo, scale, scale, glyphIdx, &w, &h, &xoff, &yoff);
+
+		TtfGlyphEntry entry;
+		entry.mAdvance2x = static_cast<int>(adv * scale + 0.5f);
+		entry.mOffsetX2x = xoff;
+		entry.mOffsetY2x = yoff;
+		entry.mW = w;
+		entry.mH = h;
+
+		if (bitmap && w > 0 && h > 0)
+		{
+			auto img = std::make_unique<MemoryImage>();
+			img->Create(w, h);
+			uint32_t* bits = img->GetBits();
+			for (int i = 0; i < w * h; ++i)
+			{
+				const uint32_t a = bitmap[i];
+				bits[i] = (a << 24) | 0x00FFFFFFu;
+			}
+			img->mHasAlpha = true;
+			img->BitsChanged();
+			entry.mImage = std::move(img);
+		}
+		if (bitmap)
+			stbtt_FreeBitmap(bitmap, nullptr);
+
+		auto [insIt, _] = mCache.emplace(key, std::move(entry));
+		return &insIt->second;
+	}
+};
+
+TtfFallbackFont gTtfFallback;
+
+struct TtfDrawCmd
+{
+	MemoryImage* mImg;
+	int mDstX, mDstY, mDstW, mDstH;
+	int mSrcW, mSrcH;
+	Color mColor;
+};
+} // namespace
+
+void Sexy::ClearTtfFallbackCache()
+{
+	std::scoped_lock lock(gTtfFallback.mMutex);
+	gTtfFallback.mCache.clear();
+}
 
 DataElement::DataElement() :
 	mIsList(false)
@@ -1373,8 +1517,36 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 
 		int aLayerPointSize = anActiveFontLayer->mBaseFontLayer->mPointSize;
 
+		const bool forceTtf = (theChar >= 32) && anActiveFontLayer->mBaseFontLayer->mFontData &&
+			(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
+			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos);
+
+		const bool forceTtfCjk = (theChar > 127) && anActiveFontLayer->mBaseFontLayer->mFontData &&
+			(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos ||
+			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pix118Bold") != std::string::npos);
+
+		if (forceTtf || forceTtfCjk || (theChar > 127 && anActiveFontLayer->mBaseFontLayer->mCharDataMap.find(theChar) == anActiveFontLayer->mBaseFontLayer->mCharDataMap.end()))
+		{
+			const double effScale = (aLayerPointSize == 0) ? mScale : (mScale * static_cast<double>(mPointSize) / static_cast<double>(aLayerPointSize));
+			const int targetPx2x = std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * effScale));
+			if (const TtfGlyphEntry* gEntry = gTtfFallback.GetGlyph(theChar, targetPx2x))
+			{
+				const int sp = (thePrevChar != 0) ? static_cast<int>(anActiveFontLayer->mBaseFontLayer->mSpacing * effScale) : 0;
+				aLayerXPos += std::max(1, (gEntry->mAdvance2x + 1) / 2) + sp;
+				aMaxXPos = std::max(aMaxXPos, aLayerXPos);
+				anItr++;
+				continue;
+			}
+		}
+
 		CharData* aCharData = anActiveFontLayer->mBaseFontLayer->GetCharData(theChar);
-		CharData* aPrevCharData = thePrevChar != 0 ? anActiveFontLayer->mBaseFontLayer->GetCharData(thePrevChar) : nullptr;
+		CharData* aPrevCharData = nullptr;
+		if (thePrevChar != 0)
+		{
+			auto prevIt = anActiveFontLayer->mBaseFontLayer->mCharDataMap.find(thePrevChar);
+			if (prevIt != anActiveFontLayer->mBaseFontLayer->mCharDataMap.end())
+				aPrevCharData = &prevIt->second;
+		}
 
 		if (aLayerPointSize == 0)
 		{
@@ -1382,8 +1554,8 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 
 			if (thePrevChar != 0)
 			{
-				aSpacing = (anActiveFontLayer->mBaseFontLayer->mSpacing +
-					aPrevCharData->mKerningOffsets[theChar]) * mScale;
+				const int kern = aPrevCharData ? aPrevCharData->mKerningOffsets[theChar] : 0;
+				aSpacing = (anActiveFontLayer->mBaseFontLayer->mSpacing + kern) * mScale;
 			}
 			else
 				aSpacing = 0;
@@ -1394,8 +1566,8 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 
 			if (thePrevChar != 0)
 			{
-				aSpacing = (anActiveFontLayer->mBaseFontLayer->mSpacing +
-					aPrevCharData->mKerningOffsets[theChar]) * aPointSize / aLayerPointSize;
+				const int kern = aPrevCharData ? aPrevCharData->mKerningOffsets[theChar] : 0;
+				aSpacing = (anActiveFontLayer->mBaseFontLayer->mSpacing + kern) * aPointSize / aLayerPointSize;
 			}
 			else
 				aSpacing = 0;
@@ -1451,6 +1623,7 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 
 	int aCurXPos = theX;
 	int aCurPoolIdx = 0;
+	std::vector<TtfDrawCmd> aTtfCmds;
 
 	size_t aDecodeOffset = 0;
 	char32_t aCurRawChar = 0;
@@ -1486,6 +1659,46 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 			double aScale = mScale;
 			if (aLayerPointSize != 0)
 				aScale *= (float)mPointSize / (float)aLayerPointSize;
+
+			const bool forceTtfDraw = (aChar >= 32) && anActiveFontLayer->mBaseFontLayer->mFontData &&
+				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
+				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos);
+
+			const bool forceTtfCjkDraw = (aChar > 127) && anActiveFontLayer->mBaseFontLayer->mFontData &&
+				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos ||
+				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pix118Bold") != std::string::npos);
+
+			if (forceTtfDraw || forceTtfCjkDraw || (aChar > 127 && anActiveFontLayer->mBaseFontLayer->mCharDataMap.find(aChar) == anActiveFontLayer->mBaseFontLayer->mCharDataMap.end()))
+			{
+				const int targetPx2x = std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * aScale));
+				if (const TtfGlyphEntry* gEntry = gTtfFallback.GetGlyph(aChar, targetPx2x))
+				{
+					Color aColor;
+					aColor.mRed = std::min((theColor.mRed * anActiveFontLayer->mBaseFontLayer->mColorMult.mRed / 255) + anActiveFontLayer->mBaseFontLayer->mColorAdd.mRed, 255);
+					aColor.mGreen = std::min((theColor.mGreen * anActiveFontLayer->mBaseFontLayer->mColorMult.mGreen / 255) + anActiveFontLayer->mBaseFontLayer->mColorAdd.mGreen, 255);
+					aColor.mBlue = std::min((theColor.mBlue * anActiveFontLayer->mBaseFontLayer->mColorMult.mBlue / 255) + anActiveFontLayer->mBaseFontLayer->mColorAdd.mBlue, 255);
+					aColor.mAlpha = std::min((theColor.mAlpha * anActiveFontLayer->mBaseFontLayer->mColorMult.mAlpha / 255) + anActiveFontLayer->mBaseFontLayer->mColorAdd.mAlpha, 255);
+
+					const int drawW = std::max(1, (gEntry->mW + 1) / 2);
+					const int drawH = std::max(1, (gEntry->mH + 1) / 2);
+					const int dstX = aLayerXPos + static_cast<int>(anActiveFontLayer->mBaseFontLayer->mOffset.mX * aScale) + gEntry->mOffsetX2x / 2;
+					const int dstY = theY + static_cast<int>(anActiveFontLayer->mBaseFontLayer->mOffset.mY * aScale) + gEntry->mOffsetY2x / 2;
+					if (gEntry->mImage && gEntry->mW > 0 && gEntry->mH > 0)
+					{
+						aTtfCmds.push_back(TtfDrawCmd{ gEntry->mImage.get(), dstX, dstY, drawW, drawH, gEntry->mW, gEntry->mH, aColor });
+					}
+					if (theDrawnAreas != nullptr)
+						theDrawnAreas->push_back(Rect(dstX, dstY, drawW, drawH));
+
+					const int sp = (aNextChar != 0) ? static_cast<int>(anActiveFontLayer->mBaseFontLayer->mSpacing * aScale) : 0;
+					const int adv = std::max(1, (gEntry->mAdvance2x + 1) / 2) + sp;
+					aLayerXPos += adv;
+					aMaxXPos = std::max(aMaxXPos, aLayerXPos);
+					anItr++;
+					aLayerOrderOffset++;
+					continue;
+				}
+			}
 
 			CharData* aCharData = anActiveFontLayer->mBaseFontLayer->GetCharData(aChar);
 
@@ -1600,6 +1813,12 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 
 			aRenderCommand = aRenderCommand->mNext;
 		}
+	}
+
+	for (const auto& cmd : aTtfCmds)
+	{
+		g->SetColor(cmd.mColor);
+		g->DrawImage(cmd.mImg, Rect(cmd.mDstX, cmd.mDstY, cmd.mDstW, cmd.mDstH), Rect(0, 0, cmd.mSrcW, cmd.mSrcH));
 	}
 
 	g->SetColor(anOrigColor);

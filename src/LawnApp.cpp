@@ -127,6 +127,7 @@ LawnApp::LawnApp()
 	mSuperMowerMode = false;
 	mFutureMode = false;
 	mPinataMode = false;
+	mIs95Mode = false;
 	mDanceMode = false;
 	mDaisyMode = false;
 	mSukhbirMode = false;
@@ -322,6 +323,7 @@ void LawnApp::WriteToRegistry()
 		RegistryWriteString("CurUser", mPlayerInfo->mName);
 		mPlayerInfo->SaveDetails();
 	}
+	RegistryWriteBoolean("Rule95Mode", mIs95Mode);
 
 	SexyAppBase::WriteToRegistry();
 }
@@ -329,6 +331,7 @@ void LawnApp::WriteToRegistry()
 void LawnApp::ReadFromRegistry()
 {
 	SexyApp::ReadFromRegistry();
+	RegistryReadBoolean("Rule95Mode", &mIs95Mode);
 }
 
 bool LawnApp::WriteCurrentUserConfig()

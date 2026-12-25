@@ -65,6 +65,7 @@ public:
 	TextureVector mTextures;
 
 	int mWidth,mHeight;
+	int mScale;
 	int mTexVecWidth, mTexVecHeight;
 	int mTexPieceWidth, mTexPieceHeight;
 	int mBitsChangedCount;

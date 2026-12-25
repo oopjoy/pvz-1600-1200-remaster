@@ -278,6 +278,13 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		mShieldType = ShieldType::SHIELDTYPE_DOOR;
 		mShieldHealth = 1100;
 		LoadPlainZombieReanim();
+		if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
+		{
+			ReanimShowPrefix("anim_bucket", RENDER_GROUP_NORMAL);
+			ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
+			mHelmType = HelmType::HELMTYPE_PAIL;
+			mHelmHealth = 1100;
+		}
 		AttachShield();
 		break;
 
@@ -345,7 +352,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		mZombieRect = Rect(50, 0, 57, 115);
 		ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
 		mHelmType = HelmType::HELMTYPE_FOOTBALL;
-		mHelmHealth = 1400;
+		mHelmHealth = mApp->mIs95Mode ? 2200 : 1400;
 		mAnimTicksPerFrame = 6;
 		mVariant = false;
 		break;
@@ -585,6 +592,13 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 	{
 		mHasObject = true;
 		LoadPlainZombieReanim();
+		if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
+		{
+			ReanimShowPrefix("anim_bucket", RENDER_GROUP_NORMAL);
+			ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
+			mHelmType = HelmType::HELMTYPE_PAIL;
+			mHelmHealth = 1100;
+		}
 
 		Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
 		Reanimation* aFlagReanim = mApp->AddReanimation(0.0f, 0.0f, 0, ReanimationType::REANIM_FLAG);
@@ -614,7 +628,11 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		mZombieAttackRect = Rect(20, 0, 50, 115);
 		mZombiePhase = ZombiePhase::PHASE_NEWSPAPER_READING;
 		mShieldType = ShieldType::SHIELDTYPE_NEWSPAPER;
-		mShieldHealth = 150;
+		mShieldHealth = mApp->mIs95Mode ? 1200 : 150;
+		if (mApp->mIs95Mode)
+		{
+			mBodyHealth = 720;
+		}
 		mVariant = false;
 		AttachShield();
 		break;
@@ -1213,7 +1231,9 @@ void Zombie::PickRandomSpeed()
 	else if (mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD || mZombiePhase == ZombiePhase::PHASE_DOLPHIN_WALKING ||
 		mZombiePhase == ZombiePhase::PHASE_DOLPHIN_WALKING_WITHOUT_DOLPHIN)
 	{
-		mVelX = RandRangeFloat(0.89f, 0.91f);
+		mVelX = (mApp->mIs95Mode && mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD)
+			? RandRangeFloat(1.35f, 1.55f)
+			: RandRangeFloat(0.89f, 0.91f);
 	}
 	else
 	{
@@ -6482,6 +6502,13 @@ Zombie* Zombie::FindZombieTarget()
 
 void Zombie::SquishAllInSquare(int theX, int theY, ZombieAttackType theAttackType)
 {
+	if (mApp->mIs95Mode && theAttackType == ZombieAttackType::ATTACKTYPE_DRIVE_OVER)
+	{
+		Plant* aTopPlant = mBoard->GetTopPlantAt(theX, theY, PlantPriority::TOPPLANT_ONLY_NORMAL_POSITION);
+		if (aTopPlant && aTopPlant->mSeedType == SeedType::SEED_TALLNUT)
+			return;
+	}
+
 	for (Plant* aPlant : mBoard->mPlants)
 	{
 		if (aPlant->mDead)
@@ -6493,7 +6520,8 @@ void Zombie::SquishAllInSquare(int theX, int theY, ZombieAttackType theAttackTyp
 				continue;
 			}
 
-			if (aPlant->mSeedType != SeedType::SEED_SPIKEROCK)
+			if (aPlant->mSeedType != SeedType::SEED_SPIKEROCK &&
+				!(mApp->mIs95Mode && theAttackType == ZombieAttackType::ATTACKTYPE_DRIVE_OVER && aPlant->mSeedType == SeedType::SEED_TALLNUT))
 			{
 				mBoard->mPlantsEaten++;
 				aPlant->Squish();
@@ -7093,33 +7121,43 @@ void Zombie::EatPlant(Plant* thePlant)
 	if (mChilledCounter > 0 && mZombieAge % 2 == 1)
 		return;
 
+	const int aEatDamage = (mApp->mIs95Mode && mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD)
+		? DAMAGE_PER_EAT * 4
+		: DAMAGE_PER_EAT;
 	if (mApp->IsIZombieLevel() && thePlant->mSeedType == SeedType::SEED_SUNFLOWER)
 	{
 		int aStageBeforeChew = thePlant->mPlantHealth / 40;
-		int aStageAfterChew = (thePlant->mPlantHealth - DAMAGE_PER_EAT) / 40;
-		if (aStageAfterChew < aStageBeforeChew || thePlant->mPlantHealth - DAMAGE_PER_EAT <= 0)  // if this chew lowers the plant's health by at least one stage
+		int aStageAfterChew = (thePlant->mPlantHealth - aEatDamage) / 40;
+		if (aStageAfterChew < aStageBeforeChew || thePlant->mPlantHealth - aEatDamage <= 0)  // if this chew lowers the plant's health by at least one stage
 		{
 			mBoard->AddCoin(thePlant->mX, thePlant->mY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 		}
 	}
 
-	thePlant->mPlantHealth -= DAMAGE_PER_EAT;
+	thePlant->mPlantHealth -= aEatDamage;
 	thePlant->mRecentlyEatenCountdown = 50;
 	if (mApp->IsIZombieLevel() && mJustGotShotCounter < -500)
 	{
 		if (thePlant->mSeedType == SeedType::SEED_WALLNUT || thePlant->mSeedType == SeedType::SEED_TALLNUT || thePlant->mSeedType == SeedType::SEED_PUMPKINSHELL)
 		{
-			thePlant->mPlantHealth -= DAMAGE_PER_EAT;
+			thePlant->mPlantHealth -= aEatDamage;
 		}
 	}
 
 	if (thePlant->mPlantHealth <= 0)
 	{
 		mApp->PlaySample(SOUND_GULP);
+		const bool aTallNutRevenge = mApp->mIs95Mode && thePlant->mSeedType == SeedType::SEED_TALLNUT && !mApp->IsIZombieLevel();
+		const int aNutCol = thePlant->mPlantCol;
+		const int aNutRow = thePlant->mRow;
 
 		mBoard->mPlantsEaten++;
 		thePlant->Die();
 		mBoard->mChallenge->ZombieAtePlant(thePlant);
+		if (aTallNutRevenge)
+		{
+			mBoard->NewPlant(aNutCol, aNutRow, SeedType::SEED_SQUASH, SeedType::SEED_NONE);
+		}
 
 		if (mBoard->mLevel >= 2 && mBoard->mLevel <= 4 && mApp->IsFirstTimeAdventureMode())
 		{
@@ -7321,6 +7359,12 @@ void Zombie::DropLoot()
 	else
 	{
 		mBoard->DropLootPiece(aCenterX, aCenterY, aZombieValue);
+		if (mApp->mIs95Mode && !mBoard->HasConveyorBeltSeedBank() && !mApp->IsScaryPotterLevel() && !mApp->IsWhackAZombieLevel() && !mApp->IsSquirrelLevel() && !mApp->IsIZombieLevel() && Rand(10) < 3)
+		{
+			const int aRoll = Rand(10);
+			const CoinType aSunType = aRoll < 5 ? CoinType::COIN_SMALLSUN : (aRoll < 9 ? CoinType::COIN_SUN : CoinType::COIN_LARGESUN);
+			mBoard->AddCoin(aCenterX, aCenterY, aSunType, CoinMotion::COIN_MOTION_FROM_PLANT);
+		}
 	}
 }
 

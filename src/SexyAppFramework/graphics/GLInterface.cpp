@@ -26,7 +26,10 @@
 #include "graphics/Graphics.h"
 #include "graphics/MemoryImage.h"
 #include "graphics/TriVertex.h"
+#include "imagelib/ImageLib.h"
 #include "SexyAppBase.h"
+#include "FileSystem.h"
+#include "misc/Log.h"
 #include "misc/SexyMatrix.h"
 #include <algorithm>
 #include <array>
@@ -34,6 +37,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <filesystem>
 #include <mutex>
 #include <vector>
 #include <memory>
@@ -175,6 +179,90 @@ static void CopyImageToTexture(GLInterface* theInterface, MemoryImage *img, int 
 	}
 }
 
+static std::unique_ptr<ImageLib::Image> TryLoadHd2xImage(const MemoryImage* theImage, int theMaxTex)
+{
+	if (!theImage || theImage->mHd2xPath.empty() || theImage->mWidth <= 0 || theImage->mHeight <= 0)
+		return nullptr;
+
+	const int expectedW = theImage->mWidth * 2;
+	const int expectedH = theImage->mHeight * 2;
+	if (expectedW > theMaxTex || expectedH > theMaxTex)
+		return nullptr;
+
+	std::string rel = theImage->mHd2xPath;
+	std::replace(rel.begin(), rel.end(), '\\', '/');
+	while (!rel.empty() && rel.front() == '/')
+		rel.erase(rel.begin());
+	while (!rel.empty() && rel.back() == '/')
+		rel.pop_back();
+	if (rel.empty())
+		return nullptr;
+
+	const std::filesystem::path relPath = Sexy::PathFromU8(rel);
+	if (relPath.has_root_path())
+		return nullptr;
+
+	std::filesystem::path baseDir;
+	if (const char* sdlBase = SDL_GetBasePath())
+		baseDir = Sexy::PathFromU8(sdlBase);
+	else
+		baseDir = std::filesystem::current_path();
+
+	const std::filesystem::path relNoExt = relPath.parent_path() / relPath.stem();
+	const std::string relNoExtU8 = Sexy::PathToU8(relNoExt);
+
+	const std::array<std::filesystem::path, 3> candidates = {
+		baseDir / "hd2x" / Sexy::PathFromU8(relNoExtU8 + ".png"),
+		baseDir / "hd2x" / Sexy::PathFromU8(relNoExtU8 + ".jpg"),
+		baseDir / "hd2x" / relPath,
+	};
+
+	for (const auto& cand : candidates)
+	{
+		std::error_code ec;
+		if (!std::filesystem::exists(cand, ec) || !std::filesystem::is_regular_file(cand, ec))
+			continue;
+
+		const std::string candU8 = Sexy::PathToU8(cand);
+		std::unique_ptr<ImageLib::Image> img(ImageLib::GetImage(candU8, false));
+		if (img && img->GetWidth() == expectedW && img->GetHeight() == expectedH && img->GetBits() != nullptr)
+		{
+			Sexy::LogInfoLn("[hd2x] loaded {} ({}x{} -> {}x{})", rel, theImage->mWidth, theImage->mHeight, expectedW, expectedH);
+			return img;
+		}
+	}
+	return nullptr;
+}
+
+template <typename Format>
+static void UploadRawBitsPiece(const uint32_t* bits, int srcStride, int srcH, int offx, int offy,
+							   int texW, int texH, bool create, std::vector<typename Format::Pixel>& cache)
+{
+	using Pixel = typename Format::Pixel;
+	const int w = std::min(texW, srcStride - offx);
+	const int h = std::min(texH, srcH - offy);
+	if (w <= 0 || h <= 0)
+		return;
+
+	std::vector<Pixel> overflow;
+	Pixel* dst = GetUploadBuffer(cache, overflow, static_cast<size_t>(texW) * texH);
+	const uint32_t* srcRow = bits + static_cast<size_t>(offy) * srcStride + offx;
+	for (int y = 0; y < h; ++y, srcRow += srcStride)
+	{
+		Pixel* dstRow = dst + static_cast<size_t>(y) * texW;
+		for (int x = 0; x < w; ++x) dstRow[x] = Format::Convert(srcRow[x]);
+		for (int x = w; x < texW; ++x) dstRow[x] = dstRow[w - 1];
+	}
+	for (int y = h; y < texH; ++y)
+		memcpy(dst + static_cast<size_t>(y) * texW, dst + static_cast<size_t>(h - 1) * texW,
+			sizeof(Pixel) * static_cast<size_t>(texW));
+
+	if (create)
+		glTexImage2D(GL_TEXTURE_2D, 0, Format::kGLFormat, texW, texH, 0, Format::kGLFormat, Format::kGLType, dst);
+	else
+		glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, texW, texH, Format::kGLFormat, Format::kGLType, dst);
+}
+
 static int NextPowerOf2Clamped(int n, int theLimit)
 {
 	return static_cast<int>(std::min(std::bit_ceil(static_cast<unsigned>(n)),
@@ -182,7 +270,7 @@ static int NextPowerOf2Clamped(int n, int theLimit)
 }
 
 TextureData::TextureData(GLInterface* theInterface)
-	: mGLInterface(theInterface), mWidth(0), mHeight(0), mTexVecWidth(0), mTexVecHeight(0),
+	: mGLInterface(theInterface), mWidth(0), mHeight(0), mScale(1), mTexVecWidth(0), mTexVecHeight(0),
 	  mTexPieceWidth(64), mTexPieceHeight(64), mBitsChangedCount(0), mTexMemSize(0),
 	  mPixelFormat(PixelFormat_Unknown), mImageFlags(0)
 {
@@ -205,8 +293,8 @@ void TextureData::ReleaseTextures()
 
 void TextureData::CreateTextureDimensions(MemoryImage *theImage)
 {
-	const int aWidth  = theImage->GetWidth();
-	const int aHeight = theImage->GetHeight();
+	const int aWidth  = theImage->GetWidth() * mScale;
+	const int aHeight = theImage->GetHeight() * mScale;
 	const int aMaxTex = mGLInterface->mMaxTextureSize;
 
 	if (aWidth <= 0 || aHeight <= 0 || aMaxTex <= 0)
@@ -275,20 +363,25 @@ void TextureData::CreateTextures(MemoryImage *theImage)
 	if (aFormat == PixelFormat_A8R8G8B8 && !(aSupported & PixelFormat_A8R8G8B8))
 		aFormat = PixelFormat_A4R4G4B4;
 
+	std::unique_ptr<ImageLib::Image> aHdImage = TryLoadHd2xImage(theImage, mGLInterface->mMaxTextureSize);
+	const int aTargetScale = aHdImage ? 2 : 1;
+
 	bool createTextures = false;
 	if (mWidth != theImage->mWidth || mHeight != theImage->mHeight
+		|| mScale != aTargetScale
 		|| aFormat != mPixelFormat
 		|| (theImage->mRenderFlags & RenderImageFlag_TextureMask) != mImageFlags)
 	{
 		ReleaseTextures();
+		mScale       = aTargetScale;
 		mPixelFormat = aFormat;
 		mImageFlags  = theImage->mRenderFlags & RenderImageFlag_TextureMask;
 		CreateTextureDimensions(theImage);
 		createTextures = true;
 	}
 
-	int aHeight = theImage->GetHeight();
-	int aWidth  = theImage->GetWidth();
+	int aHeight = theImage->GetHeight() * mScale;
+	int aWidth  = theImage->GetWidth() * mScale;
 	int fmtSize = (aFormat == PixelFormat_R5G6B5 || aFormat == PixelFormat_A4R4G4B4) ? 2 : 4;
 
 	int idx = 0;
@@ -303,7 +396,31 @@ void TextureData::CreateTextures(MemoryImage *theImage)
 				mTexMemSize += piece.mWidth * piece.mHeight * fmtSize;
 			}
 			glBindTexture(GL_TEXTURE_2D, piece.mTexture);
-			CopyImageToTexture(mGLInterface, theImage, x, y, piece.mWidth, piece.mHeight, aFormat, createTextures);
+			if (aHdImage)
+			{
+				GLint wrap = (theImage->mRenderFlags & RenderImageFlag_Repeat) ? GL_REPEAT : GL_CLAMP_TO_EDGE;
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
+				switch (aFormat)
+				{
+				case PixelFormat_A8R8G8B8:
+				case PixelFormat_Palette8:
+					UploadRawBitsPiece<Format8888>(aHdImage->GetBits(), aWidth, aHeight, x, y, piece.mWidth, piece.mHeight, createTextures, mGLInterface->mUploadCache32);
+					break;
+				case PixelFormat_A4R4G4B4:
+					UploadRawBitsPiece<Format4444>(aHdImage->GetBits(), aWidth, aHeight, x, y, piece.mWidth, piece.mHeight, createTextures, mGLInterface->mUploadCache16);
+					break;
+				case PixelFormat_R5G6B5:
+					UploadRawBitsPiece<Format565>(aHdImage->GetBits(), aWidth, aHeight, x, y, piece.mWidth, piece.mHeight, createTextures, mGLInterface->mUploadCache16);
+					break;
+				case PixelFormat_Unknown:
+					break;
+				}
+			}
+			else
+			{
+				CopyImageToTexture(mGLInterface, theImage, x, y, piece.mWidth, piece.mHeight, aFormat, createTextures);
+			}
 		}
 	}
 
@@ -333,14 +450,19 @@ TextureDataPiece& TextureData::GetTexture(int x, int y, int &width, int &height,
 										  float &u1, float &v1, float &u2, float &v2,
 										  float *uvBounds)
 {
-	int tx = x / mTexPieceWidth, ty = y / mTexPieceHeight;
+	const int px = x * mScale;
+	const int py = y * mScale;
+	const int pw = width * mScale;
+	const int ph = height * mScale;
+
+	int tx = px / mTexPieceWidth, ty = py / mTexPieceHeight;
 	TextureDataPiece &p = mTextures[ty * mTexVecWidth + tx];
 
-	int left = x % mTexPieceWidth, top = y % mTexPieceHeight;
-	int right  = std::min(left + width,  p.mWidth);
-	int bottom = std::min(top  + height, p.mHeight);
-	width  = right - left;
-	height = bottom - top;
+	int left = px % mTexPieceWidth, top = py % mTexPieceHeight;
+	int right  = std::min(left + pw, p.mWidth);
+	int bottom = std::min(top  + ph, p.mHeight);
+	width  = (right - left) / mScale;
+	height = (bottom - top) / mScale;
 
 	u1 = (float)left  / p.mWidth;  v1 = (float)top    / p.mHeight;
 	u2 = (float)right / p.mWidth;  v2 = (float)bottom / p.mHeight;
@@ -826,6 +948,7 @@ bool GLInterface::RecoverBits(MemoryImage* theImage)
 	if (!theImage->mRenderData) return false;
 
 	TextureData* data = theImage->mRenderData;
+	if (data->mScale != 1) return false;
 	if (data->mBitsChangedCount != theImage->mBitsChangedCount) return false;
 	if (data->mPixelFormat != PixelFormat_A8R8G8B8 && !theImage->mFilePath.empty()) return false;
 

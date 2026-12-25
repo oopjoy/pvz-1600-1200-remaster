@@ -206,6 +206,8 @@ public:
 	char32_t				GetMappedChar(char32_t theChar);
 };
 
+void ClearTtfFallbackCache();
+
 }
 
 #endif //PVZP_SEXYAPPFRAMEWORK_GRAPHICS_IMAGEFONT_H

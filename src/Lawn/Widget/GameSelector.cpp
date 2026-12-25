@@ -379,10 +379,11 @@ void GameSelector::SyncButtons()
 	mAlmanacButton->mVisible = aAlmanacAvailable;
 	mStoreButton->mDisabled = !aStoreOpen;
 	mStoreButton->mVisible = aStoreOpen;
-	mZombatarButton->mDisabled = false;
-	mZombatarButton->mVisible = true;
+	mZombatarButton->mDisabled = true;
+	mZombatarButton->mVisible = false;
 
 	Reanimation* aSelectorReanim = mApp->ReanimationGet(mSelectorReanimID);
+	aSelectorReanim->AssignRenderGroupToPrefix("woodsign3", RENDER_GROUP_HIDDEN);
 	if (aAlmanacAvailable)
 	{
 		aSelectorReanim->AssignRenderGroupToPrefix("almanac_key_shadow", RENDER_GROUP_NORMAL);
@@ -1372,6 +1373,7 @@ void GameSelector::SlideTo(int theX, int theY)
 
 void GameSelector::ShowZombatarScreen()
 {
+	return;
 	if (!mZombatarWidget)
 		return;
 	if (mApp->mPlayerInfo && !mApp->mPlayerInfo->mZombatarAccepted)

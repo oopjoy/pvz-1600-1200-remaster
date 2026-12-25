@@ -21,6 +21,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -68,12 +69,30 @@ void SexyAppBase::MakeWindow()
 		SDL_WindowFlags winFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
 			| SDL_WINDOW_HIGH_PIXEL_DENSITY | (!mIsWindowed ? SDL_WINDOW_FULLSCREEN : 0);
 
+		int initWinW = mWidth * 2;
+		int initWinH = mHeight * 2;
+		{
+			SDL_Rect usable = {};
+			SDL_DisplayID primary = SDL_GetPrimaryDisplay();
+			if (primary != 0 && SDL_GetDisplayUsableBounds(primary, &usable) && usable.h > 400)
+			{
+				const int maxH = usable.h - 48;
+				const int maxW = usable.w - 48;
+				if (initWinH > maxH || initWinW > maxW)
+				{
+					const float scale = std::min(maxW / static_cast<float>(mWidth), maxH / static_cast<float>(mHeight));
+					initWinW = static_cast<int>(mWidth * scale);
+					initWinH = static_cast<int>(mHeight * scale);
+				}
+			}
+		}
+
 		// Try OpenGL ES 2.0 first (Linux, most Windows drivers, ANGLE, etc.)
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
 
-		SDLWindowPtr window(SDL_CreateWindow(mTitle.c_str(), mWidth, mHeight, winFlags), &SDL_DestroyWindow);
+		SDLWindowPtr window(SDL_CreateWindow(mTitle.c_str(), initWinW, initWinH, winFlags), &SDL_DestroyWindow);
 		SDLGLContextPtr context(nullptr, &SDL_GL_DestroyContext);
 
 		if (window)
@@ -102,7 +121,7 @@ void SexyAppBase::MakeWindow()
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
 			SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
 
-			window.reset(SDL_CreateWindow(mTitle.c_str(), mWidth, mHeight, winFlags));
+			window.reset(SDL_CreateWindow(mTitle.c_str(), initWinW, initWinH, winFlags));
 
 			if (window)
 				context.reset(SDL_GL_CreateContext(window.get()));
@@ -117,6 +136,10 @@ void SexyAppBase::MakeWindow()
 		}
 #endif
 
+		SDL_SetWindowAspectRatio(window.get(), static_cast<float>(mWidth) / static_cast<float>(mHeight),
+			static_cast<float>(mWidth) / static_cast<float>(mHeight));
+		if (mIsWindowed)
+			SDL_SetWindowPosition(window.get(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 		SDL_GL_SetSwapInterval(1);
 
 		mWindow = std::move(window);
