@@ -611,9 +611,9 @@ void Board::PickZombieWaves()
 			{
 				mNumWaves = mNumWaves < 10 ? 20 : mNumWaves + 10;
 			}
-			if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_B) && mLevel > 2 && !mApp->IsMiniBossLevel())
+			if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_B) && mLevel > 2 && !mApp->IsMiniBossLevel() && !mApp->IsWallnutBowlingLevel())
 			{
-				mNumWaves = std::min(mNumWaves + 10, 40);
+				mNumWaves = std::min(mNumWaves < 10 ? 20 : mNumWaves + 10, 40);
 			}
 		}
 	}
@@ -9172,7 +9172,7 @@ unsigned int Board::SeedNotRecommendedForLevel(SeedType theSeedType)
 	{
 		SetBit(aNotRec, NotRecommend::NOT_RECOMMENDED_AT_NIGHT, true);
 	}
-	if (theSeedType == SeedType::SEED_GRAVEBUSTER && !StageHasGraveStones())
+	if (theSeedType == SeedType::SEED_GRAVEBUSTER && !StageHasGraveStones() && GetGraveStonesCount() == 0)
 	{
 		SetBit(aNotRec, NotRecommend::NOT_RECOMMENDED_NEEDS_GRAVES, true);
 	}

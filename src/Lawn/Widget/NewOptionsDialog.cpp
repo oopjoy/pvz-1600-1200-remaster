@@ -841,8 +841,8 @@ void NewOptionsDialog::LayoutRuleButtons()
 	const bool aShowConsole = mFromGameSelector && mApp->mIsBetaMode;
 	if (aShowConsole && mBetaConsoleButton)
 	{
-		mRule95Button->Resize(80, aRowY, 168, 46);
-		mBetaConsoleButton->Resize(252, aRowY, 92, 46);
+		mRule95Button->Resize(74, aRowY, 167, 46);
+		mBetaConsoleButton->Resize(245, aRowY, 104, 46);
 		mBetaConsoleButton->SetVisible(true);
 	}
 	else

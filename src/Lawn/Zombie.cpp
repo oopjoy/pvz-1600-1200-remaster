@@ -6376,9 +6376,10 @@ void Zombie::Draw(Graphics* g)
 	{
 		DrawIceTrap(g, aDrawPos, false);
 	}
-	const bool aInvisMode = mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL ||
-		(mApp->HasBetaHardFlag(LawnApp::BETA_HARD_F) && !mApp->IsIZombieLevel());
-	if (!aInvisMode || mFromWave == Zombie::ZOMBIE_WAVE_UI)
+	const bool aInvisChallenge = mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL;
+	const bool aBetaInvis = mApp->HasBetaHardFlag(LawnApp::BETA_HARD_F) && !mApp->IsIZombieLevel() &&
+		mFromWave != Zombie::ZOMBIE_WAVE_CUTSCENE;
+	if ((!aInvisChallenge && !aBetaInvis) || mFromWave == Zombie::ZOMBIE_WAVE_UI)
 	{
 		if (mBodyReanimID != ReanimationID::REANIMATIONID_NULL)
 		{
@@ -9450,9 +9451,10 @@ bool Zombie::HasShadow()
 	if (mInPool)
 		return false;
 
-	const bool aInvisMode = mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL ||
-		(mApp->HasBetaHardFlag(LawnApp::BETA_HARD_F) && !mApp->IsIZombieLevel());
-	return !aInvisMode || mFromWave == Zombie::ZOMBIE_WAVE_UI;
+	const bool aInvisChallenge = mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL;
+	const bool aBetaInvis = mApp->HasBetaHardFlag(LawnApp::BETA_HARD_F) && !mApp->IsIZombieLevel() &&
+		mFromWave != Zombie::ZOMBIE_WAVE_CUTSCENE;
+	return (!aInvisChallenge && !aBetaInvis) || mFromWave == Zombie::ZOMBIE_WAVE_UI;
 }
 
 bool Zombie::SetupDrawZombieWon(Graphics* g)

@@ -689,7 +689,7 @@ void CutScene::StartLevelIntro()
 
 	mGraveStoneTime = 0;
 	mBoard->mEnableGraveStones = false;
-	if (mBoard->StageHasGraveStones())
+	if (mBoard->StageHasGraveStones() || mBoard->GetGraveStonesCount() > 0)
 	{
 		if (mApp->IsAdventureMode() && mApp->IsWhackAZombieLevel())
 		{
@@ -698,6 +698,10 @@ void CutScene::StartLevelIntro()
 		else if (!IsSurvivalRepick())
 		{
 			mGraveStoneTime = TimeGraveStoneEnd - TimeGraveStoneStart;
+		}
+		else
+		{
+			mBoard->mEnableGraveStones = true;
 		}
 	}
 
