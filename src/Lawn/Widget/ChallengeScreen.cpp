@@ -31,8 +31,12 @@
 #include "../../PvzpLib/PvzpCommon.h"
 #include "../../PvzpLib/PvzpStringFile.h"
 #include "widget/WidgetManager.h"
+#include "../../SexyAppFramework/FileSystem.h"
+#include "../../SexyAppFramework/imagelib/ImageLib.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
+#include <cstring>
+#include <filesystem>
 #include <format>
 #include <memory>
 
@@ -119,6 +123,7 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 	mPageIndex = thePage;
 	mApp = theApp;
 	mClip = false;
+	LoadStandaloneThumbOverrides();
 	mCheatEnableChallenges = false;
 	mUnlockState = UNLOCK_OFF;
 	mUnlockChallengeIndex = -1;
@@ -207,6 +212,61 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 }
 
 ChallengeScreen::~ChallengeScreen() = default;
+
+void ChallengeScreen::LoadStandaloneThumbOverrides()
+{
+	std::filesystem::path aBaseDir;
+	if (const char* aSdlBase = SDL_GetBasePath())
+		aBaseDir = Sexy::PathFromU8(aSdlBase);
+	else
+		aBaseDir = std::filesystem::current_path();
+
+	auto aLoadDir = [this](const std::filesystem::path& theDir, std::unordered_map<int, std::unique_ptr<Sexy::MemoryImage>>& outMap)
+	{
+		std::error_code ec;
+		if (!std::filesystem::is_directory(theDir, ec))
+			return;
+		for (const auto& aEntry : std::filesystem::directory_iterator(theDir, ec))
+		{
+			if (ec) break;
+			if (!aEntry.is_regular_file(ec)) continue;
+			std::string aExt = Sexy::PathToU8(aEntry.path().extension());
+			for (char& c : aExt)
+				if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+			if (aExt != ".png" && aExt != ".jpg")
+				continue;
+
+			std::string aStem = Sexy::PathToU8(aEntry.path().stem());
+			size_t aPos = 0;
+			while (aPos < aStem.size() && aStem[aPos] >= '0' && aStem[aPos] <= '9')
+				++aPos;
+			if (aPos == 0)
+				continue;
+			// Must be either all digits ("09") or digits followed by '_' or '-' ("09_bungee_blitz")
+			if (aPos < aStem.size() && aStem[aPos] != '_' && aStem[aPos] != '-')
+				continue;
+
+			int aIdx = std::stoi(aStem.substr(0, aPos));
+			if (aIdx < 0 || aIdx > 64)
+				continue;
+
+			std::unique_ptr<ImageLib::Image> aSrc(ImageLib::GetImage(Sexy::PathToU8(aEntry.path()), false));
+			if (!aSrc || aSrc->GetWidth() <= 0 || aSrc->GetHeight() <= 0 || !aSrc->GetBits())
+				continue;
+
+			auto aImg = std::make_unique<Sexy::MemoryImage>(mApp);
+			aImg->Create(aSrc->GetWidth(), aSrc->GetHeight());
+			std::memcpy(aImg->GetBits(), aSrc->GetBits(),
+				static_cast<size_t>(aSrc->GetWidth()) * static_cast<size_t>(aSrc->GetHeight()) * sizeof(uint32_t));
+			aImg->mHasAlpha = true;
+			aImg->BitsChanged();
+			outMap[aIdx] = std::move(aImg);
+		}
+	};
+
+	aLoadDir(aBaseDir / "hd2x" / "images" / "challenge_thumbs", mChallengeThumbOverrides);
+	aLoadDir(aBaseDir / "hd2x" / "images" / "survival_thumbs", mSurvivalThumbOverrides);
+}
 
 const ChallengeDefinition& GetChallengeDefinition(int theChallengeMode)
 {
@@ -429,14 +489,30 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 
 			if (mPageIndex == CHALLENGE_PAGE_SURVIVAL)
 			{
-				g->DrawImageCel(Sexy::IMAGE_SURVIVAL_THUMBNAILS, aPosX + 13, aPosY + 4, aDef.mChallengeIconIndex);
+				auto it = mSurvivalThumbOverrides.find(aDef.mChallengeIconIndex);
+				if (it != mSurvivalThumbOverrides.end() && it->second)
+				{
+					g->DrawImage(it->second.get(), Rect(aPosX + 13, aPosY + 4, 80, 65), Rect(0, 0, it->second->mWidth, it->second->mHeight));
+				}
+				else
+				{
+					g->DrawImageCel(Sexy::IMAGE_SURVIVAL_THUMBNAILS, aPosX + 13, aPosY + 4, aDef.mChallengeIconIndex);
+				}
 			}
 			else
 			{
-				int aIconIdx = aDef.mChallengeIconIndex;
-				if (Sexy::IMAGE_CHALLENGE_THUMBNAILS && aIconIdx >= Sexy::IMAGE_CHALLENGE_THUMBNAILS->mNumCols)
-					aIconIdx = 13;
-				g->DrawImageCel(Sexy::IMAGE_CHALLENGE_THUMBNAILS, aPosX + 13, aPosY + 4, aIconIdx);
+				auto it = mChallengeThumbOverrides.find(aDef.mChallengeIconIndex);
+				if (it != mChallengeThumbOverrides.end() && it->second)
+				{
+					g->DrawImage(it->second.get(), Rect(aPosX + 13, aPosY + 4, 80, 65), Rect(0, 0, it->second->mWidth, it->second->mHeight));
+				}
+				else
+				{
+					int aIconIdx = aDef.mChallengeIconIndex;
+					if (Sexy::IMAGE_CHALLENGE_THUMBNAILS && aIconIdx >= Sexy::IMAGE_CHALLENGE_THUMBNAILS->mNumCols)
+						aIconIdx = 13;
+					g->DrawImageCel(Sexy::IMAGE_CHALLENGE_THUMBNAILS, aPosX + 13, aPosY + 4, aIconIdx);
+				}
 			}
 
 			// draw the button frame

@@ -24,8 +24,10 @@
 
 #include "../../ConstEnums.h"
 #include "widget/Dialog.h"
+#include "graphics/MemoryImage.h"
 #include <array>
 #include <memory>
+#include <unordered_map>
 using namespace Sexy;
 
 constexpr const int NUM_CHALLENGE_MODES = static_cast<int>(GameMode::NUM_GAME_MODES) - 1;
@@ -59,10 +61,13 @@ public:
 	bool                        mLimboPageUnlocked;
 	int                         mClickCount;
 	uint32_t                    mLastClickUpdateCnt;
+	std::unordered_map<int, std::unique_ptr<Sexy::MemoryImage>> mChallengeThumbOverrides;
+	std::unordered_map<int, std::unique_ptr<Sexy::MemoryImage>> mSurvivalThumbOverrides;
 
 public:
 	ChallengeScreen(LawnApp* theApp, ChallengePage thePage);
 	~ChallengeScreen() override;
+	void                        LoadStandaloneThumbOverrides();
 	void                        SetUnlockChallengeIndex(ChallengePage thePage, bool theIsIZombie = false);
 	int                         MoreTrophiesNeeded(int theChallengeIndex);
 	void                        UpdateButtons();
