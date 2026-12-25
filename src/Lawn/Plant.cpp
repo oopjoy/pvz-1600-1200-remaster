@@ -1557,8 +1557,12 @@ void Plant::UpdateSquash()
 
 		if (mState == PlantState::STATE_SQUASH_RISING)
 		{
-			mX = PvzpAnimateCurve(50, 20, mStateCountdown, mBoard->GridToPixelX(mPlantCol, mStartRow), mTargetX, PvzpCurves::CURVE_EASE_IN_OUT);
-			mY = PvzpAnimateCurve(50, 20, mStateCountdown, mBoard->GridToPixelY(mPlantCol, mStartRow), aDestY - 120, PvzpCurves::CURVE_EASE_IN_OUT);
+			const int aStartX = (mTargetY >= 0) ? mTargetY : mBoard->GridToPixelX(mPlantCol, mStartRow);
+			const int aStartY = (mTargetY >= 0)
+				? (mBoard->GridToPixelY(mBoard->PixelToGridXKeepOnBoard(mTargetY, mY), mStartRow) + 8)
+				: mBoard->GridToPixelY(mPlantCol, mStartRow);
+			mX = PvzpAnimateCurve(50, 20, mStateCountdown, aStartX, mTargetX, PvzpCurves::CURVE_EASE_IN_OUT);
+			mY = PvzpAnimateCurve(50, 20, mStateCountdown, aStartY, aDestY - 120, PvzpCurves::CURVE_EASE_IN_OUT);
 
 			if (mStateCountdown == 0)
 			{
@@ -1602,14 +1606,12 @@ void Plant::UpdateSquash()
 		{
 			if (mStateCountdown == 0)
 			{
-				if (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel() && mTargetY != 1)
+				if (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel() && mTargetY < 0)
 				{
-					mPlantCol = mBoard->PixelToGridXKeepOnBoard(mX, mY);
-					mStartRow = mRow;
 					Zombie* aNextZombie = FindSquashTarget();
 					if (aNextZombie)
 					{
-						mTargetY = 1;
+						mTargetY = std::max(0, mX);
 						mTargetZombieID = mBoard->ZombieGetID(aNextZombie);
 						mTargetX = aNextZombie->ZombieTargetLeadX(0.0f) - mWidth / 2;
 						mState = PlantState::STATE_SQUASH_LOOK;
@@ -2931,7 +2933,8 @@ bool Plant::NotOnGround()
 {
 	if (mSeedType == SeedType::SEED_SQUASH)
 	{
-		if (mState == PlantState::STATE_SQUASH_RISING || mState == PlantState::STATE_SQUASH_FALLING || mState == PlantState::STATE_SQUASH_DONE_FALLING)
+		if (mState == PlantState::STATE_SQUASH_RISING || mState == PlantState::STATE_SQUASH_FALLING ||
+			mState == PlantState::STATE_SQUASH_DONE_FALLING || mTargetY >= 0)
 			return true;
 	}
 
