@@ -134,6 +134,21 @@ public:
 	bool							mIs95Mode;
 	bool							mIsRandomMode;
 	bool							mIsBetaMode;
+	uint32_t						mBetaHardFlags;
+
+	enum BetaHardFlags : uint32_t
+	{
+		BETA_HARD_NONE = 0,
+		BETA_HARD_A    = 1u << 0, // Swarm: extra 1.5x zombie wave points
+		BETA_HARD_B    = 1u << 1, // Endurance: +10 waves in Adventure (cap 40)
+		BETA_HARD_C    = 1u << 2, // Inflation: +25 sun cost on non-free plants
+		BETA_HARD_D    = 1u << 3, // Haste: extra 1.2x zombie movement speed
+		BETA_HARD_E    = 1u << 4, // Graves: spawn 5 extra graves on lawn
+		BETA_HARD_F    = 1u << 5, // Invisible: zombies are invisible
+		BETA_HARD_MASK = 0x3Fu
+	};
+
+	bool							HasBetaHardFlag(uint32_t theFlag) const { return mIsBetaMode && (mBetaHardFlags & theFlag) != 0; }
 	bool							mDanceMode;
 	bool							mDaisyMode;
 	bool							mSukhbirMode;

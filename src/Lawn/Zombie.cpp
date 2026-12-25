@@ -1281,12 +1281,18 @@ void Zombie::PickRandomSpeed()
 		}
 	}
 
-	if (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel() &&
-		(mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE ||
-		 mZombieType == ZombieType::ZOMBIE_PAIL ||
-		 mZombieType == ZombieType::ZOMBIE_POLEVAULTER))
+	if (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel())
 	{
-		mVelX *= 1.15f;
+		if (mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE ||
+			mZombieType == ZombieType::ZOMBIE_PAIL ||
+			mZombieType == ZombieType::ZOMBIE_POLEVAULTER)
+		{
+			mVelX *= 1.15f;
+		}
+		if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_D))
+		{
+			mVelX *= 1.2f;
+		}
 	}
 
 	UpdateAnimSpeed();
@@ -6370,7 +6376,9 @@ void Zombie::Draw(Graphics* g)
 	{
 		DrawIceTrap(g, aDrawPos, false);
 	}
-	if (mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL || mFromWave == Zombie::ZOMBIE_WAVE_UI)
+	const bool aInvisMode = mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL ||
+		(mApp->HasBetaHardFlag(LawnApp::BETA_HARD_F) && !mApp->IsIZombieLevel());
+	if (!aInvisMode || mFromWave == Zombie::ZOMBIE_WAVE_UI)
 	{
 		if (mBodyReanimID != ReanimationID::REANIMATIONID_NULL)
 		{
@@ -9442,7 +9450,9 @@ bool Zombie::HasShadow()
 	if (mInPool)
 		return false;
 
-	return mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL || mFromWave == Zombie::ZOMBIE_WAVE_UI;
+	const bool aInvisMode = mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL ||
+		(mApp->HasBetaHardFlag(LawnApp::BETA_HARD_F) && !mApp->IsIZombieLevel());
+	return !aInvisMode || mFromWave == Zombie::ZOMBIE_WAVE_UI;
 }
 
 bool Zombie::SetupDrawZombieWon(Graphics* g)

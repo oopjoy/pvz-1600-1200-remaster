@@ -130,6 +130,7 @@ LawnApp::LawnApp()
 	mIs95Mode = false;
 	mIsRandomMode = false;
 	mIsBetaMode = false;
+	mBetaHardFlags = BETA_HARD_NONE;
 	mDanceMode = false;
 	mDaisyMode = false;
 	mSukhbirMode = false;
@@ -328,6 +329,7 @@ void LawnApp::WriteToRegistry()
 	RegistryWriteBoolean("Rule95Mode", mIs95Mode);
 	RegistryWriteBoolean("RuleRandomMode", mIsRandomMode);
 	RegistryWriteBoolean("RuleBetaMode", mIsBetaMode);
+	RegistryWriteInteger("BetaHardFlags", static_cast<int>(mBetaHardFlags & BETA_HARD_MASK));
 
 	SexyAppBase::WriteToRegistry();
 }
@@ -338,6 +340,11 @@ void LawnApp::ReadFromRegistry()
 	RegistryReadBoolean("Rule95Mode", &mIs95Mode);
 	RegistryReadBoolean("RuleRandomMode", &mIsRandomMode);
 	RegistryReadBoolean("RuleBetaMode", &mIsBetaMode);
+	int aBetaFlags = 0;
+	if (RegistryReadInteger("BetaHardFlags", &aBetaFlags))
+	{
+		mBetaHardFlags = static_cast<uint32_t>(aBetaFlags) & BETA_HARD_MASK;
+	}
 	// Enforce strict 4-way mutual exclusivity (Classic / 95 / Random / Beta)
 	if (mIs95Mode) { mIsRandomMode = false; mIsBetaMode = false; }
 	else if (mIsRandomMode) { mIsBetaMode = false; }

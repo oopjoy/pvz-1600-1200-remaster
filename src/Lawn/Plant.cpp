@@ -5147,7 +5147,13 @@ int Plant::GetCost(SeedType theSeedType, SeedType theImitaterType)
 			}
 		}
 		const PlantDefinition& aPlantDef = GetPlantDefinition(aEffectiveType);
-		return aPlantDef.mSeedCost;
+		int aCost = aPlantDef.mSeedCost;
+		if (gLawnApp && gLawnApp->HasBetaHardFlag(LawnApp::BETA_HARD_C) &&
+			!gLawnApp->IsIZombieLevel() && aCost > 0)
+		{
+			aCost += 25;
+		}
+		return aCost;
 	}
 	}
 }

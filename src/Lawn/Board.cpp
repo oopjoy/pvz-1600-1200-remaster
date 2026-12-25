@@ -611,6 +611,10 @@ void Board::PickZombieWaves()
 			{
 				mNumWaves = mNumWaves < 10 ? 20 : mNumWaves + 10;
 			}
+			if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_B) && mLevel > 2 && !mApp->IsMiniBossLevel())
+			{
+				mNumWaves = std::min(mNumWaves + 10, 40);
+			}
 		}
 	}
 	else
@@ -724,7 +728,11 @@ void Board::PickZombieWaves()
 			!mApp->IsScaryPotterLevel() && !mApp->IsIZombieLevel() && !mApp->IsSquirrelLevel())
 		{
 			if (mApp->mIsBetaMode)
+			{
 				aZombiePoints = (aZombiePoints * 7 + 2) / 4;
+				if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_A))
+					aZombiePoints = (aZombiePoints * 3 + 1) / 2;
+			}
 			else
 				aZombiePoints = (aZombiePoints * 3 + 1) / 2;
 			if (aWave >= 2 && aZombiePoints < 3)
@@ -1178,6 +1186,17 @@ void Board::PickBackground()
 				PVZP_ASSERT(false);
 			}
 		}
+	}
+	if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_E) &&
+		(mApp->IsSurvivalMode() || (mApp->IsAdventureMode() && mLevel > 2)) &&
+		mBackground != BackgroundType::BACKGROUND_5_ROOF &&
+		mBackground != BackgroundType::BACKGROUND_6_BOSS &&
+		!mApp->IsWhackAZombieLevel() && !mApp->IsWallnutBowlingLevel() &&
+		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() && !mApp->IsSquirrelLevel())
+	{
+		AddGraveStones(6, 1, aLevelRNG);
+		AddGraveStones(7, 2, aLevelRNG);
+		AddGraveStones(8, 2, aLevelRNG);
 	}
 	PickSpecialGraveStone();
 }
