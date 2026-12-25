@@ -171,6 +171,12 @@ struct TtfFallbackFont
 
 TtfFallbackFont gTtfFallback("fzse_gbk.ttf");
 TtfFallbackFont gPicoNumFallback("pico_num.ttf");
+TtfFallbackFont gUiNumFallback("ui_num.ttf");
+
+static bool IsUiNumericChar(char32_t cp)
+{
+	return (cp >= '0' && cp <= '9') || cp == '$' || cp == ',' || cp == '/' || cp == '%' || cp == '.';
+}
 
 static bool IsChineseTtfModeActive()
 {
@@ -207,6 +213,10 @@ void Sexy::ClearTtfFallbackCache()
 	{
 		std::scoped_lock lock(gPicoNumFallback.mMutex);
 		gPicoNumFallback.mCache.clear();
+	}
+	{
+		std::scoped_lock lock(gUiNumFallback.mMutex);
+		gUiNumFallback.mCache.clear();
 	}
 }
 
@@ -1565,7 +1575,11 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 			const int targetPx2x = isPicoFont
 				? std::max(16, static_cast<int>(21.0 * effScale))
 				: std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * effScale));
-			const TtfGlyphEntry* gEntry = (isPicoFont && theChar < 128) ? gPicoNumFallback.GetGlyph(theChar, targetPx2x) : nullptr;
+			const TtfGlyphEntry* gEntry = nullptr;
+			if (isPicoFont && theChar < 128)
+				gEntry = gPicoNumFallback.GetGlyph(theChar, targetPx2x);
+			else if (isBrianneBody && IsChineseTtfModeActive() && IsUiNumericChar(theChar))
+				gEntry = gUiNumFallback.GetGlyph(theChar, targetPx2x);
 			if (!gEntry)
 				gEntry = gTtfFallback.GetGlyph(theChar, targetPx2x);
 			if (gEntry)
@@ -1716,7 +1730,11 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 				const int targetPx2x = isPicoFontDraw
 					? std::max(16, static_cast<int>(21.0 * aScale))
 					: std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * aScale));
-				const TtfGlyphEntry* gEntry = (isPicoFontDraw && aChar < 128) ? gPicoNumFallback.GetGlyph(aChar, targetPx2x) : nullptr;
+				const TtfGlyphEntry* gEntry = nullptr;
+				if (isPicoFontDraw && aChar < 128)
+					gEntry = gPicoNumFallback.GetGlyph(aChar, targetPx2x);
+				else if (isBrianneBodyDraw && IsChineseTtfModeActive() && IsUiNumericChar(aChar))
+					gEntry = gUiNumFallback.GetGlyph(aChar, targetPx2x);
 				if (!gEntry)
 					gEntry = gTtfFallback.GetGlyph(aChar, targetPx2x);
 				if (gEntry)
