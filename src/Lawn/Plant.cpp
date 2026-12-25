@@ -156,7 +156,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	mOnBungeeState = PlantOnBungeeState::NOT_ON_BUNGEE;
 	mPottedPlantIndex = -1;
 	mLaunchRate = aPlantDef.mLaunchRate;
-	if (mApp && mApp->mIsBetaMode &&
+	if (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel() &&
 		(theSeedType == SeedType::SEED_REPEATER || theSeedType == SeedType::SEED_GATLINGPEA))
 	{
 		mLaunchRate = 125;

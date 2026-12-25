@@ -1544,6 +1544,7 @@ void Challenge::UpdateConveyorBelt()
 			SEED_MELONPULT, SEED_GATLINGPEA, SEED_GLOOMSHROOM, SEED_WINTERMELON, SEED_SPIKEROCK
 		};
 		SeedType aPicked = kRandomBeltPool[Rand(static_cast<int>(std::size(kRandomBeltPool)))];
+		mLastConveyorSeedType = aPicked;
 		mBoard->mSeedBank->AddSeed(aPicked);
 		return;
 	}

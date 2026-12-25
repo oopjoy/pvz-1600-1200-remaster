@@ -3004,8 +3004,10 @@ PlantingReason Board::CanPlantAt(int theGridX, int theGridY, SeedType theSeedTyp
 		return PlantingReason::PLANTING_NOT_HERE;
 	}
 
-	// the easy planting cheat skips the upgrade requirement
-	if (!mApp->mEasyPlantingCheat && Plant::IsUpgrade(theSeedType))
+	// the easy planting cheat (or Random Conveyor extra level) skips the upgrade requirement
+	if (!mApp->mEasyPlantingCheat &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR &&
+		Plant::IsUpgrade(theSeedType))
 	{
 		return PlantingReason::PLANTING_NEEDS_UPGRADE;
 	}
