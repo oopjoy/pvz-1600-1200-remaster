@@ -2169,7 +2169,7 @@ void Plant::UpdateMagnetShroom()
 		if (aClosestLadder)
 		{
 			mState = PlantState::STATE_MAGNETSHROOM_SUCKING;
-			mStateCountdown = 1500;
+			mStateCountdown = (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 900 : 1500;
 			PlayBodyReanim("anim_shooting", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 20, 12.0f);
 			mApp->PlayFoley(FoleyType::FOLEY_MAGNETSHROOM);
 

@@ -1252,10 +1252,10 @@ void Zombie::PickRandomSpeed()
 	{
 		if (mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD && !mApp->IsIZombieLevel())
 		{
-			if (mApp->mIsBetaMode)
-				mVelX = RandRangeFloat(1.45f, 1.65f);
-			else if (mApp->mIs95Mode)
+			if (mApp->mIs95Mode)
 				mVelX = RandRangeFloat(1.35f, 1.55f);
+			else if (mApp->mIsBetaMode)
+				mVelX = RandRangeFloat(1.45f, 1.65f);
 			else
 				mVelX = RandRangeFloat(0.89f, 0.91f);
 		}
