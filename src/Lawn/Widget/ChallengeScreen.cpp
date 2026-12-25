@@ -226,21 +226,28 @@ void ChallengeScreen::LoadStandaloneThumbOverrides()
 		std::error_code ec;
 		if (!std::filesystem::is_directory(theDir, ec))
 			return;
+		std::vector<std::filesystem::path> aFiles;
 		for (const auto& aEntry : std::filesystem::directory_iterator(theDir, ec))
 		{
 			if (ec) break;
-			if (!aEntry.is_regular_file(ec)) continue;
-			std::string aExt = Sexy::PathToU8(aEntry.path().extension());
+			if (aEntry.is_regular_file(ec))
+				aFiles.push_back(aEntry.path());
+		}
+		std::sort(aFiles.begin(), aFiles.end());
+
+		for (const auto& aPath : aFiles)
+		{
+			std::string aExt = Sexy::PathToU8(aPath.extension());
 			for (char& c : aExt)
 				if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
 			if (aExt != ".png" && aExt != ".jpg")
 				continue;
 
-			std::string aStem = Sexy::PathToU8(aEntry.path().stem());
+			std::string aStem = Sexy::PathToU8(aPath.stem());
 			size_t aPos = 0;
 			while (aPos < aStem.size() && aStem[aPos] >= '0' && aStem[aPos] <= '9')
 				++aPos;
-			if (aPos == 0)
+			if (aPos == 0 || aPos > 3)
 				continue;
 			// Must be either all digits ("09") or digits followed by '_' or '-' ("09_bungee_blitz")
 			if (aPos < aStem.size() && aStem[aPos] != '_' && aStem[aPos] != '-')
@@ -250,7 +257,7 @@ void ChallengeScreen::LoadStandaloneThumbOverrides()
 			if (aIdx < 0 || aIdx > 64)
 				continue;
 
-			std::unique_ptr<ImageLib::Image> aSrc(ImageLib::GetImage(Sexy::PathToU8(aEntry.path()), false));
+			std::unique_ptr<ImageLib::Image> aSrc(ImageLib::GetImage(Sexy::PathToU8(aPath), false));
 			if (!aSrc || aSrc->GetWidth() <= 0 || aSrc->GetHeight() <= 0 || !aSrc->GetBits())
 				continue;
 
