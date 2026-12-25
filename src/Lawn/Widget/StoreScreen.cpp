@@ -419,6 +419,17 @@ void StoreScreen::DrawItem(Graphics* g, int theItemPosition, StoreItem theItemTy
 		std::string aCostString = LawnApp::GetMoneyString(GetItemCost(theItemType));
 		PvzpDrawString(g, aCostString, aPosX + 23, aPosY + 85, Sexy::FONT_BRIANNETOD12, Color::Black, DS_ALIGN_CENTER);
 	}
+	auto drawOutlinedLabel = [&](const char* theLabel, const Rect& theRect)
+	{
+		const Color aOutline(15, 10, 10);
+		constexpr int aOffsets[8][2] = { {-1,-1},{0,-1},{1,-1},{-1,0},{1,0},{-1,1},{0,1},{1,1} };
+		for (const auto& aOff : aOffsets)
+		{
+			Rect aOutRect(theRect.mX + aOff[0], theRect.mY + aOff[1], theRect.mWidth, theRect.mHeight);
+			PvzpDrawStringWrapped(g, theLabel, aOutRect, Sexy::FONT_BRIANNETOD12, aOutline, DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+		}
+		PvzpDrawStringWrapped(g, theLabel, theRect, Sexy::FONT_BRIANNETOD12, Color(255, 68, 60), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+	};
 	if (IsComingSoon(theItemType))
 	{
 		Rect aRect(aPosX - 9, aPosY, 64, 70);
@@ -427,13 +438,13 @@ void StoreScreen::DrawItem(Graphics* g, int theItemPosition, StoreItem theItemTy
 			aRect.mX -= 4;
 		}
 		// STORE_USE_*_IMAGE_LABEL not checked: no localized image, always draw text.
-		PvzpDrawStringWrapped(g, "[COMING_SOON]", aRect, Sexy::FONT_BRIANNETOD12, Color(235, 30, 30), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+		drawOutlinedLabel("[COMING_SOON]", aRect);
 	}
 	else if (IsItemSoldOut(theItemType))
 	{
 		Rect aRect(aPosX - 6, aPosY, 58, 70);
 		// STORE_USE_*_IMAGE_LABEL not checked: no localized image, always draw text.
-		PvzpDrawStringWrapped(g, "[SOLD_OUT]", aRect, Sexy::FONT_BRIANNETOD12, Color(235, 30, 30), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+		drawOutlinedLabel("[SOLD_OUT]", aRect);
 	}
 	else if (mMouseOverItem == theItemType)
 	{

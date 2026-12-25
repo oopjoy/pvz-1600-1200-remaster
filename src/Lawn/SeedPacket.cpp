@@ -586,8 +586,8 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 		}
 
 		_Font* aTextFont = Sexy::FONT_PICO129;
-		int aTextOffsetX = 27 - aTextFont->StringWidth(aCostStr);
-		int aTextOffsetY = aTextFont->GetAscent() + 54;
+		int aTextOffsetX = 20 - aTextFont->StringWidth(aCostStr) / 2;
+		int aTextOffsetY = 62;
 		if (g->mScaleX == 1.0f && g->mScaleY == 1.0f)
 		{
 			PvzpDrawString(g, aCostStr, x + aTextOffsetX, y + aTextOffsetY, aTextFont, Color::Black, DS_ALIGN_LEFT);

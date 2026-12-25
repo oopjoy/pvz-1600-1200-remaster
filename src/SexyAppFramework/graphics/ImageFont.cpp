@@ -59,12 +59,18 @@ struct TtfGlyphEntry
 
 struct TtfFallbackFont
 {
+	const char* mFontFileName = "fzse_gbk.ttf";
 	bool mTriedInit = false;
 	bool mLoaded = false;
 	std::vector<unsigned char> mFontBuf;
 	stbtt_fontinfo mInfo{};
 	std::unordered_map<uint64_t, TtfGlyphEntry> mCache;
 	std::mutex mMutex;
+
+	explicit TtfFallbackFont(const char* fontFileName = "fzse_gbk.ttf")
+		: mFontFileName(fontFileName)
+	{
+	}
 
 	bool EnsureInit()
 	{
@@ -78,8 +84,8 @@ struct TtfFallbackFont
 			baseDir = std::filesystem::current_path();
 
 		const std::array<std::filesystem::path, 2> candidates = {
-			baseDir / "fonts" / "fzse_gbk.ttf",
-			baseDir / "fzse_gbk.ttf",
+			baseDir / "fonts" / mFontFileName,
+			baseDir / mFontFileName,
 		};
 		for (const auto& p : candidates)
 		{
@@ -163,7 +169,14 @@ struct TtfFallbackFont
 	}
 };
 
-TtfFallbackFont gTtfFallback;
+TtfFallbackFont gTtfFallback("fzse_gbk.ttf");
+TtfFallbackFont gPicoNumFallback("pico_num.ttf");
+TtfFallbackFont gUiNumFallback("ui_num.ttf");
+
+static bool IsUiNumericChar(char32_t cp)
+{
+	return (cp >= U'0' && cp <= U'9') || cp == U'$' || cp == U',' || cp == U'+' || cp == U'%' || cp == U'.';
+}
 
 struct TtfDrawCmd
 {
@@ -176,8 +189,18 @@ struct TtfDrawCmd
 
 void Sexy::ClearTtfFallbackCache()
 {
-	std::scoped_lock lock(gTtfFallback.mMutex);
-	gTtfFallback.mCache.clear();
+	{
+		std::scoped_lock lock(gTtfFallback.mMutex);
+		gTtfFallback.mCache.clear();
+	}
+	{
+		std::scoped_lock lock(gPicoNumFallback.mMutex);
+		gPicoNumFallback.mCache.clear();
+	}
+	{
+		std::scoped_lock lock(gUiNumFallback.mMutex);
+		gUiNumFallback.mCache.clear();
+	}
 }
 
 DataElement::DataElement() :
@@ -1519,17 +1542,26 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 
 		const bool forceTtf = (theChar >= 32) && anActiveFontLayer->mBaseFontLayer->mFontData &&
 			(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
-			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos);
+			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos ||
+			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos);
 
 		const bool forceTtfCjk = (theChar > 127) && anActiveFontLayer->mBaseFontLayer->mFontData &&
-			(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos ||
-			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pix118Bold") != std::string::npos);
+			(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pix118Bold") != std::string::npos);
 
 		if (forceTtf || forceTtfCjk || (theChar > 127 && anActiveFontLayer->mBaseFontLayer->mCharDataMap.find(theChar) == anActiveFontLayer->mBaseFontLayer->mCharDataMap.end()))
 		{
 			const double effScale = (aLayerPointSize == 0) ? mScale : (mScale * static_cast<double>(mPointSize) / static_cast<double>(aLayerPointSize));
-			const int targetPx2x = std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * effScale));
-			if (const TtfGlyphEntry* gEntry = gTtfFallback.GetGlyph(theChar, targetPx2x))
+			const bool isPico = anActiveFontLayer->mBaseFontLayer->mFontData &&
+				anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
+			const int targetPx2x = isPico
+				? std::max(16, static_cast<int>(21.0 * effScale))
+				: std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * effScale));
+			const TtfGlyphEntry* gEntry = nullptr;
+			if (isPico && theChar < 128)
+				gEntry = gPicoNumFallback.GetGlyph(theChar, targetPx2x);
+			if (!gEntry)
+				gEntry = gTtfFallback.GetGlyph(theChar, targetPx2x);
+			if (gEntry)
 			{
 				const int sp = (thePrevChar != 0) ? static_cast<int>(anActiveFontLayer->mBaseFontLayer->mSpacing * effScale) : 0;
 				aLayerXPos += std::max(1, (gEntry->mAdvance2x + 1) / 2) + sp;
@@ -1662,16 +1694,25 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 
 			const bool forceTtfDraw = (aChar >= 32) && anActiveFontLayer->mBaseFontLayer->mFontData &&
 				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
-				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos);
+				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos ||
+				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos);
 
 			const bool forceTtfCjkDraw = (aChar > 127) && anActiveFontLayer->mBaseFontLayer->mFontData &&
-				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos ||
-				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pix118Bold") != std::string::npos);
+				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pix118Bold") != std::string::npos);
 
 			if (forceTtfDraw || forceTtfCjkDraw || (aChar > 127 && anActiveFontLayer->mBaseFontLayer->mCharDataMap.find(aChar) == anActiveFontLayer->mBaseFontLayer->mCharDataMap.end()))
 			{
-				const int targetPx2x = std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * aScale));
-				if (const TtfGlyphEntry* gEntry = gTtfFallback.GetGlyph(aChar, targetPx2x))
+				const bool isPico = anActiveFontLayer->mBaseFontLayer->mFontData &&
+					anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
+				const int targetPx2x = isPico
+					? std::max(16, static_cast<int>(21.0 * aScale))
+					: std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * aScale));
+				const TtfGlyphEntry* gEntry = nullptr;
+				if (isPico && aChar < 128)
+					gEntry = gPicoNumFallback.GetGlyph(aChar, targetPx2x);
+				if (!gEntry)
+					gEntry = gTtfFallback.GetGlyph(aChar, targetPx2x);
+				if (gEntry)
 				{
 					Color aColor;
 					aColor.mRed = std::min((theColor.mRed * anActiveFontLayer->mBaseFontLayer->mColorMult.mRed / 255) + anActiveFontLayer->mBaseFontLayer->mColorAdd.mRed, 255);
