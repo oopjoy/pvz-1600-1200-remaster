@@ -43,9 +43,124 @@
 #include "../../SexyAppFramework/FileSystem.h"
 #include "widget/Slider.h"
 #include "widget/Checkbox.h"
+#include "widget/Widget.h"
 #include "../../PvzpLib/PvzpStringFile.h"
 
 using namespace Sexy;
+
+class ModeDropdownOverlay : public Sexy::Widget
+{
+public:
+	NewOptionsDialog* mOwner;
+	int mHoverIndex = -1;
+	Sexy::Rect mMenuRect;
+
+	explicit ModeDropdownOverlay(NewOptionsDialog* theOwner) : mOwner(theOwner)
+	{
+		mVisible = false;
+		mMouseVisible = false;
+	}
+
+	int HitTestRow(int x, int y) const
+	{
+		if (!mMenuRect.Contains(x, y))
+			return -1;
+		int aRowH = mMenuRect.mHeight / 3;
+		if (aRowH <= 0)
+			return -1;
+		int aIdx = (y - mMenuRect.mY) / aRowH;
+		return (aIdx >= 0 && aIdx < 3) ? aIdx : -1;
+	}
+
+	void MouseMove(int x, int y) override
+	{
+		int aNewHover = HitTestRow(x, y);
+		if (aNewHover != mHoverIndex)
+		{
+			mHoverIndex = aNewHover;
+			MarkDirty();
+		}
+	}
+
+	void MouseLeave() override
+	{
+		if (mHoverIndex != -1)
+		{
+			mHoverIndex = -1;
+			MarkDirty();
+		}
+	}
+
+	void MouseDown(int x, int y, int theClickCount) override
+	{
+		(void)theClickCount;
+		int aIdx = HitTestRow(x, y);
+		if (aIdx >= 0)
+		{
+			mOwner->SelectRuleMode(aIdx);
+		}
+		else
+		{
+			mOwner->SetModeDropdownOpen(false);
+		}
+	}
+
+	void Draw(Sexy::Graphics* g) override
+	{
+		if (!mVisible)
+			return;
+
+		const Rect& r = mMenuRect;
+		const int aRowH = r.mHeight / 3;
+		const int aCurMode = mOwner->GetCurrentRuleMode();
+
+		// Subtle drop shadow
+		g->SetColor(Color(0, 0, 0, 140));
+		g->FillRect(r.mX + 3, r.mY + 3, r.mWidth, r.mHeight);
+
+		// Dark PvZ stone panel background
+		g->SetColor(Color(38, 36, 54, 248));
+		g->FillRect(r.mX, r.mY, r.mWidth, r.mHeight);
+
+		// Outer beveled border
+		g->SetColor(Color(126, 128, 166, 255));
+		g->DrawRect(r.mX, r.mY, r.mWidth - 1, r.mHeight - 1);
+		g->SetColor(Color(20, 18, 30, 255));
+		g->DrawRect(r.mX + 1, r.mY + 1, r.mWidth - 3, r.mHeight - 3);
+
+		const char* aZhLabels[3] = { "原版模式", "95版模式", "随机模式" };
+		const char* aEnLabels[3] = { "Classic", "95 Edition", "Random Mode" };
+		auto* aFont = FONT_BRIANNETOD16 ? FONT_BRIANNETOD16 : FONT_DWARVENTODCRAFT18;
+
+		for (int i = 0; i < 3; ++i)
+		{
+			const int ry = r.mY + i * aRowH;
+			if (i == mHoverIndex)
+			{
+				g->SetColor(Color(76, 80, 122, 240));
+				g->FillRect(r.mX + 2, ry + 2, r.mWidth - 4, aRowH - 3);
+			}
+			else if (i == aCurMode)
+			{
+				g->SetColor(Color(56, 62, 92, 235));
+				g->FillRect(r.mX + 2, ry + 2, r.mWidth - 4, aRowH - 3);
+			}
+
+			if (i > 0)
+			{
+				g->SetColor(Color(82, 84, 114, 180));
+				g->FillRect(r.mX + 8, ry, r.mWidth - 16, 1);
+			}
+
+			const bool aSel = (i == aCurMode);
+			std::string aText = mOwner->mIsChineseUi
+				? (aSel ? std::string("● ") + aZhLabels[i] : std::string("  ") + aZhLabels[i])
+				: (aSel ? std::string("* ") + aEnLabels[i] : std::string("  ") + aEnLabels[i]);
+			Color aCol = aSel ? Color(255, 240, 110) : (i == mHoverIndex ? Color::White : Color(210, 212, 236));
+			PvzpDrawString(g, aText, r.mX + 16, ry + aRowH / 2 + 6, aFont, aCol, DrawStringJustification::DS_ALIGN_LEFT);
+		}
+	}
+};
 
 namespace
 {
@@ -206,20 +321,20 @@ NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
 {
 	mApp = theApp;
 	mFromGameSelector = theFromGameSelector;
+	mModeDropdownOpen = false;
 	SetButtonTextColor(Color(255, 255, 100));
 	mAlmanacButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Almanac, this, "[VIEW_ALMANAC_BUTTON]");
 	mRestartButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Restart, this, "[RESTART_LEVEL]");
 	mBackToMainButton = MakeButton(NewOptionsDialog::NewOptionsDialog_MainMenu, this, "[MAIN_MENU_BUTTON]");
 	std::filesystem::path aResDir = PathFromU8(GetResourceFolder());
 	if (aResDir.empty()) aResDir = std::filesystem::current_path();
-	const bool aIsChinese = IsChineseLanguageActive(aResDir);
-	mLanguageButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Language, this, aIsChinese ? "切换英文" : "Switch to 中文");
+	mIsChineseUi = IsChineseLanguageActive(aResDir);
+	mLanguageButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Language, this, mIsChineseUi ? "切换英文" : "Switch to 中文");
 	mLanguageButton->SetVisible(mFromGameSelector);
-	const char* aRuleLabel = aIsChinese
-		? (mApp->mIs95Mode ? "规则：95版" : "规则：原版")
-		: (mApp->mIs95Mode ? "Mode: 95 Ed." : "Mode: Classic");
-	mRule95Button = MakeButton(NewOptionsDialog::NewOptionsDialog_Rule95, this, aRuleLabel);
+	mRule95Button = MakeButton(NewOptionsDialog::NewOptionsDialog_Rule95, this, "");
 	mRule95Button->SetVisible(mFromGameSelector);
+	mModeDropdownOverlay = std::make_unique<ModeDropdownOverlay>(this);
+	RefreshRuleModeLabel();
 
 	mBackToGameButton = MakeNewButton(
 		Dialog::ID_OK,
@@ -306,11 +421,13 @@ void NewOptionsDialog::AddedToManager(Sexy::WidgetManager* theWidgetManager)
 	AddWidget(mHardwareAccelerationCheckbox.get());
 	AddWidget(mFullscreenCheckbox.get());
 	AddWidget(mBackToGameButton.get());
+	AddWidget(mModeDropdownOverlay.get());
 }
 
 void NewOptionsDialog::RemovedFromManager(Sexy::WidgetManager* theWidgetManager)
 {
 	Dialog::RemovedFromManager(theWidgetManager);
+	RemoveWidget(mModeDropdownOverlay.get());
 	RemoveWidget(mAlmanacButton.get());
 	RemoveWidget(mMusicVolumeSlider.get());
 	RemoveWidget(mSfxVolumeSlider.get());
@@ -336,6 +453,11 @@ void NewOptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
 	mRule95Button->Resize(mAlmanacButton->mX, mAlmanacButton->mY + 43, 209, 46);
 	mBackToMainButton->Resize(mRestartButton->mX, mRestartButton->mY + 43, 209, 46);
 	mBackToGameButton->Resize(30, 381, mBackToGameButton->mWidth, mBackToGameButton->mHeight);
+	if (mModeDropdownOverlay)
+	{
+		mModeDropdownOverlay->Resize(0, 0, theWidth, theHeight);
+		mModeDropdownOverlay->mMenuRect = Rect(mRule95Button->mX + 3, mRule95Button->mY + mRule95Button->mHeight - 2, mRule95Button->mWidth - 6, 99);
+	}
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
 	{
@@ -459,8 +581,62 @@ void NewOptionsDialog::KeyDown(Sexy::KeyCode theKey)
 	}
 	else if (theKey == KeyCode::KEYCODE_ESCAPE)
 	{
+		if (mModeDropdownOpen)
+		{
+			SetModeDropdownOpen(false);
+			return;
+		}
 		Dialog::ButtonDepress(Dialog::ID_CANCEL);
 	}
+}
+
+int NewOptionsDialog::GetCurrentRuleMode() const
+{
+	if (mApp->mIs95Mode) return 1;
+	if (mApp->mIsRandomMode) return 2;
+	return 0;
+}
+
+void NewOptionsDialog::RefreshRuleModeLabel()
+{
+	if (!mRule95Button)
+		return;
+	const int aMode = GetCurrentRuleMode();
+	const char* aArrow = mIsChineseUi ? (mModeDropdownOpen ? " ▲" : " ▼") : (mModeDropdownOpen ? " ^" : " v");
+	std::string aLabel;
+	if (mIsChineseUi)
+	{
+		aLabel = (aMode == 1) ? "规则：95版" : (aMode == 2 ? "规则：随机版" : "规则：原版");
+	}
+	else
+	{
+		aLabel = (aMode == 1) ? "Mode: 95 Ed." : (aMode == 2 ? "Mode: Random" : "Mode: Classic");
+	}
+	aLabel += aArrow;
+	mRule95Button->SetLabel(aLabel);
+}
+
+void NewOptionsDialog::SetModeDropdownOpen(bool theOpen)
+{
+	mModeDropdownOpen = theOpen;
+	if (mModeDropdownOverlay)
+	{
+		mModeDropdownOverlay->mHoverIndex = -1;
+		mModeDropdownOverlay->SetVisible(theOpen);
+		mModeDropdownOverlay->mMouseVisible = theOpen;
+		mModeDropdownOverlay->MarkDirty();
+	}
+	RefreshRuleModeLabel();
+	MarkDirty();
+}
+
+void NewOptionsDialog::SelectRuleMode(int theMode)
+{
+	mApp->mIs95Mode = (theMode == 1);
+	mApp->mIsRandomMode = (theMode == 2);
+	mApp->WriteToRegistry();
+	mApp->PlaySample(SOUND_BUTTONCLICK);
+	SetModeDropdownOpen(false);
 }
 
 void NewOptionsDialog::ButtonPress([[maybe_unused]] int theId)
@@ -606,14 +782,7 @@ void NewOptionsDialog::ButtonDepress(int theId)
 
 	case NewOptionsDialog::NewOptionsDialog_Rule95:
 	{
-		mApp->mIs95Mode = !mApp->mIs95Mode;
-		mApp->WriteToRegistry();
-		std::filesystem::path aResDir = PathFromU8(GetResourceFolder());
-		if (aResDir.empty()) aResDir = std::filesystem::current_path();
-		const bool aIsChinese = IsChineseLanguageActive(aResDir);
-		mRule95Button->SetLabel(aIsChinese
-			? (mApp->mIs95Mode ? "规则：95版" : "规则：原版")
-			: (mApp->mIs95Mode ? "Mode: 95 Ed." : "Mode: Classic"));
+		SetModeDropdownOpen(!mModeDropdownOpen);
 		break;
 	}
 

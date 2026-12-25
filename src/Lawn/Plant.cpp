@@ -1336,6 +1336,14 @@ void Plant::UpdateScaredyShroom()
 	{
 		if (aHasZombieNearby)
 		{
+			if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM)
+			{
+				for (int i = 0; i < 3; ++i)
+				{
+					mBoard->AddProjectile(mX + 35 + i * 12, mY + 21, mRenderOrder - 1, mRow, ProjectileType::PROJECTILE_PUFF);
+				}
+				mApp->PlayFoley(FoleyType::FOLEY_PUFF);
+			}
 			mState = PlantState::STATE_SCAREDYSHROOM_LOWERING;
 			PlayBodyReanim("anim_scared", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 10, 10.0f);
 		}
@@ -4216,9 +4224,13 @@ void Plant::IceZombies()
 		if (aZombie->mDead)
 			continue;
 		aZombie->HitIceTrap();
+		if (mApp->mIs95Mode && !aZombie->mDead && !aZombie->mMindControlled && aZombie->IsOnBoard())
+		{
+			aZombie->TakeDamage(20, 0U);
+		}
 	}
 
-	mBoard->mIceTrapCounter = 300;
+	mBoard->mIceTrapCounter = mApp->mIs95Mode ? 450 : 300;
 	PvzpParticleSystem* aPoolSparklyParticle = mApp->ParticleTryToGet(mBoard->mPoolSparklyParticleID);
 	if (aPoolSparklyParticle)
 	{
@@ -4725,6 +4737,28 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 	{
 		int aRenderPosition = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_LAWN_MOWER, mRow, 1);
 		mApp->AddPvzpParticle(aOriginX + 27, aOriginY + 13, aRenderPosition, ParticleEffect::PARTICLE_PUFFSHROOM_MUZZLE);
+		// Scaredy-Shroom's Dream: orthogonal neighbor Scaredy-Shrooms chain-fire together!
+		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM)
+		{
+			static bool sInScaredyChain = false;
+			if (!sInScaredyChain)
+			{
+				sInScaredyChain = true;
+				for (Plant* aOther : mBoard->mPlants)
+				{
+					if (!aOther || aOther == this || aOther->mDead || aOther->mSeedType != SeedType::SEED_SCAREDYSHROOM)
+						continue;
+					if (aOther->mIsAsleep || aOther->mState != PlantState::STATE_READY)
+						continue;
+					int aDist = std::abs(aOther->mPlantCol - mPlantCol) + std::abs(aOther->mRow - mRow);
+					if (aDist == 1)
+					{
+						aOther->Fire(nullptr, aOther->mRow, PlantWeapon::WEAPON_PRIMARY);
+					}
+				}
+				sInScaredyChain = false;
+			}
+		}
 	}
 
 	Projectile* aProjectile = mBoard->AddProjectile(aOriginX, aOriginY, mRenderOrder - 1, theRow, aProjectileType);
@@ -5229,7 +5263,7 @@ Rect Plant::GetPlantAttackRect(PlantWeapon thePlantWeapon)
 	else switch (mSeedType)
 	{
 	case SeedType::SEED_LEFTPEATER:     aRect = Rect(0,             mY,             mX,                 mHeight);               break;
-	case SeedType::SEED_SQUASH:         aRect = Rect(mX + 20,       mY,             mWidth - 35,        mHeight);               break;
+	case SeedType::SEED_SQUASH:         aRect = mApp->mIs95Mode ? Rect(mX - 10, mY, mWidth + 30, mHeight) : Rect(mX + 20, mY, mWidth - 35, mHeight); break;
 	case SeedType::SEED_CHOMPER:        aRect = Rect(mX + 80,       mY,             mApp->mIs95Mode ? 120 : 40, mHeight); break;
 	case SeedType::SEED_SPIKEWEED:
 	case SeedType::SEED_SPIKEROCK:      aRect = Rect(mX + 20,       mY,             mWidth - 50,        mHeight);               break;

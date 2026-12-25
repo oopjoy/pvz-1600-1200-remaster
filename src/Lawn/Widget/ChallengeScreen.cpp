@@ -72,7 +72,7 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING_2, .mChallengeIconIndex = 6, .mPage = ChallengePage::CHALLENGE_PAGE_CHALLENGE, .mRow = 3, .mCol = 2, .mChallengeName = "[WALL_NUT_BOWLING_EXTREME]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_POGO_PARTY, .mChallengeIconIndex = 14, .mPage = ChallengePage::CHALLENGE_PAGE_CHALLENGE, .mRow = 3, .mCol = 3, .mChallengeName = "[POGO_PARTY]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_FINAL_BOSS, .mChallengeIconIndex = 19, .mPage = ChallengePage::CHALLENGE_PAGE_CHALLENGE, .mRow = 3, .mCol = 4, .mChallengeName = "[FINAL_BOSS]" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_ART_CHALLENGE_WALLNUT, .mChallengeIconIndex = 0, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 0, .mCol = 0, .mChallengeName = "[ART_CHALLENGE_WALL_NUT]" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_ART_CHALLENGE_WALLNUT, .mChallengeIconIndex = 0, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 3, .mCol = 4, .mChallengeName = "[ART_CHALLENGE_WALL_NUT]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_SUNNY_DAY, .mChallengeIconIndex = 1, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 0, .mCol = 1, .mChallengeName = "[SUNNY_DAY]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_RESODDED, .mChallengeIconIndex = 2, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 0, .mCol = 2, .mChallengeName = "[UNSODDED]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_BIG_TIME, .mChallengeIconIndex = 3, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 0, .mCol = 3, .mChallengeName = "[BIG_TIME]" },
@@ -107,8 +107,9 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_8, .mChallengeIconIndex = 11, .mPage = ChallengePage::CHALLENGE_PAGE_PUZZLE, .mRow = 3, .mCol = 2, .mChallengeName = "[I_ZOMBIE_8]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_9, .mChallengeIconIndex = 11, .mPage = ChallengePage::CHALLENGE_PAGE_PUZZLE, .mRow = 3, .mCol = 3, .mChallengeName = "[I_ZOMBIE_9]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_ENDLESS, .mChallengeIconIndex = 11, .mPage = ChallengePage::CHALLENGE_PAGE_PUZZLE, .mRow = 3, .mCol = 4, .mChallengeName = "[I_ZOMBIE_ENDLESS]" },
-	{ .mChallengeMode = GameMode::GAMEMODE_UPSELL, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 3, .mCol = 4, .mChallengeName = "Upsell" },
-	{ .mChallengeMode = GameMode::GAMEMODE_INTRO, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 2, .mCol = 3, .mChallengeName = "Intro" }
+	{ .mChallengeMode = GameMode::GAMEMODE_UPSELL, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = -1, .mCol = -1, .mChallengeName = "Upsell" },
+	{ .mChallengeMode = GameMode::GAMEMODE_INTRO, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = -1, .mCol = -1, .mChallengeName = "Intro" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM, .mChallengeIconIndex = 22, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 0, .mCol = 0, .mChallengeName = "胆小菇之梦" }
 };
 
 ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
@@ -353,8 +354,8 @@ void ChallengeScreen::UpdateButtons()
 {
 	for (int aChallengeMode = 0; aChallengeMode < NUM_CHALLENGE_MODES; aChallengeMode++)
 	{
-		mChallengeButtons[aChallengeMode]->SetVisible(
-			GetChallengeDefinition(aChallengeMode).mPage == mPageIndex);
+		const ChallengeDefinition& aDef = GetChallengeDefinition(aChallengeMode);
+		mChallengeButtons[aChallengeMode]->SetVisible(aDef.mPage == mPageIndex && aDef.mRow >= 0 && aDef.mCol >= 0);
 	}
 
 	const bool aCheatPagingEnabled =
@@ -380,8 +381,11 @@ void ChallengeScreen::UpdateButtons()
 
 int ChallengeScreen::AccomplishmentsNeeded(int theChallengeIndex)
 {
+	const ChallengeDefinition& aDef = GetChallengeDefinition(theChallengeIndex);
+	if (aDef.mPage == ChallengePage::CHALLENGE_PAGE_LIMBO)
+		return 0;
 	int aTrophiesNeeded = MoreTrophiesNeeded(theChallengeIndex);
-	GameMode aGameMode = GetChallengeDefinition(theChallengeIndex).mChallengeMode;
+	GameMode aGameMode = aDef.mChallengeMode;
 	if (mApp->IsSurvivalEndless(aGameMode) && aTrophiesNeeded <= 3 && mApp->GetNumTrophies(CHALLENGE_PAGE_SURVIVAL) < 10 &&
 		mApp->HasFinishedAdventure() && !mApp->IsTrialStageLocked()) aTrophiesNeeded = 1;
 	return mCheatEnableChallenges ? 0 : aTrophiesNeeded;
@@ -429,7 +433,10 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 			}
 			else
 			{
-				g->DrawImageCel(Sexy::IMAGE_CHALLENGE_THUMBNAILS, aPosX + 13, aPosY + 4, aDef.mChallengeIconIndex);
+				int aIconIdx = aDef.mChallengeIconIndex;
+				if (Sexy::IMAGE_CHALLENGE_THUMBNAILS && aIconIdx >= Sexy::IMAGE_CHALLENGE_THUMBNAILS->mNumCols)
+					aIconIdx = 13;
+				g->DrawImageCel(Sexy::IMAGE_CHALLENGE_THUMBNAILS, aPosX + 13, aPosY + 4, aIconIdx);
 			}
 
 			// draw the button frame
@@ -567,7 +574,8 @@ void ChallengeScreen::Draw(Graphics* g)
 
 	std::string aTitleString =
 		mPageIndex == CHALLENGE_PAGE_SURVIVAL ? "[PICK_AREA]" :
-		mPageIndex == CHALLENGE_PAGE_PUZZLE ? "[SCARY_POTTER]" : "[PICK_CHALLENGE]";
+		mPageIndex == CHALLENGE_PAGE_PUZZLE ? "[SCARY_POTTER]" :
+		mPageIndex == CHALLENGE_PAGE_LIMBO ? mApp->GetString("EXTRA_LEVELS_TITLE", "附加关卡") : "[PICK_CHALLENGE]";
 	PvzpDrawString(g, aTitleString, 400, 58, Sexy::FONT_HOUSEOFTERROR28, Color(220, 220, 220), DS_ALIGN_CENTER);
 
 	int aTrophiesGot = mApp->GetNumTrophies(mPageIndex);

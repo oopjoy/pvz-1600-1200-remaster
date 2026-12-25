@@ -121,6 +121,17 @@ void Challenge::InitLevel()
 		mChallengeStateCounter = 100;
 		mApp->PlayFoley(FOLEY_RAIN);
 	}
+	if (mApp->mGameMode == GAMEMODE_CHALLENGE_SCAREDY_DREAM)
+	{
+		mBoard->mSunMoney = 150;
+		for (int aRow = 0; aRow < 5; ++aRow)
+		{
+			for (int aCol = 0; aCol < 3; ++aCol)
+			{
+				mBoard->NewPlant(aCol, aRow, SeedType::SEED_SCAREDYSHROOM, SeedType::SEED_NONE);
+			}
+		}
+	}
 	if (mApp->IsStormyNightLevel())
 	{
 		mChallengeState = STATECHALLENGE_STORM_FLASH_2;
@@ -2336,6 +2347,18 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_FOOTBALL] = true;
 		aList[ZOMBIE_POLEVAULTER] = true;
 		aList[ZOMBIE_JACK_IN_THE_BOX] = true;
+	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_SCAREDY_DREAM)
+	{
+		aList[ZOMBIE_NORMAL] = true;
+		aList[ZOMBIE_TRAFFIC_CONE] = true;
+		aList[ZOMBIE_PAIL] = true;
+		aList[ZOMBIE_NEWSPAPER] = true;
+		aList[ZOMBIE_DOOR] = true;
+		aList[ZOMBIE_POLEVAULTER] = true;
+		aList[ZOMBIE_DANCER] = true;
+		aList[ZOMBIE_FOOTBALL] = true;
+		aList[ZOMBIE_GARGANTUAR] = true;
 	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_PORTAL_COMBAT)
 	{

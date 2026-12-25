@@ -30,6 +30,7 @@
 class LawnApp;
 class LawnStoneButton;
 class NewLawnButton;
+class ModeDropdownOverlay;
 namespace Sexy
 {
 class Slider;
@@ -65,11 +66,19 @@ public:
 	std::unique_ptr<LawnStoneButton>	mLanguageButton;
 	std::unique_ptr<LawnStoneButton>	mRule95Button;
 	std::unique_ptr<NewLawnButton>		mBackToGameButton;
+	std::unique_ptr<ModeDropdownOverlay> mModeDropdownOverlay;
 	bool								mFromGameSelector;
+	bool								mIsChineseUi;
+	bool								mModeDropdownOpen;
 
 public:
 	NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector);
 	~NewOptionsDialog() override;
+
+	int						GetCurrentRuleMode() const;
+	void					SelectRuleMode(int theMode);
+	void					SetModeDropdownOpen(bool theOpen);
+	void					RefreshRuleModeLabel();
 
 	int						GetPreferredHeight(int theWidth) override;
 	void					AddedToManager(Sexy::WidgetManager* theWidgetManager) override;

@@ -7021,6 +7021,13 @@ void Zombie::StartMindControlled()
 	mApp->PlaySample(SOUND_MINDCONTROLLED);
 	mMindControlled = true;
 	mLastPortalX = -1;
+	if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel())
+	{
+		mBodyHealth = std::max(mBodyHealth, mBodyMaxHealth);
+		if (mHelmHealth > 0 && mHelmMaxHealth > 0)
+			mHelmHealth = std::max(mHelmHealth, mHelmMaxHealth);
+		mVelX *= 1.25f;
+	}
 
 	if (mZombieType == ZombieType::ZOMBIE_DANCER)
 	{

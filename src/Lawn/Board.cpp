@@ -707,9 +707,20 @@ void Board::PickZombieWaves()
 		{
 			aZombiePoints *= 3;
 		}
-		else if (mApp->IsShovelLevel() || mApp->IsBungeeBlitzLevel() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL)
+		else if (mApp->IsShovelLevel() || mApp->IsBungeeBlitzLevel() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM)
 		{
 			aZombiePoints *= 2;
+		}
+
+		// 95 Edition: denser zombie waves in Adventure & Survival (skipping early tutorial 1-1/1-2)
+		if (mApp->mIs95Mode &&
+			(mApp->IsSurvivalMode() || (mApp->IsAdventureMode() && mLevel > 2)) &&
+			!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
+			!mApp->IsScaryPotterLevel() && !mApp->IsIZombieLevel() && !mApp->IsSquirrelLevel())
+		{
+			aZombiePoints = (aZombiePoints * 3 + 1) / 2;
+			if (aWave >= 2 && aZombiePoints < 3)
+				aZombiePoints = 3;
 		}
 
 		// Newly introduced zombies have fixed spawns in specific waves
@@ -932,6 +943,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT:
 	case GameMode::GAMEMODE_CHALLENGE_WHACK_A_ZOMBIE:
 	case GameMode::GAMEMODE_CHALLENGE_GRAVE_DANGER:
+	case GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM:
 	case GameMode::GAMEMODE_SCARY_POTTER_1:
 	case GameMode::GAMEMODE_SCARY_POTTER_2:
 	case GameMode::GAMEMODE_SCARY_POTTER_3:
@@ -2096,7 +2108,70 @@ void Board::DoPlantingEffects(int theGridX, int theGridY, Plant* thePlant)
 
 Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedType theImitaterType)
 {
+	bool aRandomMorphed = false;
+	if (mApp && mApp->mIsRandomMode &&
+		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
+		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
+		!mApp->IsSquirrelLevel() && !HasConveyorBeltSeedBank() &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
+		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN &&
+		theSeedType != SeedType::SEED_LILYPAD &&
+		theSeedType != SeedType::SEED_FLOWERPOT &&
+		theSeedType != SeedType::SEED_GRAVEBUSTER &&
+		theSeedType != SeedType::SEED_INSTANT_COFFEE &&
+		theSeedType != SeedType::SEED_PUMPKINSHELL &&
+		theSeedType != SeedType::SEED_COBCANNON &&
+		theSeedType != SeedType::SEED_IMITATER)
+	{
+		const bool aIsWater = (mGridSquareType[theGridX][theGridY] == GridSquareType::GRIDSQUARE_POOL);
+		const bool aHasLilyPad = (GetTopPlantAt(theGridX, theGridY, PlantPriority::TOPPLANT_ONLY_UNDER_PLANT) != nullptr);
+		if (aIsWater && !aHasLilyPad)
+		{
+			static constexpr SeedType kWaterPool[] = {
+				SeedType::SEED_LILYPAD, SeedType::SEED_TANGLEKELP,
+				SeedType::SEED_SEASHROOM, SeedType::SEED_CATTAIL
+			};
+			theSeedType = kWaterPool[Rand(static_cast<int>(std::size(kWaterPool)))];
+		}
+		else
+		{
+			static constexpr SeedType kLandPool[] = {
+				SeedType::SEED_PEASHOOTER, SeedType::SEED_SUNFLOWER, SeedType::SEED_CHERRYBOMB,
+				SeedType::SEED_WALLNUT, SeedType::SEED_POTATOMINE, SeedType::SEED_SNOWPEA,
+				SeedType::SEED_CHOMPER, SeedType::SEED_REPEATER, SeedType::SEED_PUFFSHROOM,
+				SeedType::SEED_SUNSHROOM, SeedType::SEED_FUMESHROOM, SeedType::SEED_HYPNOSHROOM,
+				SeedType::SEED_SCAREDYSHROOM, SeedType::SEED_ICESHROOM, SeedType::SEED_DOOMSHROOM,
+				SeedType::SEED_SQUASH, SeedType::SEED_THREEPEATER, SeedType::SEED_JALAPENO,
+				SeedType::SEED_SPIKEWEED, SeedType::SEED_TORCHWOOD, SeedType::SEED_TALLNUT,
+				SeedType::SEED_PLANTERN, SeedType::SEED_CACTUS, SeedType::SEED_BLOVER,
+				SeedType::SEED_SPLITPEA, SeedType::SEED_STARFRUIT, SeedType::SEED_MAGNETSHROOM,
+				SeedType::SEED_CABBAGEPULT, SeedType::SEED_KERNELPULT, SeedType::SEED_GARLIC,
+				SeedType::SEED_UMBRELLA, SeedType::SEED_MARIGOLD, SeedType::SEED_MELONPULT,
+				SeedType::SEED_GATLINGPEA, SeedType::SEED_TWINSUNFLOWER, SeedType::SEED_GLOOMSHROOM,
+				SeedType::SEED_WINTERMELON, SeedType::SEED_GOLD_MAGNET, SeedType::SEED_SPIKEROCK
+			};
+			theSeedType = kLandPool[Rand(static_cast<int>(std::size(kLandPool)))];
+			// Avoid planting ground spikes on pool/roof
+			if ((aIsWater || StageHasRoof()) && (theSeedType == SeedType::SEED_SPIKEWEED || theSeedType == SeedType::SEED_SPIKEROCK))
+			{
+				theSeedType = SeedType::SEED_MELONPULT;
+			}
+		}
+		aRandomMorphed = true;
+	}
+
 	Plant* aPlant = NewPlant(theGridX, theGridY, theSeedType, theImitaterType);
+	if (aRandomMorphed && aPlant)
+	{
+		if (aPlant->mIsAsleep)
+		{
+			aPlant->SetSleeping(false);
+		}
+		mApp->AddPvzpParticle(static_cast<float>(aPlant->mX + 40), static_cast<float>(aPlant->mY + 40),
+			RenderLayer::RENDER_LAYER_TOP, ParticleEffect::PARTICLE_IMITATER_MORPH);
+	}
 	DoPlantingEffects(theGridX, theGridY, aPlant);
 	mChallenge->PlantAdded(aPlant);
 
