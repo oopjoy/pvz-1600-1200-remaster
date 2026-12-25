@@ -417,7 +417,7 @@ void StoreScreen::DrawItem(Graphics* g, int theItemPosition, StoreItem theItemTy
 	{
 		g->DrawImage(Sexy::IMAGE_STORE_PRICETAG, aPosX - 3, aPosY + 70);
 		std::string aCostString = LawnApp::GetMoneyString(GetItemCost(theItemType));
-		PvzpDrawString(g, aCostString, aPosX + 23, aPosY + 85, Sexy::FONT_BRIANNETOD12, Color::Black, DS_ALIGN_CENTER);
+		PvzpDrawString(g, aCostString, aPosX + 24, aPosY + 82, Sexy::FONT_BRIANNETOD12, Color::Black, DS_ALIGN_CENTER);
 	}
 	auto drawOutlinedLabel = [&](const char* theLabel, const Rect& theRect)
 	{

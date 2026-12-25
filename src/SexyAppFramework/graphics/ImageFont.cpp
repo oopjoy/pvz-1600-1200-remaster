@@ -171,11 +171,22 @@ struct TtfFallbackFont
 
 TtfFallbackFont gTtfFallback("fzse_gbk.ttf");
 TtfFallbackFont gPicoNumFallback("pico_num.ttf");
-TtfFallbackFont gUiNumFallback("ui_num.ttf");
 
-static bool IsUiNumericChar(char32_t cp)
+static bool IsChineseTtfModeActive()
 {
-	return (cp >= U'0' && cp <= U'9') || cp == U'$' || cp == U',' || cp == U'+' || cp == U'%' || cp == U'.';
+	static int sCached = -1;
+	if (sCached < 0)
+	{
+		std::filesystem::path baseDir;
+		if (const char* sdlBase = SDL_GetBasePath())
+			baseDir = Sexy::PathFromU8(sdlBase);
+		else
+			baseDir = std::filesystem::current_path();
+		std::error_code ec;
+		// Chinese mode keeps hd2x/data active; English mode renames it to hd2x/data_zh
+		sCached = std::filesystem::is_directory(baseDir / "hd2x" / "data", ec) ? 1 : 0;
+	}
+	return sCached == 1;
 }
 
 struct TtfDrawCmd
@@ -196,10 +207,6 @@ void Sexy::ClearTtfFallbackCache()
 	{
 		std::scoped_lock lock(gPicoNumFallback.mMutex);
 		gPicoNumFallback.mCache.clear();
-	}
-	{
-		std::scoped_lock lock(gUiNumFallback.mMutex);
-		gUiNumFallback.mCache.clear();
 	}
 }
 
@@ -1540,10 +1547,14 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 
 		int aLayerPointSize = anActiveFontLayer->mBaseFontLayer->mPointSize;
 
-		const bool forceTtf = (theChar >= 32) && anActiveFontLayer->mBaseFontLayer->mFontData &&
+		const bool isBrianneBody = anActiveFontLayer->mBaseFontLayer->mFontData &&
 			(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
-			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos ||
-			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos);
+			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos);
+		const bool isPicoFont = anActiveFontLayer->mBaseFontLayer->mFontData &&
+			anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
+
+		const bool forceTtf = (theChar >= 32) &&
+			(isPicoFont || (isBrianneBody && IsChineseTtfModeActive()));
 
 		const bool forceTtfCjk = (theChar > 127) && anActiveFontLayer->mBaseFontLayer->mFontData &&
 			(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pix118Bold") != std::string::npos);
@@ -1551,14 +1562,10 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 		if (forceTtf || forceTtfCjk || (theChar > 127 && anActiveFontLayer->mBaseFontLayer->mCharDataMap.find(theChar) == anActiveFontLayer->mBaseFontLayer->mCharDataMap.end()))
 		{
 			const double effScale = (aLayerPointSize == 0) ? mScale : (mScale * static_cast<double>(mPointSize) / static_cast<double>(aLayerPointSize));
-			const bool isPico = anActiveFontLayer->mBaseFontLayer->mFontData &&
-				anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
-			const int targetPx2x = isPico
+			const int targetPx2x = isPicoFont
 				? std::max(16, static_cast<int>(21.0 * effScale))
 				: std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * effScale));
-			const TtfGlyphEntry* gEntry = nullptr;
-			if (isPico && theChar < 128)
-				gEntry = gPicoNumFallback.GetGlyph(theChar, targetPx2x);
+			const TtfGlyphEntry* gEntry = (isPicoFont && theChar < 128) ? gPicoNumFallback.GetGlyph(theChar, targetPx2x) : nullptr;
 			if (!gEntry)
 				gEntry = gTtfFallback.GetGlyph(theChar, targetPx2x);
 			if (gEntry)
@@ -1692,24 +1699,24 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 			if (aLayerPointSize != 0)
 				aScale *= (float)mPointSize / (float)aLayerPointSize;
 
-			const bool forceTtfDraw = (aChar >= 32) && anActiveFontLayer->mBaseFontLayer->mFontData &&
+			const bool isBrianneBodyDraw = anActiveFontLayer->mBaseFontLayer->mFontData &&
 				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
-				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos ||
-				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos);
+				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos);
+			const bool isPicoFontDraw = anActiveFontLayer->mBaseFontLayer->mFontData &&
+				anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
+
+			const bool forceTtfDraw = (aChar >= 32) &&
+				(isPicoFontDraw || (isBrianneBodyDraw && IsChineseTtfModeActive()));
 
 			const bool forceTtfCjkDraw = (aChar > 127) && anActiveFontLayer->mBaseFontLayer->mFontData &&
 				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pix118Bold") != std::string::npos);
 
 			if (forceTtfDraw || forceTtfCjkDraw || (aChar > 127 && anActiveFontLayer->mBaseFontLayer->mCharDataMap.find(aChar) == anActiveFontLayer->mBaseFontLayer->mCharDataMap.end()))
 			{
-				const bool isPico = anActiveFontLayer->mBaseFontLayer->mFontData &&
-					anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
-				const int targetPx2x = isPico
+				const int targetPx2x = isPicoFontDraw
 					? std::max(16, static_cast<int>(21.0 * aScale))
 					: std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * aScale));
-				const TtfGlyphEntry* gEntry = nullptr;
-				if (isPico && aChar < 128)
-					gEntry = gPicoNumFallback.GetGlyph(aChar, targetPx2x);
+				const TtfGlyphEntry* gEntry = (isPicoFontDraw && aChar < 128) ? gPicoNumFallback.GetGlyph(aChar, targetPx2x) : nullptr;
 				if (!gEntry)
 					gEntry = gTtfFallback.GetGlyph(aChar, targetPx2x);
 				if (gEntry)

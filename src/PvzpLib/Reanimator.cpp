@@ -26,6 +26,7 @@
 #include "Reanimator.h"
 #include "Attachment.h"
 #include "SexyAppBase.h"
+#include "Common.h"
 #include "../LawnApp.h"
 #include "ReanimAtlas.h"
 #include "EffectSystem.h"
@@ -35,8 +36,10 @@
 #include "misc/PerfTimer.h"
 #include "graphics/MemoryImage.h"
 #include <algorithm>
+#include <filesystem>
 #include <format>
 #include <memory>
+#include <SDL3/SDL.h>
 #include "graphics/Graphics.h"
 
 constexpr const int NO_BASE_POSE = -2;
@@ -369,18 +372,19 @@ void ReanimationCreateAtlas(ReanimatorDefinition* theDefinition, ReanimationType
 	if (theDefinition->mReanimAtlas != nullptr || TestBit(aParam.mReanimParamFlags, ReanimFlags::REANIM_NO_ATLAS))
 		return;
 
-	// Skip atlas packing for reanimations that ship hd2x/ textures so individual 2x GPU textures are sampled.
-	if (theReanimationType == ReanimationType::REANIM_SELECTOR_SCREEN ||
-		theReanimationType == ReanimationType::REANIM_LAWNMOWER ||
-		theReanimationType == ReanimationType::REANIM_POOL_CLEANER ||
-		theReanimationType == ReanimationType::REANIM_ROOF_CLEANER ||
-		theReanimationType == ReanimationType::REANIM_ZOMBIES_WON ||
-		theReanimationType == ReanimationType::REANIM_BOSS ||
-		theReanimationType == ReanimationType::REANIM_PEASHOOTER ||
-		theReanimationType == ReanimationType::REANIM_SUNFLOWER ||
-		theReanimationType == ReanimationType::REANIM_SUN ||
-		theReanimationType == ReanimationType::REANIM_COIN_SILVER ||
-		theReanimationType == ReanimationType::REANIM_COIN_GOLD)
+	// Skip 1x CPU atlas packing whenever hd2x/reanim/ exists so ALL 2x GPU textures are sampled directly.
+	static int sHasHd2xReanim = -1;
+	if (sHasHd2xReanim < 0)
+	{
+		std::filesystem::path aBaseDir;
+		if (const char* aSdlBase = SDL_GetBasePath())
+			aBaseDir = std::filesystem::path(reinterpret_cast<const char8_t*>(aSdlBase));
+		else
+			aBaseDir = std::filesystem::current_path();
+		std::error_code aEc;
+		sHasHd2xReanim = std::filesystem::is_directory(aBaseDir / "hd2x" / "reanim", aEc) ? 1 : 0;
+	}
+	if (sHasHd2xReanim == 1)
 		return;
 
 	PerfTimer aTimer;
