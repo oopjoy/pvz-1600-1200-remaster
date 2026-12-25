@@ -133,6 +133,7 @@ public:
 	bool							mPinataMode;
 	bool							mIs95Mode;
 	bool							mIsRandomMode;
+	bool							mIsBetaMode;
 	bool							mDanceMode;
 	bool							mDaisyMode;
 	bool							mSukhbirMode;

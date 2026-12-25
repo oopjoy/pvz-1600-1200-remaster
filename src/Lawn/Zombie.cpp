@@ -263,7 +263,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		ReanimShowPrefix("anim_cone", RENDER_GROUP_NORMAL);
 		ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
 		mHelmType = HelmType::HELMTYPE_TRAFFIC_CONE;
-		mHelmHealth = 370;
+		mHelmHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 550 : 370;
 		break;
 
 	case ZombieType::ZOMBIE_PAIL:
@@ -271,12 +271,12 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		ReanimShowPrefix("anim_bucket", RENDER_GROUP_NORMAL);
 		ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
 		mHelmType = HelmType::HELMTYPE_PAIL;
-		mHelmHealth = 1100;
+		mHelmHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 1500 : 1100;
 		break;
 
 	case ZombieType::ZOMBIE_DOOR:
 		mShieldType = ShieldType::SHIELDTYPE_DOOR;
-		mShieldHealth = 1100;
+		mShieldHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 1600 : 1100;
 		LoadPlainZombieReanim();
 		if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
 		{
@@ -680,7 +680,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 			mPhaseCounter = 300 + Rand(12);
 			PlayZombieReanim("anim_moonwalk", ReanimLoopType::REANIM_LOOP, 0, 24.0f);
 		}
-		mBodyHealth = 500;
+		mBodyHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 700 : 500;
 		mVariant = false;
 		break;
 
@@ -1246,6 +1246,14 @@ void Zombie::PickRandomSpeed()
 		{
 			mAnimTicksPerFrame = 15;
 		}
+	}
+
+	if (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel() &&
+		(mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE ||
+		 mZombieType == ZombieType::ZOMBIE_PAIL ||
+		 mZombieType == ZombieType::ZOMBIE_POLEVAULTER))
+	{
+		mVelX *= 1.15f;
 	}
 
 	UpdateAnimSpeed();
@@ -7143,6 +7151,13 @@ void Zombie::EatPlant(Plant* thePlant)
 
 	thePlant->mPlantHealth -= aEatDamage;
 	thePlant->mRecentlyEatenCountdown = 50;
+	if (mApp->mIsBetaMode && !mApp->IsIZombieLevel() && !IsDeadOrDying())
+	{
+		if (thePlant->mSeedType == SeedType::SEED_WALLNUT)
+			TakeDamage(12, 0U);
+		else if (thePlant->mSeedType == SeedType::SEED_TALLNUT)
+			TakeDamage(25, 0U);
+	}
 	if (mApp->IsIZombieLevel() && mJustGotShotCounter < -500)
 	{
 		if (thePlant->mSeedType == SeedType::SEED_WALLNUT || thePlant->mSeedType == SeedType::SEED_TALLNUT || thePlant->mSeedType == SeedType::SEED_PUMPKINSHELL)

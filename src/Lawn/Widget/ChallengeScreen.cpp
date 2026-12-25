@@ -83,14 +83,14 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_ART_CHALLENGE_SUNFLOWER, .mChallengeIconIndex = 4, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 0, .mCol = 4, .mChallengeName = "[ART_CHALLENGE_SUNFLOWER]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_AIR_RAID, .mChallengeIconIndex = 5, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 1, .mCol = 0, .mChallengeName = "[AIR_RAID]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_ICE, .mChallengeIconIndex = 6, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 1, .mCol = 1, .mChallengeName = "[ICE_LEVEL]" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN, .mChallengeIconIndex = 7, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 1, .mCol = 2, .mChallengeName = "[ZEN_GARDEN]" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN, .mChallengeIconIndex = 7, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = -1, .mCol = -1, .mChallengeName = "[ZEN_GARDEN]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_HIGH_GRAVITY, .mChallengeIconIndex = 8, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 1, .mCol = 3, .mChallengeName = "[HIGH_GRAVITY]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_GRAVE_DANGER, .mChallengeIconIndex = 11, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 1, .mCol = 4, .mChallengeName = "[GRAVE_DANGER]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_SHOVEL, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 2, .mCol = 0, .mChallengeName = "[CAN_YOU_DIG_IT]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_STORMY_NIGHT, .mChallengeIconIndex = 13, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 2, .mCol = 1, .mChallengeName = "[DARK_STORMY_NIGHT]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_BUNGEE_BLITZ, .mChallengeIconIndex = 9, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 2, .mCol = 2, .mChallengeName = "[BUNGEE_BLITZ]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_SQUIRREL, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 2, .mCol = 3, .mChallengeName = "Squirrel" },
-	{ .mChallengeMode = GameMode::GAMEMODE_TREE_OF_WISDOM, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 2, .mCol = 4, .mChallengeName = "Tree of Wisdom" },
+	{ .mChallengeMode = GameMode::GAMEMODE_TREE_OF_WISDOM, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = -1, .mCol = -1, .mChallengeName = "Tree of Wisdom" },
 	{ .mChallengeMode = GameMode::GAMEMODE_SCARY_POTTER_1, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_PUZZLE, .mRow = 0, .mCol = 0, .mChallengeName = "[SCARY_POTTER_1]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_SCARY_POTTER_2, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_PUZZLE, .mRow = 0, .mCol = 1, .mChallengeName = "[SCARY_POTTER_2]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_SCARY_POTTER_3, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_PUZZLE, .mRow = 0, .mCol = 2, .mChallengeName = "[SCARY_POTTER_3]" },
@@ -113,7 +113,9 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_ENDLESS, .mChallengeIconIndex = 11, .mPage = ChallengePage::CHALLENGE_PAGE_PUZZLE, .mRow = 3, .mCol = 4, .mChallengeName = "[I_ZOMBIE_ENDLESS]" },
 	{ .mChallengeMode = GameMode::GAMEMODE_UPSELL, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = -1, .mCol = -1, .mChallengeName = "Upsell" },
 	{ .mChallengeMode = GameMode::GAMEMODE_INTRO, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = -1, .mCol = -1, .mChallengeName = "Intro" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM, .mChallengeIconIndex = 22, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 0, .mCol = 0, .mChallengeName = "胆小菇之梦" }
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM, .mChallengeIconIndex = 22, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 0, .mCol = 0, .mChallengeName = "胆小菇之梦" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS, .mChallengeIconIndex = 23, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 1, .mCol = 2, .mChallengeName = "坚果保龄球极限" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR, .mChallengeIconIndex = 24, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 2, .mCol = 4, .mChallengeName = "随机传送带" }
 };
 
 ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)

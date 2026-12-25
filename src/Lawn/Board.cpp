@@ -629,7 +629,8 @@ void Board::PickZombieWaves()
 			mNumWaves = 20;
 		else if (mApp->IsStormyNightLevel() || mApp->IsLittleTroubleLevel() || mApp->IsBungeeBlitzLevel() ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->IsShovelLevel() || aGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2 ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING_2 || aGameMode == GameMode::GAMEMODE_CHALLENGE_POGO_PARTY)
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING_2 || aGameMode == GameMode::GAMEMODE_CHALLENGE_POGO_PARTY ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR)
 			mNumWaves = 30;
 		else
 			mNumWaves = 40;
@@ -711,14 +712,21 @@ void Board::PickZombieWaves()
 		{
 			aZombiePoints *= 2;
 		}
+		else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR)
+		{
+			aZombiePoints *= 3;
+		}
 
-		// 95 Edition: denser zombie waves in Adventure & Survival (skipping early tutorial 1-1/1-2)
-		if (mApp->mIs95Mode &&
+		// 95 Edition / Beta Hard: denser zombie waves in Adventure & Survival (skipping early tutorial 1-1/1-2)
+		if ((mApp->mIs95Mode || mApp->mIsBetaMode) &&
 			(mApp->IsSurvivalMode() || (mApp->IsAdventureMode() && mLevel > 2)) &&
 			!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
 			!mApp->IsScaryPotterLevel() && !mApp->IsIZombieLevel() && !mApp->IsSquirrelLevel())
 		{
-			aZombiePoints = (aZombiePoints * 3 + 1) / 2;
+			if (mApp->mIsBetaMode)
+				aZombiePoints = (aZombiePoints * 7 + 2) / 4;
+			else
+				aZombiePoints = (aZombiePoints * 3 + 1) / 2;
 			if (aWave >= 2 && aZombiePoints < 3)
 				aZombiePoints = 3;
 		}
@@ -932,6 +940,8 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_ICE:
 	case GameMode::GAMEMODE_CHALLENGE_SHOVEL:
 	case GameMode::GAMEMODE_CHALLENGE_SQUIRREL:
+	case GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS:
+	case GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR:
 		mBackground = BackgroundType::BACKGROUND_1_DAY;
 		break;
 
@@ -2170,6 +2180,10 @@ Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedTyp
 	}
 
 	Plant* aPlant = NewPlant(theGridX, theGridY, theSeedType, theImitaterType);
+	if (mApp && mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR && aPlant && aPlant->mIsAsleep)
+	{
+		aPlant->SetSleeping(false);
+	}
 	if (aRandomMorphed && aPlant)
 	{
 		if (aPlant->mIsAsleep)
@@ -8716,7 +8730,8 @@ bool Board::HasConveyorBeltSeedBank()
 		mApp->IsBungeeBlitzLevel() ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL;
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR;
 }
 
 int Board::GetNumSeedsInBank()

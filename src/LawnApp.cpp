@@ -129,6 +129,7 @@ LawnApp::LawnApp()
 	mPinataMode = false;
 	mIs95Mode = false;
 	mIsRandomMode = false;
+	mIsBetaMode = false;
 	mDanceMode = false;
 	mDaisyMode = false;
 	mSukhbirMode = false;
@@ -326,6 +327,7 @@ void LawnApp::WriteToRegistry()
 	}
 	RegistryWriteBoolean("Rule95Mode", mIs95Mode);
 	RegistryWriteBoolean("RuleRandomMode", mIsRandomMode);
+	RegistryWriteBoolean("RuleBetaMode", mIsBetaMode);
 
 	SexyAppBase::WriteToRegistry();
 }
@@ -335,8 +337,10 @@ void LawnApp::ReadFromRegistry()
 	SexyApp::ReadFromRegistry();
 	RegistryReadBoolean("Rule95Mode", &mIs95Mode);
 	RegistryReadBoolean("RuleRandomMode", &mIsRandomMode);
-	if (mIs95Mode && mIsRandomMode)
-		mIsRandomMode = false;
+	RegistryReadBoolean("RuleBetaMode", &mIsBetaMode);
+	// Enforce strict 4-way mutual exclusivity (Classic / 95 / Random / Beta)
+	if (mIs95Mode) { mIsRandomMode = false; mIsBetaMode = false; }
+	else if (mIsRandomMode) { mIsBetaMode = false; }
 }
 
 bool LawnApp::WriteCurrentUserConfig()
@@ -2096,7 +2100,9 @@ bool LawnApp::IsWallnutBowlingLevel()
 	if (mBoard == nullptr)
 		return false;
 
-	if (mGameMode == GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING || mGameMode == GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING_2)
+	if (mGameMode == GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING ||
+		mGameMode == GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING_2 ||
+		mGameMode == GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS)
 		return true;
 
 	return IsAdventureMode() && mBoard->mLevel == 5;

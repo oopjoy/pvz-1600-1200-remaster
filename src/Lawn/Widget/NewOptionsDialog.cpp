@@ -61,15 +61,17 @@ public:
 		mMouseVisible = false;
 	}
 
+	static constexpr int kModeCount = 4;
+
 	int HitTestRow(int x, int y) const
 	{
 		if (!mMenuRect.Contains(x, y))
 			return -1;
-		int aRowH = mMenuRect.mHeight / 3;
+		int aRowH = mMenuRect.mHeight / kModeCount;
 		if (aRowH <= 0)
 			return -1;
 		int aIdx = (y - mMenuRect.mY) / aRowH;
-		return (aIdx >= 0 && aIdx < 3) ? aIdx : -1;
+		return (aIdx >= 0 && aIdx < kModeCount) ? aIdx : -1;
 	}
 
 	void MouseMove(int x, int y) override
@@ -113,7 +115,7 @@ public:
 			return;
 
 		const Rect& r = mMenuRect;
-		const int aRowH = r.mHeight / 3;
+		const int aRowH = r.mHeight / kModeCount;
 		const int aCurMode = mOwner->GetCurrentRuleMode();
 
 		// Subtle drop shadow
@@ -130,11 +132,11 @@ public:
 		g->SetColor(Color(20, 18, 30, 255));
 		g->DrawRect(r.mX + 1, r.mY + 1, r.mWidth - 3, r.mHeight - 3);
 
-		const char* aZhLabels[3] = { "原版模式", "95版模式", "随机模式" };
-		const char* aEnLabels[3] = { "Classic", "95 Edition", "Random Mode" };
+		const char* aZhLabels[kModeCount] = { "原版模式", "95版模式", "随机模式", "Beta困难版" };
+		const char* aEnLabels[kModeCount] = { "Classic", "95 Edition", "Random Mode", "Beta Hard" };
 		auto* aFont = FONT_BRIANNETOD16 ? FONT_BRIANNETOD16 : FONT_DWARVENTODCRAFT18;
 
-		for (int i = 0; i < 3; ++i)
+		for (int i = 0; i < kModeCount; ++i)
 		{
 			const int ry = r.mY + i * aRowH;
 			if (i == mHoverIndex)
@@ -458,7 +460,7 @@ void NewOptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
 	if (mModeDropdownOverlay)
 	{
 		mModeDropdownOverlay->Resize(0, 0, theWidth, theHeight);
-		mModeDropdownOverlay->mMenuRect = Rect(mRule95Button->mX + 3, mRule95Button->mY + mRule95Button->mHeight - 2, mRule95Button->mWidth - 6, 99);
+		mModeDropdownOverlay->mMenuRect = Rect(mRule95Button->mX + 3, mRule95Button->mY + mRule95Button->mHeight - 2, mRule95Button->mWidth - 6, 116);
 	}
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
@@ -601,6 +603,7 @@ int NewOptionsDialog::GetCurrentRuleMode() const
 {
 	if (mApp->mIs95Mode) return 1;
 	if (mApp->mIsRandomMode) return 2;
+	if (mApp->mIsBetaMode) return 3;
 	return 0;
 }
 
@@ -613,11 +616,11 @@ void NewOptionsDialog::RefreshRuleModeLabel()
 	std::string aLabel;
 	if (mIsChineseUi)
 	{
-		aLabel = (aMode == 1) ? "规则：95版" : (aMode == 2 ? "规则：随机版" : "规则：原版");
+		aLabel = (aMode == 1) ? "规则：95版" : (aMode == 2 ? "规则：随机版" : (aMode == 3 ? "规则：Beta版" : "规则：原版"));
 	}
 	else
 	{
-		aLabel = (aMode == 1) ? "Mode: 95 Ed." : (aMode == 2 ? "Mode: Random" : "Mode: Classic");
+		aLabel = (aMode == 1) ? "Mode: 95 Ed." : (aMode == 2 ? "Mode: Random" : (aMode == 3 ? "Mode: Beta" : "Mode: Classic"));
 	}
 	aLabel += aArrow;
 	mRule95Button->SetLabel(aLabel);
@@ -641,6 +644,7 @@ void NewOptionsDialog::SelectRuleMode(int theMode)
 {
 	mApp->mIs95Mode = (theMode == 1);
 	mApp->mIsRandomMode = (theMode == 2);
+	mApp->mIsBetaMode = (theMode == 3);
 	mApp->WriteToRegistry();
 	mApp->PlaySample(SOUND_BUTTONCLICK);
 	SetModeDropdownOpen(false);
