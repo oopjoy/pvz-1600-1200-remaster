@@ -2104,6 +2104,12 @@ void Zombie::UpdateZombieJackInTheBox()
 {
 	if (mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_RUNNING)
 	{
+		if (mApp->mIsBetaMode && !mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
+			mHasHead && !IsImmobilizied() && mBodyMaxHealth > 0 &&
+			mBodyHealth <= mBodyMaxHealth * 35 / 100 && mPosX < 760.0f)
+		{
+			mPhaseCounter = 0;
+		}
 		if (mPhaseCounter <= 0 && mHasHead)
 		{
 			mPhaseCounter = 110;

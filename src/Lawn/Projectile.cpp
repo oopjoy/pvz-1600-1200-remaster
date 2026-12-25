@@ -841,6 +841,26 @@ void Projectile::DoImpact(Zombie* theZombie)
 		theZombie->TakeDamage(GetProjectileDef().mDamage, aDamageFlags);
 	}
 
+	if (theZombie && !theZombie->mDead && !theZombie->IsDeadOrDying() &&
+		mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel() &&
+		(mProjectileType == ProjectileType::PROJECTILE_SNOWPEA ||
+		 mProjectileType == ProjectileType::PROJECTILE_WINTERMELON))
+	{
+		const int aFreezeChance = (mProjectileType == ProjectileType::PROJECTILE_WINTERMELON) ? 20 : 15;
+		if (theZombie->mIceTrapCounter <= 0 &&
+			theZombie->CanBeFrozen() &&
+			theZombie->mZombieType != ZombieType::ZOMBIE_GARGANTUAR &&
+			theZombie->mZombieType != ZombieType::ZOMBIE_REDEYE_GARGANTUAR &&
+			theZombie->mZombieType != ZombieType::ZOMBIE_BOSS &&
+			theZombie->mZombieType != ZombieType::ZOMBIE_ZAMBONI &&
+			Rand(100) < aFreezeChance)
+		{
+			theZombie->HitIceTrap();
+			if (theZombie->mIceTrapCounter > 180)
+				theZombie->mIceTrapCounter = 180;
+		}
+	}
+
 	float aLastPosX = mPosX - mVelX;
 	float aLastPosY = mPosY + mPosZ - mVelY - mVelZ;
 	ParticleEffect aEffect = ParticleEffect::PARTICLE_NONE;

@@ -1602,6 +1602,23 @@ void Plant::UpdateSquash()
 		{
 			if (mStateCountdown == 0)
 			{
+				if (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel() && mTargetY != 1)
+				{
+					mPlantCol = mBoard->PixelToGridXKeepOnBoard(mX, mY);
+					mStartRow = mRow;
+					Zombie* aNextZombie = FindSquashTarget();
+					if (aNextZombie)
+					{
+						mTargetY = 1;
+						mTargetZombieID = mBoard->ZombieGetID(aNextZombie);
+						mTargetX = aNextZombie->ZombieTargetLeadX(0.0f) - mWidth / 2;
+						mState = PlantState::STATE_SQUASH_LOOK;
+						mStateCountdown = 40;
+						PlayBodyReanim(mTargetX < mX ? "anim_lookleft" : "anim_lookright", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 10, 24.0f);
+						mApp->PlayFoley(FoleyType::FOLEY_SQUASH_HMM);
+						return;
+					}
+				}
 				Die();
 			}
 		}
@@ -4462,8 +4479,18 @@ void Plant::DoSpecial()
 		aPosY = mY + mHeight / 2;
 
 		mApp->PlaySample(SOUND_POTATO_MINE);
-		const int aRadius = mApp->mIs95Mode ? 115 : 60;
-		const int aRowRange = mApp->mIs95Mode ? 1 : 0;
+		int aRadius = 60;
+		int aRowRange = 0;
+		if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+		{
+			aRadius = 125;
+			aRowRange = 1;
+		}
+		else if (mApp->mIs95Mode)
+		{
+			aRadius = 115;
+			aRowRange = 1;
+		}
 		if (mBoard->KillAllZombiesInRadius(mRow, aPosX, aPosY, aRadius, aRowRange, false, aDamageRangeFlags) >= 1)
 			ReportAchievement::GiveAchievement(mApp, Spudow, true);
 

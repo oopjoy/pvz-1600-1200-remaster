@@ -38,6 +38,7 @@
 #include "../System/Music.h"
 #include "../../Resources.h"
 #include "NewOptionsDialog.h"
+#include "graphics/GLInterface.h"
 #include "../../ConstEnums.h"
 #include "../../PvzpLib/PvzpFoley.h"
 #include "../../SexyAppFramework/FileSystem.h"
@@ -949,10 +950,16 @@ void NewOptionsDialog::ResetBetaHardFlags()
 
 void NewOptionsDialog::SelectRuleMode(int theMode)
 {
+	const bool aWasBeta = mApp->mIsBetaMode;
 	mApp->mIs95Mode = (theMode == 1);
 	mApp->mIsRandomMode = (theMode == 2);
 	mApp->mIsBetaMode = (theMode == 3);
 	mApp->WriteToRegistry();
+	Sexy::GLInterface::SetActiveHd2xModPack(mApp->mIsBetaMode ? "beta" : "");
+	if (aWasBeta != mApp->mIsBetaMode && mApp->mGLInterface)
+	{
+		mApp->mGLInterface->ReloadHd2xModTextures();
+	}
 	mApp->PlaySample(SOUND_BUTTONCLICK);
 	LayoutRuleButtons();
 	SetModeDropdownOpen(false);

@@ -25,6 +25,7 @@
 #include <format>
 #include <SDL3/SDL.h>
 #include "LawnApp.h"
+#include "graphics/GLInterface.h"
 #include "FileSystem.h"
 #include "Resources.h"
 #include "Lawn/LawnCommon.h"
@@ -348,6 +349,7 @@ void LawnApp::ReadFromRegistry()
 	// Enforce strict 4-way mutual exclusivity (Classic / 95 / Random / Beta)
 	if (mIs95Mode) { mIsRandomMode = false; mIsBetaMode = false; }
 	else if (mIsRandomMode) { mIsBetaMode = false; }
+	Sexy::GLInterface::SetActiveHd2xModPack(mIsBetaMode ? "beta" : "");
 }
 
 bool LawnApp::WriteCurrentUserConfig()

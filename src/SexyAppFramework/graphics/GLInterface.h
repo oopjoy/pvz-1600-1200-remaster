@@ -122,6 +122,8 @@ public:
 
 public:
 	void					Remove3DData(MemoryImage* theImage);
+	static void				SetActiveHd2xModPack(const std::string& theModName);
+	void					ReloadHd2xModTextures();
 
 public:
 	GLInterface(SexyAppBase* theApp);

@@ -193,6 +193,38 @@ static std::string ToLowerAscii(std::string s)
 	return s;
 }
 
+static std::string sActiveHd2xModPack;
+
+static const std::unordered_map<std::string, std::filesystem::path>& GetHd2xModIndex(
+	const std::filesystem::path& baseDir, const std::string& modName)
+{
+	static std::unordered_map<std::string, std::unordered_map<std::string, std::filesystem::path>> sModIndices;
+	auto it = sModIndices.find(modName);
+	if (it != sModIndices.end())
+		return it->second;
+
+	auto& idx = sModIndices[modName];
+	if (modName.empty())
+		return idx;
+
+	const std::filesystem::path modRoot = baseDir / "hd2x_mods" / Sexy::PathFromU8(modName);
+	std::error_code ec;
+	if (std::filesystem::is_directory(modRoot, ec))
+	{
+		for (const auto& entry : std::filesystem::recursive_directory_iterator(modRoot, ec))
+		{
+			if (ec) break;
+			if (!entry.is_regular_file(ec)) continue;
+			std::filesystem::path relP = std::filesystem::relative(entry.path(), modRoot, ec);
+			if (ec) continue;
+			std::string key = ToLowerAscii(Sexy::PathToU8(relP));
+			std::replace(key.begin(), key.end(), '\\', '/');
+			idx.emplace(std::move(key), entry.path());
+		}
+	}
+	return idx;
+}
+
 static const std::unordered_map<std::string, std::filesystem::path>& GetHd2xIndex(const std::filesystem::path& baseDir)
 {
 	static std::unordered_map<std::string, std::filesystem::path> sIndex;
@@ -258,6 +290,29 @@ static std::unique_ptr<ImageLib::Image> TryLoadHd2xImage(const MemoryImage* theI
 
 	const auto& hdIndex = GetHd2xIndex(baseDir);
 
+	// 1) Check active mod overlay pack first (e.g. hd2x_mods/beta/) without polluting base hd2x/
+	if (!sActiveHd2xModPack.empty())
+	{
+		const auto& modIndex = GetHd2xModIndex(baseDir, sActiveHd2xModPack);
+		if (!modIndex.empty())
+		{
+			for (const auto& relCand : relCandidates)
+			{
+				auto it = modIndex.find(ToLowerAscii(relCand));
+				if (it == modIndex.end())
+					continue;
+				const std::string candU8 = Sexy::PathToU8(it->second);
+				std::unique_ptr<ImageLib::Image> img(ImageLib::GetImage(candU8, false));
+				if (img && img->GetWidth() == expectedW && img->GetHeight() == expectedH && img->GetBits() != nullptr)
+				{
+					Sexy::LogInfoLn("[hd2x_mods/{}] loaded {} ({}x{} -> {}x{})", sActiveHd2xModPack, rel, theImage->mWidth, theImage->mHeight, expectedW, expectedH);
+					return img;
+				}
+			}
+		}
+	}
+
+	// 2) Fall back to pure base hd2x/ directory
 	for (const auto& relCand : relCandidates)
 	{
 		std::filesystem::path cand = baseDir / "hd2x" / Sexy::PathFromU8(relCand);
@@ -851,6 +906,68 @@ void GLInterface::SetDrawMode(int theDrawMode)
 		mRenderer->SetBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	else
 		mRenderer->SetBlendFunc(GL_SRC_ALPHA, GL_ONE);
+}
+
+void GLInterface::SetActiveHd2xModPack(const std::string& theModName)
+{
+	sActiveHd2xModPack = theModName;
+}
+
+void GLInterface::ReloadHd2xModTextures()
+{
+	if (mRenderer)
+		mRenderer->Flush();
+
+	std::filesystem::path baseDir;
+	if (const char* sdlBase = SDL_GetBasePath())
+		baseDir = Sexy::PathFromU8(sdlBase);
+	else
+		baseDir = std::filesystem::current_path();
+
+	// Collect all relative keys that exist in any hd2x_mods/* pack so we only evict modded textures.
+	std::unordered_map<std::string, bool> aModKeys;
+	const std::filesystem::path modsRoot = baseDir / "hd2x_mods";
+	std::error_code ec;
+	if (std::filesystem::is_directory(modsRoot, ec))
+	{
+		for (const auto& modDir : std::filesystem::directory_iterator(modsRoot, ec))
+		{
+			if (ec) break;
+			if (!modDir.is_directory(ec)) continue;
+			const std::string modName = Sexy::PathToU8(modDir.path().filename());
+			for (const auto& kv : GetHd2xModIndex(baseDir, modName))
+			{
+				aModKeys[kv.first] = true;
+			}
+		}
+	}
+	if (aModKeys.empty())
+		return;
+
+	std::vector<MemoryImage*> aToEvict;
+	{
+		std::scoped_lock lk(mCritSect);
+		for (MemoryImage* img : mImageSet)
+		{
+			if (!img || img->mHd2xPath.empty())
+				continue;
+			std::string rel = img->mHd2xPath;
+			std::replace(rel.begin(), rel.end(), '\\', '/');
+			while (!rel.empty() && rel.front() == '/') rel.erase(rel.begin());
+			const std::filesystem::path relPath = Sexy::PathFromU8(rel);
+			const std::string relNoExt = Sexy::PathToU8(relPath.parent_path() / relPath.stem());
+			if (aModKeys.count(::ToLowerAscii(relNoExt + ".png")) ||
+				aModKeys.count(::ToLowerAscii(relNoExt + ".jpg")) ||
+				aModKeys.count(::ToLowerAscii(rel)))
+			{
+				aToEvict.push_back(img);
+			}
+		}
+	}
+	for (MemoryImage* img : aToEvict)
+	{
+		Remove3DData(img);
+	}
 }
 
 void GLInterface::Remove3DData(MemoryImage* theImage)
