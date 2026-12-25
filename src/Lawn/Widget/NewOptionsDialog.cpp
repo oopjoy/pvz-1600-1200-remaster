@@ -38,7 +38,6 @@
 #include "../System/Music.h"
 #include "../../Resources.h"
 #include "NewOptionsDialog.h"
-#include "graphics/GLInterface.h"
 #include "../../ConstEnums.h"
 #include "../../PvzpLib/PvzpFoley.h"
 #include "../../SexyAppFramework/FileSystem.h"
@@ -48,329 +47,6 @@
 #include "../../PvzpLib/PvzpStringFile.h"
 
 using namespace Sexy;
-
-class ModeDropdownOverlay : public Sexy::Widget
-{
-public:
-	NewOptionsDialog* mOwner;
-	int mHoverIndex = -1;
-	Sexy::Rect mMenuRect;
-
-	explicit ModeDropdownOverlay(NewOptionsDialog* theOwner) : mOwner(theOwner)
-	{
-		mVisible = false;
-		mMouseVisible = false;
-	}
-
-	static constexpr int kModeCount = 4;
-
-	int HitTestRow(int x, int y) const
-	{
-		if (!mMenuRect.Contains(x, y))
-			return -1;
-		int aRowH = mMenuRect.mHeight / kModeCount;
-		if (aRowH <= 0)
-			return -1;
-		int aIdx = (y - mMenuRect.mY) / aRowH;
-		return (aIdx >= 0 && aIdx < kModeCount) ? aIdx : -1;
-	}
-
-	void MouseMove(int x, int y) override
-	{
-		int aNewHover = HitTestRow(x, y);
-		mDoFinger = (aNewHover >= 0);
-		if (aNewHover != mHoverIndex)
-		{
-			mHoverIndex = aNewHover;
-			MarkDirty();
-		}
-	}
-
-	void MouseLeave() override
-	{
-		mDoFinger = false;
-		if (mHoverIndex != -1)
-		{
-			mHoverIndex = -1;
-			MarkDirty();
-		}
-	}
-
-	void MouseDown(int x, int y, int theClickCount) override
-	{
-		(void)theClickCount;
-		int aIdx = HitTestRow(x, y);
-		if (aIdx >= 0)
-		{
-			mOwner->SelectRuleMode(aIdx);
-		}
-		else
-		{
-			mOwner->SetModeDropdownOpen(false);
-		}
-	}
-
-	void Draw(Sexy::Graphics* g) override
-	{
-		if (!mVisible)
-			return;
-
-		const Rect& r = mMenuRect;
-		const int aRowH = r.mHeight / kModeCount;
-		const int aCurMode = mOwner->GetCurrentRuleMode();
-
-		// Subtle drop shadow
-		g->SetColor(Color(0, 0, 0, 140));
-		g->FillRect(r.mX + 3, r.mY + 3, r.mWidth, r.mHeight);
-
-		// Dark PvZ stone panel background
-		g->SetColor(Color(38, 36, 54, 248));
-		g->FillRect(r.mX, r.mY, r.mWidth, r.mHeight);
-
-		// Outer beveled border
-		g->SetColor(Color(126, 128, 166, 255));
-		g->DrawRect(r.mX, r.mY, r.mWidth - 1, r.mHeight - 1);
-		g->SetColor(Color(20, 18, 30, 255));
-		g->DrawRect(r.mX + 1, r.mY + 1, r.mWidth - 3, r.mHeight - 3);
-
-		const char* aZhLabels[kModeCount] = { "原版模式", "95版模式", "随机模式", "Beta困难版" };
-		const char* aEnLabels[kModeCount] = { "Classic", "95 Edition", "Random Mode", "Beta Hard" };
-		auto* aFont = FONT_BRIANNETOD16 ? FONT_BRIANNETOD16 : FONT_DWARVENTODCRAFT18;
-
-		for (int i = 0; i < kModeCount; ++i)
-		{
-			const int ry = r.mY + i * aRowH;
-			if (i == mHoverIndex)
-			{
-				g->SetColor(Color(76, 80, 122, 240));
-				g->FillRect(r.mX + 2, ry + 2, r.mWidth - 4, aRowH - 3);
-			}
-			else if (i == aCurMode)
-			{
-				g->SetColor(Color(56, 62, 92, 235));
-				g->FillRect(r.mX + 2, ry + 2, r.mWidth - 4, aRowH - 3);
-			}
-
-			if (i > 0)
-			{
-				g->SetColor(Color(82, 84, 114, 180));
-				g->FillRect(r.mX + 8, ry, r.mWidth - 16, 1);
-			}
-
-			const bool aSel = (i == aCurMode);
-			std::string aText = mOwner->mIsChineseUi
-				? (aSel ? std::string("● ") + aZhLabels[i] : std::string("  ") + aZhLabels[i])
-				: (aSel ? std::string("* ") + aEnLabels[i] : std::string("  ") + aEnLabels[i]);
-			Color aCol = aSel ? Color(255, 240, 110) : (i == mHoverIndex ? Color::White : Color(210, 212, 236));
-			PvzpDrawString(g, aText, r.mX + 16, ry + aRowH / 2 + 6, aFont, aCol, DrawStringJustification::DS_ALIGN_LEFT);
-		}
-	}
-};
-
-class BetaConsoleOverlay : public Sexy::Widget
-{
-public:
-	NewOptionsDialog* mOwner;
-	int mHoverRow = -1;
-	int mHoverBtn = 0; // 0=none, 1=reset, 2=done
-	Sexy::Rect mPanelRect;
-	Sexy::Rect mResetRect;
-	Sexy::Rect mDoneRect;
-
-	static constexpr int kRowCount = 6;
-	static constexpr int kHeaderH = 40;
-	static constexpr int kRowH = 38;
-
-	explicit BetaConsoleOverlay(NewOptionsDialog* theOwner) : mOwner(theOwner)
-	{
-		mVisible = false;
-		mMouseVisible = false;
-		mPanelRect = Rect(36, 86, 351, 336);
-		mResetRect = Rect(56, 370, 140, 36);
-		mDoneRect = Rect(227, 370, 140, 36);
-	}
-
-	static uint32_t FlagForRow(int theRow)
-	{
-		static constexpr uint32_t kFlags[kRowCount] = {
-			LawnApp::BETA_HARD_A,
-			LawnApp::BETA_HARD_B,
-			LawnApp::BETA_HARD_C,
-			LawnApp::BETA_HARD_D,
-			LawnApp::BETA_HARD_E,
-			LawnApp::BETA_HARD_F
-		};
-		return (theRow >= 0 && theRow < kRowCount) ? kFlags[theRow] : 0u;
-	}
-
-	int HitTestRow(int x, int y) const
-	{
-		const int aListTop = mPanelRect.mY + kHeaderH + 2;
-		const int aListH = kRowCount * kRowH;
-		if (x < mPanelRect.mX + 10 || x >= mPanelRect.mX + mPanelRect.mWidth - 10)
-			return -1;
-		if (y < aListTop || y >= aListTop + aListH)
-			return -1;
-		int aIdx = (y - aListTop) / kRowH;
-		return (aIdx >= 0 && aIdx < kRowCount) ? aIdx : -1;
-	}
-
-	void MouseMove(int x, int y) override
-	{
-		int aRow = HitTestRow(x, y);
-		int aBtn = mResetRect.Contains(x, y) ? 1 : (mDoneRect.Contains(x, y) ? 2 : 0);
-		mDoFinger = (aRow >= 0 || aBtn != 0);
-		if (aRow != mHoverRow || aBtn != mHoverBtn)
-		{
-			mHoverRow = aRow;
-			mHoverBtn = aBtn;
-			MarkDirty();
-		}
-	}
-
-	void MouseLeave() override
-	{
-		mDoFinger = false;
-		if (mHoverRow != -1 || mHoverBtn != 0)
-		{
-			mHoverRow = -1;
-			mHoverBtn = 0;
-			MarkDirty();
-		}
-	}
-
-	void MouseDown(int x, int y, int theClickCount) override
-	{
-		(void)theClickCount;
-		if (mResetRect.Contains(x, y))
-		{
-			mOwner->ResetBetaHardFlags();
-			return;
-		}
-		if (mDoneRect.Contains(x, y) || !mPanelRect.Contains(x, y))
-		{
-			mOwner->SetBetaConsoleOpen(false);
-			return;
-		}
-		int aRow = HitTestRow(x, y);
-		if (aRow >= 0)
-		{
-			mOwner->ToggleBetaHardFlag(FlagForRow(aRow));
-		}
-	}
-
-	void Draw(Sexy::Graphics* g) override
-	{
-		if (!mVisible)
-			return;
-
-		// Dim backdrop over dialog
-		g->SetColor(Color(10, 10, 18, 155));
-		g->FillRect(0, 0, mWidth, mHeight);
-
-		const Rect& r = mPanelRect;
-		g->SetColor(Color(0, 0, 0, 160));
-		g->FillRect(r.mX + 4, r.mY + 4, r.mWidth, r.mHeight);
-
-		// Dark PvZ stone panel
-		g->SetColor(Color(34, 33, 50, 252));
-		g->FillRect(r.mX, r.mY, r.mWidth, r.mHeight);
-		g->SetColor(Color(138, 140, 180, 255));
-		g->DrawRect(r.mX, r.mY, r.mWidth - 1, r.mHeight - 1);
-		g->SetColor(Color(18, 16, 28, 255));
-		g->DrawRect(r.mX + 1, r.mY + 1, r.mWidth - 3, r.mHeight - 3);
-
-		// Header bar
-		g->SetColor(Color(48, 46, 72, 255));
-		g->FillRect(r.mX + 2, r.mY + 2, r.mWidth - 4, kHeaderH - 2);
-		g->SetColor(Color(98, 100, 136, 220));
-		g->FillRect(r.mX + 2, r.mY + kHeaderH, r.mWidth - 4, 1);
-
-		auto* aFont = FONT_BRIANNETOD16 ? FONT_BRIANNETOD16 : FONT_DWARVENTODCRAFT18;
-		const char* aTitle = mOwner->mIsChineseUi ? "Beta 难度控制台" : "Beta Difficulty Console";
-		PvzpDrawString(g, aTitle, r.mX + r.mWidth / 2, r.mY + 27, aFont, Color(255, 232, 110), DrawStringJustification::DS_ALIGN_CENTER);
-
-		static const char* kZhRows[kRowCount] = {
-			"HardA  僵尸潮 (出怪点数 ×1.5)",
-			"HardB  持久战 (冒险波数 +10)",
-			"HardC  经济紧缩 (阳光消耗 +25)",
-			"HardD  极速攻势 (僵尸移速 ×1.2)",
-			"HardE  墓碑荒野 (额外刷出墓碑)",
-			"HardF  隐形僵尸 (全员隐身)"
-		};
-		static const char* kEnRows[kRowCount] = {
-			"HardA  Swarm (1.5x Zombies)",
-			"HardB  Endurance (+10 Waves)",
-			"HardC  Inflation (+25 Sun)",
-			"HardD  Haste (1.2x Speed)",
-			"HardE  Graves (Extra Graves)",
-			"HardF  Invisible Zombies"
-		};
-
-		const int aListTop = r.mY + kHeaderH + 2;
-		const uint32_t aFlags = mOwner->mApp->mBetaHardFlags;
-
-		for (int i = 0; i < kRowCount; ++i)
-		{
-			const int ry = aListTop + i * kRowH;
-			const bool aOn = (aFlags & FlagForRow(i)) != 0;
-			const bool aHover = (i == mHoverRow);
-
-			if (aHover)
-			{
-				g->SetColor(Color(74, 78, 120, 235));
-				g->FillRect(r.mX + 8, ry + 2, r.mWidth - 16, kRowH - 4);
-			}
-			else if (aOn)
-			{
-				g->SetColor(Color(52, 68, 62, 215));
-				g->FillRect(r.mX + 8, ry + 2, r.mWidth - 16, kRowH - 4);
-			}
-
-			if (i > 0)
-			{
-				g->SetColor(Color(76, 78, 108, 150));
-				g->FillRect(r.mX + 12, ry, r.mWidth - 24, 1);
-			}
-
-			// Checkbox square
-			const int bx = r.mX + 18;
-			const int by = ry + (kRowH - 16) / 2;
-			g->SetColor(aOn ? Color(76, 176, 86, 255) : Color(26, 26, 40, 255));
-			g->FillRect(bx, by, 16, 16);
-			g->SetColor(aOn ? Color(175, 255, 165, 255) : Color(130, 134, 170, 255));
-			g->DrawRect(bx, by, 15, 15);
-			if (aOn)
-			{
-				// Crisp checkmark inside 16x16 box
-				g->SetColor(Color(255, 255, 240, 255));
-				g->FillRect(bx + 3, by + 8, 3, 3);
-				g->FillRect(bx + 5, by + 10, 3, 3);
-				g->FillRect(bx + 7, by + 8, 3, 3);
-				g->FillRect(bx + 9, by + 6, 3, 3);
-				g->FillRect(bx + 11, by + 4, 2, 3);
-			}
-
-			Color aTextCol = aOn ? Color(255, 244, 140) : (aHover ? Color::White : Color(214, 216, 238));
-			const char* aLabel = mOwner->mIsChineseUi ? kZhRows[i] : kEnRows[i];
-			PvzpDrawString(g, aLabel, bx + 26, ry + kRowH / 2 + 6, aFont, aTextCol, DrawStringJustification::DS_ALIGN_LEFT);
-		}
-
-		// Footer buttons
-		auto drawBtn = [&](const Rect& br, const char* label, bool hover, bool primary)
-		{
-			g->SetColor(primary
-				? (hover ? Color(78, 150, 74, 255) : Color(58, 122, 58, 255))
-				: (hover ? Color(96, 76, 82, 255) : Color(70, 56, 66, 255)));
-			g->FillRect(br.mX, br.mY, br.mWidth, br.mHeight);
-			g->SetColor(hover ? Color(235, 240, 255, 255) : Color(150, 154, 188, 255));
-			g->DrawRect(br.mX, br.mY, br.mWidth - 1, br.mHeight - 1);
-			PvzpDrawString(g, label, br.mX + br.mWidth / 2, br.mY + br.mHeight / 2 + 6, aFont, Color::White, DrawStringJustification::DS_ALIGN_CENTER);
-		};
-		drawBtn(mResetRect, mOwner->mIsChineseUi ? "重置默认" : "Reset", mHoverBtn == 1, false);
-		drawBtn(mDoneRect, mOwner->mIsChineseUi ? "完成" : "Done", mHoverBtn == 2, true);
-	}
-};
 
 namespace
 {
@@ -531,8 +207,6 @@ NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
 {
 	mApp = theApp;
 	mFromGameSelector = theFromGameSelector;
-	mModeDropdownOpen = false;
-	mBetaConsoleOpen = false;
 	SetButtonTextColor(Color(255, 255, 100));
 	mAlmanacButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Almanac, this, "[VIEW_ALMANAC_BUTTON]");
 	mRestartButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Restart, this, "[RESTART_LEVEL]");
@@ -542,13 +216,6 @@ NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
 	mIsChineseUi = IsChineseLanguageActive(aResDir);
 	mLanguageButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Language, this, mIsChineseUi ? "切换英文" : "Switch to 中文");
 	mLanguageButton->SetVisible(mFromGameSelector);
-	mRule95Button = MakeButton(NewOptionsDialog::NewOptionsDialog_Rule95, this, "");
-	mRule95Button->SetVisible(mFromGameSelector);
-	mBetaConsoleButton = MakeButton(NewOptionsDialog::NewOptionsDialog_BetaConsole, this, "");
-	mBetaConsoleButton->SetVisible(mFromGameSelector && mApp->mIsBetaMode);
-	mModeDropdownOverlay = std::make_unique<ModeDropdownOverlay>(this);
-	mBetaConsoleOverlay = std::make_unique<BetaConsoleOverlay>(this);
-	RefreshRuleModeLabel();
 
 	mBackToGameButton = MakeNewButton(
 		Dialog::ID_OK,
@@ -628,23 +295,17 @@ void NewOptionsDialog::AddedToManager(Sexy::WidgetManager* theWidgetManager)
 	AddWidget(mAlmanacButton.get());
 	AddWidget(mRestartButton.get());
 	AddWidget(mLanguageButton.get());
-	AddWidget(mRule95Button.get());
-	AddWidget(mBetaConsoleButton.get());
 	AddWidget(mBackToMainButton.get());
 	AddWidget(mMusicVolumeSlider.get());
 	AddWidget(mSfxVolumeSlider.get());
 	AddWidget(mHardwareAccelerationCheckbox.get());
 	AddWidget(mFullscreenCheckbox.get());
 	AddWidget(mBackToGameButton.get());
-	AddWidget(mModeDropdownOverlay.get());
-	AddWidget(mBetaConsoleOverlay.get());
 }
 
 void NewOptionsDialog::RemovedFromManager(Sexy::WidgetManager* theWidgetManager)
 {
 	Dialog::RemovedFromManager(theWidgetManager);
-	RemoveWidget(mBetaConsoleOverlay.get());
-	RemoveWidget(mModeDropdownOverlay.get());
 	RemoveWidget(mAlmanacButton.get());
 	RemoveWidget(mMusicVolumeSlider.get());
 	RemoveWidget(mSfxVolumeSlider.get());
@@ -653,8 +314,6 @@ void NewOptionsDialog::RemovedFromManager(Sexy::WidgetManager* theWidgetManager)
 	RemoveWidget(mBackToMainButton.get());
 	RemoveWidget(mBackToGameButton.get());
 	RemoveWidget(mLanguageButton.get());
-	RemoveWidget(mBetaConsoleButton.get());
-	RemoveWidget(mRule95Button.get());
 	RemoveWidget(mRestartButton.get());
 }
 
@@ -667,18 +326,9 @@ void NewOptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
 	mFullscreenCheckbox->Resize(284, 206, 46, 45);
 	mAlmanacButton->Resize(107, 241, 209, 46);
 	mRestartButton->Resize(mAlmanacButton->mX, mAlmanacButton->mY + 43, 209, 46);
-	mLanguageButton->Resize(mAlmanacButton->mX, mAlmanacButton->mY, 209, 46);
-	mBackToMainButton->Resize(mRestartButton->mX, mRestartButton->mY + 43, 209, 46);
+	mLanguageButton->Resize(mAlmanacButton->mX, mFromGameSelector ? 262 : mAlmanacButton->mY, 209, 46);
+	mBackToMainButton->Resize(mRestartButton->mX, mFromGameSelector ? 314 : (mRestartButton->mY + 43), 209, 46);
 	mBackToGameButton->Resize(30, 381, mBackToGameButton->mWidth, mBackToGameButton->mHeight);
-	if (mModeDropdownOverlay)
-	{
-		mModeDropdownOverlay->Resize(0, 0, theWidth, theHeight);
-	}
-	if (mBetaConsoleOverlay)
-	{
-		mBetaConsoleOverlay->Resize(0, 0, theWidth, theHeight);
-	}
-	LayoutRuleButtons();
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
 	{
@@ -798,171 +448,12 @@ void NewOptionsDialog::KeyDown(Sexy::KeyCode theKey)
 
 	if (theKey == KeyCode::KEYCODE_SPACE || theKey == KeyCode::KEYCODE_RETURN)
 	{
-		if (mBetaConsoleOpen)
-		{
-			SetBetaConsoleOpen(false);
-			return;
-		}
-		if (mModeDropdownOpen)
-		{
-			SetModeDropdownOpen(false);
-			return;
-		}
 		Dialog::ButtonDepress(Dialog::ID_OK);
 	}
 	else if (theKey == KeyCode::KEYCODE_ESCAPE)
 	{
-		if (mBetaConsoleOpen)
-		{
-			SetBetaConsoleOpen(false);
-			return;
-		}
-		if (mModeDropdownOpen)
-		{
-			SetModeDropdownOpen(false);
-			return;
-		}
 		Dialog::ButtonDepress(Dialog::ID_CANCEL);
 	}
-}
-
-int NewOptionsDialog::GetCurrentRuleMode() const
-{
-	if (mApp->mIs95Mode) return 1;
-	if (mApp->mIsRandomMode) return 2;
-	if (mApp->mIsBetaMode) return 3;
-	return 0;
-}
-
-void NewOptionsDialog::LayoutRuleButtons()
-{
-	if (!mRule95Button || !mAlmanacButton)
-		return;
-	const int aRowY = mAlmanacButton->mY + 43;
-	const bool aShowConsole = mFromGameSelector && mApp->mIsBetaMode;
-	if (aShowConsole && mBetaConsoleButton)
-	{
-		mRule95Button->Resize(74, aRowY, 167, 46);
-		mBetaConsoleButton->Resize(245, aRowY, 104, 46);
-		mBetaConsoleButton->SetVisible(true);
-	}
-	else
-	{
-		mRule95Button->Resize(mAlmanacButton->mX, aRowY, 209, 46);
-		if (mBetaConsoleButton)
-			mBetaConsoleButton->SetVisible(false);
-	}
-	if (mModeDropdownOverlay)
-	{
-		mModeDropdownOverlay->mMenuRect = Rect(mRule95Button->mX + 3, mRule95Button->mY + mRule95Button->mHeight - 2, mRule95Button->mWidth - 6, 116);
-	}
-}
-
-void NewOptionsDialog::RefreshRuleModeLabel()
-{
-	if (!mRule95Button)
-		return;
-	const int aMode = GetCurrentRuleMode();
-	const char* aArrow = mIsChineseUi ? (mModeDropdownOpen ? " ▲" : " ▼") : (mModeDropdownOpen ? " ^" : " v");
-	std::string aLabel;
-	if (mIsChineseUi)
-	{
-		aLabel = (aMode == 1) ? "规则：95版" : (aMode == 2 ? "规则：随机版" : (aMode == 3 ? "规则：Beta版" : "规则：原版"));
-	}
-	else
-	{
-		aLabel = (aMode == 1) ? "Mode: 95 Ed." : (aMode == 2 ? "Mode: Random" : (aMode == 3 ? "Mode: Beta" : "Mode: Classic"));
-	}
-	aLabel += aArrow;
-	mRule95Button->SetLabel(aLabel);
-
-	if (mBetaConsoleButton)
-	{
-		int aActiveCount = 0;
-		for (int i = 0; i < 6; ++i)
-		{
-			if ((mApp->mBetaHardFlags & (1u << i)) != 0)
-				++aActiveCount;
-		}
-		if (mIsChineseUi)
-			mBetaConsoleButton->SetLabel(aActiveCount > 0 ? ("控制台(" + std::to_string(aActiveCount) + ")") : "控制台");
-		else
-			mBetaConsoleButton->SetLabel(aActiveCount > 0 ? ("Hard(" + std::to_string(aActiveCount) + ")") : "Console");
-	}
-}
-
-void NewOptionsDialog::SetModeDropdownOpen(bool theOpen)
-{
-	if (theOpen && mBetaConsoleOpen)
-		SetBetaConsoleOpen(false);
-	mModeDropdownOpen = theOpen;
-	if (mModeDropdownOverlay)
-	{
-		mModeDropdownOverlay->mHoverIndex = -1;
-		mModeDropdownOverlay->SetVisible(theOpen);
-		mModeDropdownOverlay->mMouseVisible = theOpen;
-		mModeDropdownOverlay->MarkDirty();
-	}
-	RefreshRuleModeLabel();
-	MarkDirty();
-}
-
-void NewOptionsDialog::SetBetaConsoleOpen(bool theOpen)
-{
-	if (theOpen && mModeDropdownOpen)
-		SetModeDropdownOpen(false);
-	mBetaConsoleOpen = theOpen;
-	if (mBetaConsoleOverlay)
-	{
-		mBetaConsoleOverlay->mHoverRow = -1;
-		mBetaConsoleOverlay->mHoverBtn = 0;
-		mBetaConsoleOverlay->SetVisible(theOpen);
-		mBetaConsoleOverlay->mMouseVisible = theOpen;
-		mBetaConsoleOverlay->MarkDirty();
-	}
-	if (!theOpen)
-	{
-		mApp->WriteToRegistry();
-		RefreshRuleModeLabel();
-	}
-	MarkDirty();
-}
-
-void NewOptionsDialog::ToggleBetaHardFlag(uint32_t theFlag)
-{
-	mApp->mBetaHardFlags = (mApp->mBetaHardFlags ^ theFlag) & LawnApp::BETA_HARD_MASK;
-	mApp->WriteToRegistry();
-	mApp->PlaySample(SOUND_BUTTONCLICK);
-	RefreshRuleModeLabel();
-	if (mBetaConsoleOverlay)
-		mBetaConsoleOverlay->MarkDirty();
-}
-
-void NewOptionsDialog::ResetBetaHardFlags()
-{
-	mApp->mBetaHardFlags = LawnApp::BETA_HARD_NONE;
-	mApp->WriteToRegistry();
-	mApp->PlaySample(SOUND_BUTTONCLICK);
-	RefreshRuleModeLabel();
-	if (mBetaConsoleOverlay)
-		mBetaConsoleOverlay->MarkDirty();
-}
-
-void NewOptionsDialog::SelectRuleMode(int theMode)
-{
-	const bool aWasBeta = mApp->mIsBetaMode;
-	mApp->mIs95Mode = (theMode == 1);
-	mApp->mIsRandomMode = (theMode == 2);
-	mApp->mIsBetaMode = (theMode == 3);
-	mApp->WriteToRegistry();
-	Sexy::GLInterface::SetActiveHd2xModPack(mApp->mIsBetaMode ? "beta" : "");
-	if (aWasBeta != mApp->mIsBetaMode && mApp->mGLInterface)
-	{
-		mApp->mGLInterface->ReloadHd2xModTextures();
-	}
-	mApp->PlaySample(SOUND_BUTTONCLICK);
-	LayoutRuleButtons();
-	SetModeDropdownOpen(false);
 }
 
 void NewOptionsDialog::ButtonPress([[maybe_unused]] int theId)
@@ -1103,18 +594,6 @@ void NewOptionsDialog::ButtonDepress(int theId)
 				);
 			}
 		}
-		break;
-	}
-
-	case NewOptionsDialog::NewOptionsDialog_Rule95:
-	{
-		SetModeDropdownOpen(!mModeDropdownOpen);
-		break;
-	}
-
-	case NewOptionsDialog::NewOptionsDialog_BetaConsole:
-	{
-		SetBetaConsoleOpen(!mBetaConsoleOpen);
 		break;
 	}
 

@@ -32,6 +32,8 @@
 class LawnApp;
 class ToolTipWidget;
 class ZombatarWidget;
+class ModeSignWidget;
+class ModeConsoleOverlay;
 namespace Sexy
 {
 class DialogButton;
@@ -84,6 +86,10 @@ public:
 	NewLawnButton*              mZombatarButton;             //+0xC0
 	NewLawnButton*              mAchievementsButton;        //+0xC4
 	Widget*                     mOverlayWidget;
+	ModeSignWidget*             mModeSignWidget;
+	ModeConsoleOverlay*         mModeConsoleOverlay;
+	bool                        mIsChineseUi;
+	bool                        mModeConsoleOpen;
 	bool                        mStartingGame;
 	int                         mStartingGameCounter;
 	bool                        mMinigamesLocked;
@@ -142,6 +148,11 @@ public:
 	void             SlideTo(int theX, int theY);
 	void                        ShowZombatarScreen();
 	void                        ShowAchievementsScreen();
+	int                         GetCurrentRuleMode() const;
+	void                        SelectRuleMode(int theMode);
+	void                        ToggleBetaHardFlag(uint32_t theFlag);
+	void                        ResetBetaHardFlags();
+	void                        SetModeConsoleOpen(bool theOpen);
 };
 
 class GameSelectorOverlay : public Widget

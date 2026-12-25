@@ -30,8 +30,6 @@
 class LawnApp;
 class LawnStoneButton;
 class NewLawnButton;
-class ModeDropdownOverlay;
-class BetaConsoleOverlay;
 namespace Sexy
 {
 class Slider;
@@ -52,8 +50,6 @@ protected:
 		NewOptionsDialog_Fullscreen,
 		NewOptionsDialog_HardwareAcceleration,
 		NewOptionsDialog_Language,
-		NewOptionsDialog_Rule95,
-		NewOptionsDialog_BetaConsole,
 	};
 
 public:
@@ -66,28 +62,13 @@ public:
 	std::unique_ptr<LawnStoneButton>	mBackToMainButton;
 	std::unique_ptr<LawnStoneButton>	mRestartButton;
 	std::unique_ptr<LawnStoneButton>	mLanguageButton;
-	std::unique_ptr<LawnStoneButton>	mRule95Button;
-	std::unique_ptr<LawnStoneButton>	mBetaConsoleButton;
 	std::unique_ptr<NewLawnButton>		mBackToGameButton;
-	std::unique_ptr<ModeDropdownOverlay> mModeDropdownOverlay;
-	std::unique_ptr<BetaConsoleOverlay>	mBetaConsoleOverlay;
 	bool								mFromGameSelector;
 	bool								mIsChineseUi;
-	bool								mModeDropdownOpen;
-	bool								mBetaConsoleOpen;
 
 public:
 	NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector);
 	~NewOptionsDialog() override;
-
-	int						GetCurrentRuleMode() const;
-	void					SelectRuleMode(int theMode);
-	void					SetModeDropdownOpen(bool theOpen);
-	void					SetBetaConsoleOpen(bool theOpen);
-	void					ToggleBetaHardFlag(uint32_t theFlag);
-	void					ResetBetaHardFlags();
-	void					LayoutRuleButtons();
-	void					RefreshRuleModeLabel();
 
 	int						GetPreferredHeight(int theWidth) override;
 	void					AddedToManager(Sexy::WidgetManager* theWidgetManager) override;
