@@ -105,6 +105,8 @@ public:
 	void MouseDown(int x, int y, int theClickCount) override
 	{
 		(void)theClickCount;
+		if (mOwner->mSlideCounter > 0)
+			return;
 		if (x >= 0 && x < mWidth && y >= 4 && y < mHeight)
 		{
 			mOwner->mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
@@ -301,9 +303,16 @@ public:
 		int aHard = HitTestHard(x, y);
 		if (aHard >= 0)
 		{
+			const uint32_t aFlag = FlagForRow(aHard);
 			if (!mOwner->mApp->mIsBetaMode)
+			{
+				mOwner->mApp->mBetaHardFlags = (mOwner->mApp->mBetaHardFlags | aFlag) & LawnApp::BETA_HARD_MASK;
 				mOwner->SelectRuleMode(3);
-			mOwner->ToggleBetaHardFlag(FlagForRow(aHard));
+			}
+			else
+			{
+				mOwner->ToggleBetaHardFlag(aFlag);
+			}
 		}
 	}
 
@@ -1120,6 +1129,11 @@ void GameSelector::DrawOverlay(Graphics* g)
 
 void GameSelector::UpdateTooltip()
 {
+	if (mModeConsoleOpen || (mModeSignWidget && mModeSignWidget->mHover))
+	{
+		mToolTip->mVisible = false;
+		return;
+	}
 	if (!mApp->HasFinishedAdventure() || mApp->GetDialog(Dialogs::DIALOG_MESSAGE))
 		return;
 
