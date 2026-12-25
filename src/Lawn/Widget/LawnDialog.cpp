@@ -502,7 +502,10 @@ void GameOverDialog::ButtonDepress(int theId)
 		}
 		else
 		{
-			mApp->ShowChallengeScreen(ChallengePage::CHALLENGE_PAGE_CHALLENGE);
+			ChallengePage aReturnPage = (mApp->GetCurrentChallengeDef().mPage == ChallengePage::CHALLENGE_PAGE_LIMBO)
+				? ChallengePage::CHALLENGE_PAGE_LIMBO
+				: ChallengePage::CHALLENGE_PAGE_CHALLENGE;
+			mApp->ShowChallengeScreen(aReturnPage);
 		}
 	}
 	else if (theId == Dialog::ID_FOOTER)

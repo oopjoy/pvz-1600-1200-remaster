@@ -2112,7 +2112,9 @@ Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedTyp
 	if (mApp && mApp->mIsRandomMode &&
 		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
 		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
-		!mApp->IsSquirrelLevel() && !HasConveyorBeltSeedBank() &&
+		!mApp->IsSquirrelLevel() && !mApp->IsArtChallenge() && !HasConveyorBeltSeedBank() &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
 		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE &&
@@ -2153,10 +2155,15 @@ Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedTyp
 				SeedType::SEED_WINTERMELON, SeedType::SEED_GOLD_MAGNET, SeedType::SEED_SPIKEROCK
 			};
 			theSeedType = kLandPool[Rand(static_cast<int>(std::size(kLandPool)))];
-			// Avoid planting ground spikes on pool/roof
-			if ((aIsWater || StageHasRoof()) && (theSeedType == SeedType::SEED_SPIKEWEED || theSeedType == SeedType::SEED_SPIKEROCK))
+			// Avoid planting ground spikes on pool/roof/pot or potato mine on water
+			if ((aIsWater || StageHasRoof() || aHasLilyPad) &&
+				(theSeedType == SeedType::SEED_SPIKEWEED || theSeedType == SeedType::SEED_SPIKEROCK))
 			{
 				theSeedType = SeedType::SEED_MELONPULT;
+			}
+			else if (aIsWater && theSeedType == SeedType::SEED_POTATOMINE)
+			{
+				theSeedType = SeedType::SEED_SQUASH;
 			}
 		}
 		aRandomMorphed = true;

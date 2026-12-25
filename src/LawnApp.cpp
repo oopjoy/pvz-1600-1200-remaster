@@ -1378,7 +1378,7 @@ bool LawnApp::UpdatePlayerProfileForFinishingLevel()
 		if (aUnlockedNewChallenge && HasFinishedAdventure())
 		{
 			int aNumTrophies = GetNumTrophies(ChallengePage::CHALLENGE_PAGE_CHALLENGE);
-			if (aNumTrophies <= 17)
+			if (aNumTrophies <= 17 && GetCurrentChallengeDef().mPage == ChallengePage::CHALLENGE_PAGE_CHALLENGE)
 			{
 				mPlayerInfo->mHasNewMiniGame = 1;
 			}
@@ -1504,7 +1504,10 @@ void LawnApp::CheckForGameEnd()
 		}
 		else
 		{
-			ShowChallengeScreen(ChallengePage::CHALLENGE_PAGE_CHALLENGE);
+			ChallengePage aReturnPage = (GetCurrentChallengeDef().mPage == ChallengePage::CHALLENGE_PAGE_LIMBO)
+				? ChallengePage::CHALLENGE_PAGE_LIMBO
+				: ChallengePage::CHALLENGE_PAGE_CHALLENGE;
+			ShowChallengeScreen(aReturnPage);
 		}
 	}
 }

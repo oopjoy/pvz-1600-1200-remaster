@@ -4224,7 +4224,8 @@ void Plant::IceZombies()
 		if (aZombie->mDead)
 			continue;
 		aZombie->HitIceTrap();
-		if (mApp->mIs95Mode && !aZombie->mDead && !aZombie->mMindControlled && aZombie->IsOnBoard())
+		if (mApp->mIs95Mode && !aZombie->IsDeadOrDying() && !aZombie->mMindControlled &&
+			aZombie->IsOnBoard() && aZombie->CanBeFrozen() && aZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
 		{
 			aZombie->TakeDamage(20, 0U);
 		}
@@ -4748,7 +4749,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 				{
 					if (!aOther || aOther == this || aOther->mDead || aOther->mSeedType != SeedType::SEED_SCAREDYSHROOM)
 						continue;
-					if (aOther->mIsAsleep || aOther->mState != PlantState::STATE_READY)
+					if (aOther->mIsAsleep || aOther->mState != PlantState::STATE_READY || aOther->NotOnGround())
 						continue;
 					int aDist = std::abs(aOther->mPlantCol - mPlantCol) + std::abs(aOther->mRow - mRow);
 					if (aDist == 1)

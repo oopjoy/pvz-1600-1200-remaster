@@ -24,6 +24,7 @@
 #include "GameButton.h"
 #include "../../LawnApp.h"
 #include "ContinueDialog.h"
+#include "ChallengeScreen.h"
 #include "../../Resources.h"
 #include "../../PvzpLib/PvzpFoley.h"
 #include "../../PvzpLib/PvzpStringFile.h"
@@ -209,7 +210,10 @@ void ContinueDialog::ButtonDepress(int theId)
 		else
 		{
 			mApp->KillBoard();
-			mApp->ShowChallengeScreen(ChallengePage::CHALLENGE_PAGE_CHALLENGE);
+			ChallengePage aReturnPage = (mApp->GetCurrentChallengeDef().mPage == ChallengePage::CHALLENGE_PAGE_LIMBO)
+				? ChallengePage::CHALLENGE_PAGE_LIMBO
+				: ChallengePage::CHALLENGE_PAGE_CHALLENGE;
+			mApp->ShowChallengeScreen(aReturnPage);
 		}
 	}
 }

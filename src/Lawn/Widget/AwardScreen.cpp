@@ -25,6 +25,7 @@
 #include "GameButton.h"
 #include "StoreScreen.h"
 #include "AwardScreen.h"
+#include "ChallengeScreen.h"
 #include "../ZenGarden.h"
 #include "../SeedPacket.h"
 #include "../../LawnApp.h"
@@ -497,7 +498,10 @@ void AwardScreen::StartButtonPressed()
 	else if (mApp->IsChallengeMode())
 	{
 		mApp->KillAwardScreen();
-		mApp->ShowChallengeScreen(CHALLENGE_PAGE_CHALLENGE);
+		ChallengePage aReturnPage = (mApp->GetCurrentChallengeDef().mPage == ChallengePage::CHALLENGE_PAGE_LIMBO)
+			? ChallengePage::CHALLENGE_PAGE_LIMBO
+			: ChallengePage::CHALLENGE_PAGE_CHALLENGE;
+		mApp->ShowChallengeScreen(aReturnPage);
 	}
 	else
 	{
@@ -634,7 +638,10 @@ void AwardScreen::AchievementsContinuePressed() {
 			mApp->ShowChallengeScreen(ChallengePage::CHALLENGE_PAGE_PUZZLE);
 		}
 		else {
-			mApp->ShowChallengeScreen(ChallengePage::CHALLENGE_PAGE_CHALLENGE);
+			ChallengePage aReturnPage = (mApp->GetCurrentChallengeDef().mPage == ChallengePage::CHALLENGE_PAGE_LIMBO)
+				? ChallengePage::CHALLENGE_PAGE_LIMBO
+				: ChallengePage::CHALLENGE_PAGE_CHALLENGE;
+			mApp->ShowChallengeScreen(aReturnPage);
 		}
 	}
 	else {

@@ -75,6 +75,7 @@ public:
 	void MouseMove(int x, int y) override
 	{
 		int aNewHover = HitTestRow(x, y);
+		mDoFinger = (aNewHover >= 0);
 		if (aNewHover != mHoverIndex)
 		{
 			mHoverIndex = aNewHover;
@@ -84,6 +85,7 @@ public:
 
 	void MouseLeave() override
 	{
+		mDoFinger = false;
 		if (mHoverIndex != -1)
 		{
 			mHoverIndex = -1;
@@ -577,6 +579,11 @@ void NewOptionsDialog::KeyDown(Sexy::KeyCode theKey)
 
 	if (theKey == KeyCode::KEYCODE_SPACE || theKey == KeyCode::KEYCODE_RETURN)
 	{
+		if (mModeDropdownOpen)
+		{
+			SetModeDropdownOpen(false);
+			return;
+		}
 		Dialog::ButtonDepress(Dialog::ID_OK);
 	}
 	else if (theKey == KeyCode::KEYCODE_ESCAPE)
