@@ -160,7 +160,11 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		(theSeedType == SeedType::SEED_REPEATER ||
 		 theSeedType == SeedType::SEED_GATLINGPEA ||
 		 theSeedType == SeedType::SEED_SNOWPEA ||
-		 theSeedType == SeedType::SEED_FUMESHROOM))
+		 theSeedType == SeedType::SEED_FUMESHROOM ||
+		 theSeedType == SeedType::SEED_THREEPEATER ||
+		 theSeedType == SeedType::SEED_STARFRUIT ||
+		 theSeedType == SeedType::SEED_SPLITPEA ||
+		 theSeedType == SeedType::SEED_CACTUS))
 	{
 		mLaunchRate = 125;
 	}
@@ -1305,12 +1309,14 @@ void Plant::UpdateSpikeweed()
 		{
 			if (mStateCountdown == 70 || mStateCountdown == 32)
 			{
-				DoRowAreaDamage(20, 33U);
+				const int aSpikeDmg = (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 30 : 20;
+				DoRowAreaDamage(aSpikeDmg, 33U);
 			}
 		}
 		else if (mStateCountdown == 75)
 		{
-			DoRowAreaDamage(20, 33U);
+			const int aSpikeDmg = (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 30 : 20;
+			DoRowAreaDamage(aSpikeDmg, 33U);
 		}
 
 		if (aBodyReanim->mLoopCount > 0)

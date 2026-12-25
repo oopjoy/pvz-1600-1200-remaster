@@ -297,7 +297,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 
 	case ZombieType::ZOMBIE_LADDER:
 		mBodyHealth = 500;
-		mShieldHealth = 500;
+		mShieldHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 750 : 500;
 		mShieldType = ShieldType::SHIELDTYPE_LADDER;
 		mZombieAttackRect = Rect(10, 0, 50, 115);
 		if (IsOnBoard())
@@ -364,6 +364,10 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 
 	case ZombieType::ZOMBIE_DIGGER:
 	{
+		if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+		{
+			mBodyHealth = 400;
+		}
 		mHelmType = HelmType::HELMTYPE_DIGGER;
 		mHelmHealth = 100;
 		mVariant = false;
@@ -471,7 +475,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 	}
 
 	case ZombieType::ZOMBIE_ZAMBONI:
-		mBodyHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 1850 : 1350;
+		mBodyHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 1750 : 1350;
 		mAnimFrames = 2;
 		mAnimTicksPerFrame = 8;
 		mPosX = WIDE_BOARD_WIDTH + Rand(10);
@@ -483,9 +487,9 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		break;
 
 	case ZombieType::ZOMBIE_CATAPULT:
-		mBodyHealth = 850;
+		mBodyHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 1200 : 850;
 		mPosX = WIDE_BOARD_WIDTH + 25 + Rand(10);
-		mSummonCounter = 20;
+		mSummonCounter = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 30 : 20;
 		if (IsOnBoard())
 		{
 			PlayZombieReanim("anim_walk", ReanimLoopType::REANIM_LOOP, 0, 5.5f);
@@ -3096,7 +3100,7 @@ void Zombie::UpdateZombieDancer()
 
 		if (mHasHead && mSummonCounter == 0 && NeedsMoreBackupDancers())
 		{
-			mSummonCounter = 100;
+			mSummonCounter = (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 50 : 100;
 		}
 	}
 }
@@ -7633,10 +7637,11 @@ void Zombie::ApplyChill(bool theIsIceTrap)
 		mApp->PlayFoley(FoleyType::FOLEY_FROZEN);
 	}
 
-	int aChillTime = 1000;
+	const bool aBetaChill = mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel();
+	int aChillTime = aBetaChill ? 1500 : 1000;
 	if (theIsIceTrap)
 	{
-		aChillTime = 2000;
+		aChillTime = aBetaChill ? 2600 : 2000;
 	}
 	mChilledCounter = std::max(aChillTime, mChilledCounter);
 
