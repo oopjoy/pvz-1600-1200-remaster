@@ -352,7 +352,12 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		mZombieRect = Rect(50, 0, 57, 115);
 		ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
 		mHelmType = HelmType::HELMTYPE_FOOTBALL;
-		mHelmHealth = mApp->mIs95Mode ? 2200 : 1400;
+		if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
+			mHelmHealth = 2200;
+		else if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+			mHelmHealth = 2000;
+		else
+			mHelmHealth = 1400;
 		mAnimTicksPerFrame = 6;
 		mVariant = false;
 		break;
@@ -425,7 +430,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 	{
 		mWidth = 180;
 		mHeight = 180;
-		mBodyHealth = 3000;
+		mBodyHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 4000 : 3000;
 		mAnimFrames = 24;
 		mAnimTicksPerFrame = 8;
 		mPosX = WIDE_BOARD_WIDTH + 45 + Rand(10);
@@ -459,14 +464,14 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		if (mZombieType == ZombieType::ZOMBIE_REDEYE_GARGANTUAR)
 		{
 			aBodyReanim->SetImageOverride("anim_head1", IMAGE_REANIM_ZOMBIE_GARGANTUAR_HEAD_REDEYE);
-			mBodyHealth = 6000;
+			mBodyHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 7500 : 6000;
 		}
 
 		break;
 	}
 
 	case ZombieType::ZOMBIE_ZAMBONI:
-		mBodyHealth = 1350;
+		mBodyHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 1850 : 1350;
 		mAnimFrames = 2;
 		mAnimTicksPerFrame = 8;
 		mPosX = WIDE_BOARD_WIDTH + Rand(10);
@@ -505,11 +510,12 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 
 	case ZombieType::ZOMBIE_JACK_IN_THE_BOX:
 	{
-		mBodyHealth = 500;
+		const bool aBetaJack = mApp->mIsBetaMode && !mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel();
+		mBodyHealth = aBetaJack ? 650 : 500;
 		mAnimTicksPerFrame = 6;
 
-		int aDistance = 450 + Rand(300);
-		if (Rand(20) == 0)  // chance of an early explosion
+		int aDistance = aBetaJack ? (300 + Rand(220)) : (450 + Rand(300));
+		if (Rand(aBetaJack ? 4 : 20) == 0)  // chance of an early explosion
 		{
 			aDistance /= 3;
 		}
@@ -628,10 +634,19 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		mZombieAttackRect = Rect(20, 0, 50, 115);
 		mZombiePhase = ZombiePhase::PHASE_NEWSPAPER_READING;
 		mShieldType = ShieldType::SHIELDTYPE_NEWSPAPER;
-		mShieldHealth = mApp->mIs95Mode ? 1200 : 150;
-		if (mApp->mIs95Mode)
+		if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
 		{
+			mShieldHealth = 1200;
 			mBodyHealth = 720;
+		}
+		else if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+		{
+			mShieldHealth = 450;
+			mBodyHealth = 420;
+		}
+		else
+		{
+			mShieldHealth = 150;
 		}
 		mVariant = false;
 		AttachShield();
@@ -692,6 +707,10 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 			PlayZombieReanim("anim_armraise", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
 		}
 		mZombiePhase = ZombiePhase::PHASE_DANCER_DANCING_LEFT;
+		if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+		{
+			mBodyHealth = 350;
+		}
 		mVariant = false;
 		break;
 
@@ -1231,9 +1250,19 @@ void Zombie::PickRandomSpeed()
 	else if (mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD || mZombiePhase == ZombiePhase::PHASE_DOLPHIN_WALKING ||
 		mZombiePhase == ZombiePhase::PHASE_DOLPHIN_WALKING_WITHOUT_DOLPHIN)
 	{
-		mVelX = (mApp->mIs95Mode && mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD)
-			? RandRangeFloat(1.35f, 1.55f)
-			: RandRangeFloat(0.89f, 0.91f);
+		if (mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD && !mApp->IsIZombieLevel())
+		{
+			if (mApp->mIsBetaMode)
+				mVelX = RandRangeFloat(1.45f, 1.65f);
+			else if (mApp->mIs95Mode)
+				mVelX = RandRangeFloat(1.35f, 1.55f);
+			else
+				mVelX = RandRangeFloat(0.89f, 0.91f);
+		}
+		else
+		{
+			mVelX = RandRangeFloat(0.89f, 0.91f);
+		}
 	}
 	else
 	{
@@ -7136,9 +7165,14 @@ void Zombie::EatPlant(Plant* thePlant)
 	if (mChilledCounter > 0 && mZombieAge % 2 == 1)
 		return;
 
-	const int aEatDamage = (mApp->mIs95Mode && mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD)
-		? DAMAGE_PER_EAT * 4
-		: DAMAGE_PER_EAT;
+	int aEatDamage = DAMAGE_PER_EAT;
+	if (mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD && !mApp->IsIZombieLevel())
+	{
+		if (mApp->mIs95Mode)
+			aEatDamage = DAMAGE_PER_EAT * 4;
+		else if (mApp->mIsBetaMode)
+			aEatDamage = DAMAGE_PER_EAT * 3;
+	}
 	if (mApp->IsIZombieLevel() && thePlant->mSeedType == SeedType::SEED_SUNFLOWER)
 	{
 		int aStageBeforeChew = thePlant->mPlantHealth / 40;

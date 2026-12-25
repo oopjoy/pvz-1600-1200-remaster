@@ -157,7 +157,10 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	mPottedPlantIndex = -1;
 	mLaunchRate = aPlantDef.mLaunchRate;
 	if (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel() &&
-		(theSeedType == SeedType::SEED_REPEATER || theSeedType == SeedType::SEED_GATLINGPEA))
+		(theSeedType == SeedType::SEED_REPEATER ||
+		 theSeedType == SeedType::SEED_GATLINGPEA ||
+		 theSeedType == SeedType::SEED_SNOWPEA ||
+		 theSeedType == SeedType::SEED_FUMESHROOM))
 	{
 		mLaunchRate = 125;
 	}
@@ -349,7 +352,12 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		if (IsInPlay())
 		{
 			aBodyReanim->AssignRenderGroupToTrack("anim_glow", RENDER_GROUP_HIDDEN);
-			mStateCountdown = mApp->mIs95Mode ? 1000 : 1500;
+			if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+				mStateCountdown = 700;
+			else if (mApp->mIs95Mode)
+				mStateCountdown = 1000;
+			else
+				mStateCountdown = 1500;
 		}
 		else
 		{
@@ -1807,7 +1815,8 @@ void Plant::UpdateChomper()
 			if (doBite)
 			{
 				mApp->PlayFoley(FoleyType::FOLEY_SPLAT);
-				aZombie->TakeDamage(40, 0U);
+				const int aBiteDamage = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 120 : 40;
+				aZombie->TakeDamage(aBiteDamage, 0U);
 				mState = PlantState::STATE_CHOMPER_BITING_MISSED;
 			}
 			else if (doMiss)
@@ -1832,7 +1841,12 @@ void Plant::UpdateChomper()
 			}
 
 			mState = PlantState::STATE_CHOMPER_DIGESTING;
-			mStateCountdown = mApp->mIs95Mode ? 2800 : 4000;
+			if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+				mStateCountdown = 1500;
+			else if (mApp->mIs95Mode)
+				mStateCountdown = 2800;
+			else
+				mStateCountdown = 4000;
 		}
 	}
 	else if (mState == PlantState::STATE_CHOMPER_DIGESTING)
@@ -1871,7 +1885,7 @@ MagnetItem* Plant::GetFreeMagnetItem()
 void Plant::MagnetShroomAttactItem(Zombie* theZombie)
 {
 	mState = PlantState::STATE_MAGNETSHROOM_SUCKING;
-	mStateCountdown = 1500;
+	mStateCountdown = (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 900 : 1500;
 	PlayBodyReanim("anim_shooting", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 20, 12.0f);
 	mApp->PlayFoley(FoleyType::FOLEY_MAGNETSHROOM);
 
