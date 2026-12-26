@@ -1720,6 +1720,25 @@ void Board::StartLevel()
 		mApp->IsFinalBossLevel())
 		return;
 
+	if (mApp->mIsRandomMode &&
+		(mApp->IsIZombieLevel() || mApp->IsScaryPotterLevel() ||
+		 mApp->IsWallnutBowlingLevel() || mApp->IsWhackAZombieLevel() ||
+		 mApp->IsSquirrelLevel() || mApp->IsArtChallenge() || HasConveyorBeltSeedBank() ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN))
+	{
+		if (!mAdvice->IsBeingDisplayed())
+		{
+			const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+			DisplayAdvice(
+				aIsZh ? "随机模式：本特殊关卡已自动保持原版规则" : "Random Mode: Classic rules kept for this special level",
+				MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+		}
+	}
+
 	mApp->mMusic->StartGameMusic();
 }
 
@@ -2144,6 +2163,7 @@ Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedTyp
 		!mApp->IsSquirrelLevel() && !mApp->IsArtChallenge() && !HasConveyorBeltSeedBank() &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
 		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE &&
@@ -2211,6 +2231,31 @@ Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedTyp
 		}
 		mApp->AddPvzpParticle(static_cast<float>(aPlant->mX + 40), static_cast<float>(aPlant->mY + 40),
 			RenderLayer::RENDER_LAYER_TOP, ParticleEffect::PARTICLE_IMITATER_MORPH);
+
+		// Classic Random Imitater surprise: 10% chance on col >= 2 (safe from house door) to pop a bonus zombie
+		if (theGridX >= 2 && mApp->mGameScene == GameScenes::SCENE_PLAYING &&
+			!(mApp->IsAdventureMode() && mLevel == 1) && Rand(10) == 0)
+		{
+			const bool aPoolRow = (theGridY >= 0 && theGridY < MAX_GRID_SIZE_Y &&
+				mPlantRow[theGridY] == PlantRowType::PLANTROW_POOL);
+			static constexpr ZombieType kSurpriseLand[] = {
+				ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_TRAFFIC_CONE,
+				ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_NEWSPAPER, ZombieType::ZOMBIE_POLEVAULTER
+			};
+			static constexpr ZombieType kSurpriseWater[] = {
+				ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_SNORKEL
+			};
+			ZombieType aPopType = aPoolRow
+				? kSurpriseWater[Rand(static_cast<int>(std::size(kSurpriseWater)))]
+				: kSurpriseLand[Rand(static_cast<int>(std::size(kSurpriseLand)))];
+			Zombie* aPopZombie = AddZombieInRow(aPopType, theGridY, Zombie::ZOMBIE_WAVE_DEBUG);
+			if (aPopZombie)
+			{
+				aPopZombie->mPosX = std::clamp(static_cast<float>(GridToPixelX(theGridX, theGridY) + 35), 200.0f, 760.0f);
+				aPopZombie->mX = static_cast<int>(aPopZombie->mPosX);
+				mApp->PlaySample(Sexy::SOUND_BOING);
+			}
+		}
 	}
 	DoPlantingEffects(theGridX, theGridY, aPlant);
 	mChallenge->PlantAdded(aPlant);
@@ -2753,6 +2798,56 @@ Zombie* Board::AddZombieInRow(ZombieType theZombieType, int theRow, int theFromW
 	{
 		PvzpLogLn("Too many zombies!!");
 		return nullptr;
+	}
+
+	if (mApp && mApp->mIsRandomMode && theFromWave >= 0 &&
+		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
+		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
+		!mApp->IsSquirrelLevel() && !mApp->IsFinalBossLevel() && !mApp->IsArtChallenge() &&
+		!HasConveyorBeltSeedBank() &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN &&
+		!(mApp->IsAdventureMode() && mLevel == 1) &&
+		theZombieType != ZombieType::ZOMBIE_FLAG &&
+		theZombieType != ZombieType::ZOMBIE_BOSS &&
+		theZombieType != ZombieType::ZOMBIE_YETI &&
+		theZombieType != ZombieType::ZOMBIE_BOBSLED &&
+		theZombieType != ZombieType::ZOMBIE_BUNGEE &&
+		theRow >= 0 && theRow < MAX_GRID_SIZE_Y &&
+		Rand(4) == 0)
+	{
+		if (mPlantRow[theRow] == PlantRowType::PLANTROW_POOL)
+		{
+			static constexpr ZombieType kRandPool[] = {
+				ZombieType::ZOMBIE_NORMAL, ZombieType::ZOMBIE_TRAFFIC_CONE,
+				ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_SNORKEL, ZombieType::ZOMBIE_DOLPHIN_RIDER
+			};
+			theZombieType = kRandPool[Rand(static_cast<int>(std::size(kRandPool)))];
+		}
+		else if (StageHasRoof())
+		{
+			static constexpr ZombieType kRandRoof[] = {
+				ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_POLEVAULTER,
+				ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_NEWSPAPER,
+				ZombieType::ZOMBIE_DOOR, ZombieType::ZOMBIE_FOOTBALL,
+				ZombieType::ZOMBIE_JACK_IN_THE_BOX, ZombieType::ZOMBIE_LADDER, ZombieType::ZOMBIE_POGO
+			};
+			theZombieType = kRandRoof[Rand(static_cast<int>(std::size(kRandRoof)))];
+		}
+		else
+		{
+			static constexpr ZombieType kRandLand[] = {
+				ZombieType::ZOMBIE_TRAFFIC_CONE, ZombieType::ZOMBIE_POLEVAULTER,
+				ZombieType::ZOMBIE_PAIL, ZombieType::ZOMBIE_NEWSPAPER,
+				ZombieType::ZOMBIE_DOOR, ZombieType::ZOMBIE_FOOTBALL,
+				ZombieType::ZOMBIE_DANCER, ZombieType::ZOMBIE_JACK_IN_THE_BOX,
+				ZombieType::ZOMBIE_LADDER, ZombieType::ZOMBIE_POGO
+			};
+			theZombieType = kRandLand[Rand(static_cast<int>(std::size(kRandLand)))];
+		}
 	}
 
 	if (theZombieType == ZombieType::ZOMBIE_YETI) {

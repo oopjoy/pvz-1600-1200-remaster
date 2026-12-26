@@ -85,6 +85,10 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 	mAttachmentID = AttachmentID::ATTACHMENTID_NULL;
 	mCobTargetRow = 0;
 	mTargetZombieID = ZombieID::ZOMBIEID_NULL;
+	mIs95IceFire = false;
+	mPierceCount = 0;
+	mHitZombieIDs[0] = ZombieID::ZOMBIEID_NULL;
+	mHitZombieIDs[1] = ZombieID::ZOMBIEID_NULL;
 	mOnHighGround = mBoard->mGridSquareType[aGridX][theRow] == GridSquareType::GRIDSQUARE_HIGH_GROUND;
 	if (mBoard->StageHasRoof() && theX < 480)
 	{
@@ -246,6 +250,15 @@ Zombie* Projectile::FindCollisionTarget()
 			if (mProjectileType == ProjectileType::PROJECTILE_STAR && mProjectileAge < 25 && mVelX >= 0.0f && aZombie->mZombieType == ZombieType::ZOMBIE_DIGGER)
 			{
 				continue;
+			}
+
+			if (mProjectileType == ProjectileType::PROJECTILE_SPIKE && mMotionType != ProjectileMotion::MOTION_HOMING)
+			{
+				const ZombieID aZid = static_cast<ZombieID>(mBoard->mZombies.DataArrayGetID(aZombie));
+				if (aZid == mHitZombieIDs[0] || aZid == mHitZombieIDs[1])
+				{
+					continue;
+				}
 			}
 
 			Rect aZombieRect = aZombie->GetZombieRect();
@@ -828,12 +841,17 @@ void Projectile::DoImpact(Zombie* theZombie)
 
 	if (IsSplashDamage(theZombie))
 	{
-		if (mProjectileType == ProjectileType::PROJECTILE_FIREBALL && theZombie)
+		if (mProjectileType == ProjectileType::PROJECTILE_FIREBALL && theZombie && !mIs95IceFire)
 		{
 			theZombie->RemoveColdEffects();
 		}
 
 		DoSplashDamage(theZombie);
+
+		if (mProjectileType == ProjectileType::PROJECTILE_FIREBALL && mIs95IceFire && theZombie && !theZombie->IsDeadOrDying())
+		{
+			theZombie->ApplyChill(false);
+		}
 	}
 	else if (theZombie)
 	{
@@ -922,6 +940,10 @@ void Projectile::DoImpact(Zombie* theZombie)
 		if (theZombie)
 		{
 			theZombie->ApplyButter();
+			if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel() && !theZombie->IsDeadOrDying())
+			{
+				theZombie->ApplyChill(false);
+			}
 		}
 		break;
 	default:
@@ -954,6 +976,14 @@ void Projectile::DoImpact(Zombie* theZombie)
 		{
 			mApp->AddPvzpParticle(aSplatPosX, aSplatPosY, mRenderOrder + 1, aEffect);
 		}
+	}
+
+	if (mProjectileType == ProjectileType::PROJECTILE_SPIKE && mMotionType != ProjectileMotion::MOTION_HOMING &&
+		theZombie && mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel() && mPierceCount < 2)
+	{
+		mHitZombieIDs[mPierceCount] = static_cast<ZombieID>(mBoard->mZombies.DataArrayGetID(theZombie));
+		mPierceCount++;
+		return;
 	}
 
 	Die();

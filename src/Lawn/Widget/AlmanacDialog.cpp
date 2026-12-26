@@ -332,13 +332,68 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 	g->DrawImage(Sexy::IMAGE_ALMANAC_PLANTCARD, 459, 86);
 	const PlantDefinition& aPlantDef = GetPlantDefinition(mSelectedSeed);
 	std::string aName = Plant::GetNameString(mSelectedSeed, SEED_NONE);
-	std::string aDescriptionName = std::format("[{}_DESCRIPTION]", aPlantDef.mPlantName);
+	std::string aDescriptionName(PvzpStringTranslate(std::format("[{}_DESCRIPTION]", aPlantDef.mPlantName)));
+	const bool aIsZhUi = (PvzpStringTranslate("[COST]") != "Cost");
+	if (mApp && mApp->mIs95Mode)
+	{
+		const char* aNote95 = nullptr;
+		if (aIsZhUi)
+		{
+			switch (mSelectedSeed)
+			{
+			case SeedType::SEED_POTATOMINE:  aNote95 = "\n[95版] 50阳光/10s出土/3×3爆炸"; break;
+			case SeedType::SEED_TALLNUT:     aNote95 = "\n[95版] 175阳光/抗冰车与巨人3锤/亡语窝瓜"; break;
+			case SeedType::SEED_CHOMPER:     aNote95 = "\n[95版] 2格范围/20s咀嚼/满甲橄榄球200咬"; break;
+			case SeedType::SEED_FUMESHROOM:  aNote95 = "\n[95版] 整行穿透攻击"; break;
+			case SeedType::SEED_HYPNOSHROOM: aNote95 = "\n[95版] 100阳光/魅惑满血加速+缓慢回血"; break;
+			case SeedType::SEED_SUNSHROOM:   aNote95 = "\n[95版] 60s长大/阳光25-50-75"; break;
+			case SeedType::SEED_ICESHROOM:   aNote95 = "\n[95版] 全屏20伤+4.5s冻结"; break;
+			case SeedType::SEED_TORCHWOOD:   aNote95 = "\n[95版] 寒冰豆变冰火弹(溅射+减速)"; break;
+			case SeedType::SEED_JALAPENO:    aNote95 = "\n[95版] 1200伤+整行减速"; break;
+			case SeedType::SEED_CACTUS:      aNote95 = "\n[95版] 200阳光/尖刺穿透最多3僵尸"; break;
+			case SeedType::SEED_BLOVER:      aNote95 = "\n[95版] 200阳光/吹气球+空中跳怪/剥路障"; break;
+			case SeedType::SEED_KERNELPULT:  aNote95 = "\n[95版] 黄油定身并附带减速"; break;
+			case SeedType::SEED_GATLINGPEA:  aNote95 = "\n[95版] 450阳光/6发连射"; break;
+			case SeedType::SEED_SQUASH:      aNote95 = "\n[95版] 索敌范围加宽"; break;
+			default: break;
+			}
+		}
+		else
+		{
+			switch (mSelectedSeed)
+			{
+			case SeedType::SEED_POTATOMINE:  aNote95 = "\n[95 Ed] 50 sun, 10s arm, 3x3 blast."; break;
+			case SeedType::SEED_TALLNUT:     aNote95 = "\n[95 Ed] 175 sun, anti-Zomboni, 3 Garg hits, Squash on eaten."; break;
+			case SeedType::SEED_CHOMPER:     aNote95 = "\n[95 Ed] 2-tile range, 20s chew, 200 bite vs armored Football."; break;
+			case SeedType::SEED_FUMESHROOM:  aNote95 = "\n[95 Ed] Full-lane fume pierce."; break;
+			case SeedType::SEED_HYPNOSHROOM: aNote95 = "\n[95 Ed] 100 sun, full heal + speed + slow regen."; break;
+			case SeedType::SEED_SUNSHROOM:   aNote95 = "\n[95 Ed] 60s grow; sun 25/50/75."; break;
+			case SeedType::SEED_ICESHROOM:   aNote95 = "\n[95 Ed] 20 dmg + 4.5s freeze."; break;
+			case SeedType::SEED_TORCHWOOD:   aNote95 = "\n[95 Ed] SnowPea -> Ice-Fire splash+chill."; break;
+			case SeedType::SEED_JALAPENO:    aNote95 = "\n[95 Ed] 1200 dmg + lane chill."; break;
+			case SeedType::SEED_CACTUS:      aNote95 = "\n[95 Ed] 200 sun, spikes pierce up to 3 zombies."; break;
+			case SeedType::SEED_BLOVER:      aNote95 = "\n[95 Ed] 200 sun, blows jumpers/balloons, strips cones."; break;
+			case SeedType::SEED_KERNELPULT:  aNote95 = "\n[95 Ed] Butter also chills zombies."; break;
+			case SeedType::SEED_GATLINGPEA:  aNote95 = "\n[95 Ed] 450 sun, 6-pea burst."; break;
+			case SeedType::SEED_SQUASH:      aNote95 = "\n[95 Ed] Wider trigger range."; break;
+			default: break;
+			}
+		}
+		if (aNote95) aDescriptionName += aNote95;
+	}
+	else if (mApp && mApp->mIsRandomMode)
+	{
+		aDescriptionName += aIsZhUi
+			? "\n[随机版] 种植随机变身(蘑菇自动唤醒)，3列后10%彩蛋出怪。"
+			: "\n[Random] Morphs on plant (shrooms awake); 10% zombie pop on col 3+.";
+	}
 	PvzpDrawString(g, aName, 617, 288, Sexy::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
-	PvzpDrawStringWrapped(g, aDescriptionName, Rect(485, 309, 258, 230), Sexy::FONT_BRIANNETOD12, Color(40, 50, 90), DS_ALIGN_LEFT);
+	PvzpDrawStringWrapped(g, aDescriptionName, Rect(485, 309, 258, 206), Sexy::FONT_BRIANNETOD12, Color(40, 50, 90), DS_ALIGN_LEFT);
 
 	if (mSelectedSeed != SeedType::SEED_IMITATER)
 	{
-		std::string aCostStr = PvzpReplaceString(std::format("{{KEYWORD}}{{COST}}:{{STAT}} {}", aPlantDef.mSeedCost), "{COST}", "[COST]");
+		const int aActualCost = Plant::GetCost(mSelectedSeed, SEED_NONE);
+		std::string aCostStr = PvzpReplaceString(std::format("{{KEYWORD}}{{COST}}:{{STAT}} {}", aActualCost), "{COST}", "[COST]");
 		PvzpDrawStringWrapped(g, aCostStr, Rect(485, 520, 134, 50), Sexy::FONT_BRIANNETOD12, Color::White, DS_ALIGN_LEFT);
 
 		std::string aRechargeStr = PvzpReplaceString(
@@ -465,6 +520,40 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 	if (ZombieHasDescription(mSelectedZombie))
 	{
 		aDescription = PvzpStringTranslate(std::format("[{}_DESCRIPTION]", aZombieDef.mZombieName));
+		const bool aIsZhUi = (PvzpStringTranslate("[COST]") != "Cost");
+		if (mApp && mApp->mIs95Mode)
+		{
+			const char* aZNote95 = nullptr;
+			if (aIsZhUi)
+			{
+				switch (mSelectedZombie)
+				{
+				case ZombieType::ZOMBIE_FLAG:     aZNote95 = "\n[95版] 佩戴铁桶强化护甲，移速更快。"; break;
+				case ZombieType::ZOMBIE_DOOR:     aZNote95 = "\n[95版] 额外佩戴铁桶双重防护。"; break;
+				case ZombieType::ZOMBIE_NEWSPAPER:aZNote95 = "\n[95版] 报纸1200/本体720，破报狂暴4倍啃咬！"; break;
+				case ZombieType::ZOMBIE_FOOTBALL: aZNote95 = "\n[95版] 头盔2200，满甲不可被大嘴花直接生吞。"; break;
+				default: break;
+				}
+			}
+			else
+			{
+				switch (mSelectedZombie)
+				{
+				case ZombieType::ZOMBIE_FLAG:     aZNote95 = "\n[95 Ed] Wears bucket armor + faster."; break;
+				case ZombieType::ZOMBIE_DOOR:     aZNote95 = "\n[95 Ed] Extra bucket armor."; break;
+				case ZombieType::ZOMBIE_NEWSPAPER:aZNote95 = "\n[95 Ed] 1200 paper / 720 HP, 4x rage bite!"; break;
+				case ZombieType::ZOMBIE_FOOTBALL: aZNote95 = "\n[95 Ed] 2200 helm; Chomper bites instead of swallowing."; break;
+				default: break;
+				}
+			}
+			if (aZNote95) aDescription += aZNote95;
+		}
+		else if (mApp && mApp->mIsRandomMode)
+		{
+			aDescription += aIsZhUi
+				? "\n[随机版] 常规波次25%随机变异，击杀20%掉盲盒。"
+				: "\n[Random] 25% wave mutation; 20% mystery drop.";
+		}
 		aAlign = DS_ALIGN_LEFT;
 	}
 	else

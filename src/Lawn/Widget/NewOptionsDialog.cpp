@@ -214,8 +214,11 @@ NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
 	std::filesystem::path aResDir = PathFromU8(GetResourceFolder());
 	if (aResDir.empty()) aResDir = std::filesystem::current_path();
 	mIsChineseUi = IsChineseLanguageActive(aResDir);
+	std::error_code aLangEc;
+	const bool aHasTargetLangPack = std::filesystem::is_directory(aResDir / "lang" / (mIsChineseUi ? "en" : "zh"), aLangEc);
 	mLanguageButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Language, this, mIsChineseUi ? "切换英文" : "Switch to 中文");
-	mLanguageButton->SetVisible(mFromGameSelector);
+	mLanguageButton->SetVisible(mFromGameSelector && aHasTargetLangPack);
+	mLanguageButton->mMouseVisible = (mFromGameSelector && aHasTargetLangPack);
 
 	mBackToGameButton = MakeNewButton(
 		Dialog::ID_OK,
@@ -327,7 +330,8 @@ void NewOptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
 	mAlmanacButton->Resize(107, 241, 209, 46);
 	mRestartButton->Resize(mAlmanacButton->mX, mAlmanacButton->mY + 43, 209, 46);
 	mLanguageButton->Resize(mAlmanacButton->mX, mFromGameSelector ? 262 : mAlmanacButton->mY, 209, 46);
-	mBackToMainButton->Resize(mRestartButton->mX, mFromGameSelector ? 314 : (mRestartButton->mY + 43), 209, 46);
+	const int aCreditsY = (mLanguageButton && mLanguageButton->mVisible) ? 314 : 284;
+	mBackToMainButton->Resize(mRestartButton->mX, mFromGameSelector ? aCreditsY : (mRestartButton->mY + 43), 209, 46);
 	mBackToGameButton->Resize(30, 381, mBackToGameButton->mWidth, mBackToGameButton->mHeight);
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)

@@ -1422,7 +1422,15 @@ void Plant::UpdateTorchwood()
 				}
 				else if (aProjectile->mProjectileType == ProjectileType::PROJECTILE_SNOWPEA)
 				{
-					aProjectile->ConvertToPea(mPlantCol);
+					if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel())
+					{
+						aProjectile->ConvertToFireball(mPlantCol);
+						aProjectile->mIs95IceFire = true;
+					}
+					else
+					{
+						aProjectile->ConvertToPea(mPlantCol);
+					}
 				}
 			}
 		}
@@ -1818,7 +1826,9 @@ void Plant::UpdateChomper()
 			if (aZombie)
 			{
 				if (aZombie->mZombieType == ZombieType::ZOMBIE_GARGANTUAR || aZombie->mZombieType == ZombieType::ZOMBIE_REDEYE_GARGANTUAR ||
-					aZombie->mZombieType == ZombieType::ZOMBIE_BOSS)
+					aZombie->mZombieType == ZombieType::ZOMBIE_BOSS ||
+					(mApp->mIs95Mode && !mApp->IsIZombieLevel() &&
+					 aZombie->mZombieType == ZombieType::ZOMBIE_FOOTBALL && aZombie->mHelmHealth > 0))
 				{
 					doBite = true;
 				}
@@ -1840,7 +1850,11 @@ void Plant::UpdateChomper()
 			if (doBite)
 			{
 				mApp->PlayFoley(FoleyType::FOLEY_SPLAT);
-				const int aBiteDamage = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 120 : 40;
+				int aBiteDamage = 40;
+				if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+					aBiteDamage = 120;
+				else if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
+					aBiteDamage = 200;
 				aZombie->TakeDamage(aBiteDamage, 0U);
 				mState = PlantState::STATE_CHOMPER_BITING_MISSED;
 			}
@@ -1868,8 +1882,8 @@ void Plant::UpdateChomper()
 			mState = PlantState::STATE_CHOMPER_DIGESTING;
 			if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
 				mStateCountdown = 1500;
-			else if (mApp->mIs95Mode)
-				mStateCountdown = 2800;
+			else if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
+				mStateCountdown = 2000;
 			else
 				mStateCountdown = 4000;
 		}
@@ -4335,10 +4349,17 @@ void Plant::BlowAwayFliers()
 			{
 				aZombie->mBlowingAway = true;
 			}
-			else if (mApp->mIs95Mode && aZombie->IsOnBoard() && !aZombie->mMindControlled &&
+			else if (mApp->mIs95Mode && !mApp->IsIZombieLevel() && aZombie->IsOnBoard() && !aZombie->mMindControlled &&
 				aZombie->mZombieType != ZombieType::ZOMBIE_BOSS &&
 				aZombie->EffectedByDamage(GetDamageRangeFlags(PlantWeapon::WEAPON_PRIMARY)))
 			{
+				if (aZombie->mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_IN_VAULT ||
+					aZombie->mZombiePhase == ZombiePhase::PHASE_DOLPHIN_IN_JUMP ||
+					aZombie->mZombiePhase == ZombiePhase::PHASE_IMP_GETTING_THROWN)
+				{
+					aZombie->mBlowingAway = true;
+					continue;
+				}
 				if (aZombie->mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE)
 				{
 					aZombie->DropHelm(0U);
@@ -5172,6 +5193,7 @@ int Plant::GetCost(SeedType theSeedType, SeedType theImitaterType)
 			case SeedType::SEED_GRAVEBUSTER: return 50;
 			case SeedType::SEED_HYPNOSHROOM: return 100;
 			case SeedType::SEED_BLOVER:      return 200;
+			case SeedType::SEED_CACTUS:      return 200;
 			case SeedType::SEED_GATLINGPEA:  return 450;
 			default: break;
 			}

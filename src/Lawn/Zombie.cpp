@@ -2178,6 +2178,7 @@ void Zombie::UpdateZombieGargantuar()
 				Plant* aPlant = FindPlantTarget(ZombieAttackType::ATTACKTYPE_CHEW);
 				if (aPlant)
 				{
+					Plant* aNormalPlant = mBoard->GetTopPlantAt(aPlant->mPlantCol, aPlant->mRow, PlantPriority::TOPPLANT_ONLY_NORMAL_POSITION);
 					if (aPlant->mSeedType == SeedType::SEED_SPIKEROCK)
 					{
 						TakeDamage(20, 32U);
@@ -2185,6 +2186,24 @@ void Zombie::UpdateZombieGargantuar()
 						if (aPlant->mPlantHealth <= 0)
 						{
 							SquishAllInSquare(aPlant->mPlantCol, aPlant->mRow, ZombieAttackType::ATTACKTYPE_CHEW);
+						}
+					}
+					else if (mApp->mIs95Mode && !mApp->IsIZombieLevel() &&
+						(aPlant->mSeedType == SeedType::SEED_TALLNUT || (aNormalPlant && aNormalPlant->mSeedType == SeedType::SEED_TALLNUT)))
+					{
+						if (aPlant->mSeedType == SeedType::SEED_PUMPKINSHELL)
+						{
+							mBoard->mPlantsEaten++;
+							aPlant->Squish();
+						}
+						else
+						{
+							aPlant->mPlantHealth -= 2700;
+							aPlant->mEatenFlashCountdown = std::max(aPlant->mEatenFlashCountdown, 25);
+							if (aPlant->mPlantHealth <= 0)
+							{
+								SquishAllInSquare(aPlant->mPlantCol, aPlant->mRow, ZombieAttackType::ATTACKTYPE_CHEW);
+							}
 						}
 					}
 					else
@@ -4420,6 +4439,12 @@ void Zombie::Update()
 			if (mPhaseCounter > 0 && !IsImmobilizied())
 			{
 				mPhaseCounter--;
+			}
+
+			if (mMindControlled && mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel() &&
+				!IsDeadOrDying() && mBodyHealth > 0 && mBodyHealth < mBodyMaxHealth && (mZombieAge % 5 == 0))
+			{
+				mBodyHealth = std::min(mBodyMaxHealth, mBodyHealth + 1);
 			}
 
 			if (mApp->mGameScene == GameScenes::SCENE_ZOMBIES_WON)
@@ -7436,9 +7461,30 @@ void Zombie::DropLoot()
 		mBoard->DropLootPiece(aCenterX, aCenterY, aZombieValue);
 		if (mApp->mIs95Mode && !mBoard->HasConveyorBeltSeedBank() && !mApp->IsScaryPotterLevel() && !mApp->IsWhackAZombieLevel() && !mApp->IsSquirrelLevel() && !mApp->IsIZombieLevel() && Rand(10) < 3)
 		{
-			const int aRoll = Rand(10);
-			const CoinType aSunType = aRoll < 5 ? CoinType::COIN_SMALLSUN : (aRoll < 9 ? CoinType::COIN_SUN : CoinType::COIN_LARGESUN);
-			mBoard->AddCoin(aCenterX, aCenterY, aSunType, CoinMotion::COIN_MOTION_FROM_PLANT);
+			if (Rand(4) == 0)
+			{
+				mBoard->AddCoin(aCenterX - 18, aCenterY, CoinType::COIN_SMALLSUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+				mBoard->AddCoin(aCenterX, aCenterY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+				mBoard->AddCoin(aCenterX + 18, aCenterY, CoinType::COIN_LARGESUN, CoinMotion::COIN_MOTION_FROM_PLANT);
+			}
+			else
+			{
+				const int aRoll = Rand(10);
+				const CoinType aSunType = aRoll < 5 ? CoinType::COIN_SMALLSUN : (aRoll < 9 ? CoinType::COIN_SUN : CoinType::COIN_LARGESUN);
+				mBoard->AddCoin(aCenterX, aCenterY, aSunType, CoinMotion::COIN_MOTION_FROM_PLANT);
+			}
+		}
+		else if (mApp->mIsRandomMode && !mBoard->HasConveyorBeltSeedBank() && !mApp->IsScaryPotterLevel() &&
+			!mApp->IsWhackAZombieLevel() && !mApp->IsSquirrelLevel() && !mApp->IsIZombieLevel() && Rand(5) == 0)
+		{
+			const int aRoll = Rand(100);
+			CoinType aDropType = CoinType::COIN_SUN;
+			if (aRoll < 35) aDropType = CoinType::COIN_SUN;
+			else if (aRoll < 55) aDropType = CoinType::COIN_LARGESUN;
+			else if (aRoll < 80) aDropType = CoinType::COIN_SILVER;
+			else if (aRoll < 95) aDropType = CoinType::COIN_GOLD;
+			else aDropType = CoinType::COIN_DIAMOND;
+			mBoard->AddCoin(aCenterX, aCenterY, aDropType, CoinMotion::COIN_MOTION_COIN);
 		}
 	}
 }
