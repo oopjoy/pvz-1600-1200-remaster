@@ -40,8 +40,12 @@
 #include "../../PvzpLib/PvzpDebug.h"
 #include "graphics/Font.h"
 #include "graphics/GLInterface.h"
+#include "graphics/MemoryImage.h"
+#include "imagelib/ImageLib.h"
 #include "../../SexyAppFramework/FileSystem.h"
 #include "../../PvzpLib/Reanimator.h"
+#include <SDL3/SDL.h>
+#include <cstring>
 #include <filesystem>
 #include "../../PvzpLib/PvzpParticle.h"
 #include "widget/Dialog.h"
@@ -72,18 +76,45 @@ class ModeSignWidget : public Sexy::Widget
 public:
 	GameSelector* mOwner;
 	bool mHover = false;
+	std::unique_ptr<Sexy::MemoryImage> mPlankNormal;
+	std::unique_ptr<Sexy::MemoryImage> mPlankPress;
+
+	std::unique_ptr<Sexy::MemoryImage> LoadPlankImage(const char* theRelPath)
+	{
+		std::filesystem::path aBaseDir;
+		if (const char* aSdlBase = SDL_GetBasePath())
+			aBaseDir = Sexy::PathFromU8(aSdlBase);
+		else
+			aBaseDir = std::filesystem::current_path();
+		std::filesystem::path aPath = aBaseDir / Sexy::PathFromU8(theRelPath);
+		std::error_code ec;
+		if (!std::filesystem::is_regular_file(aPath, ec))
+			return nullptr;
+		std::unique_ptr<ImageLib::Image> aSrc(ImageLib::GetImage(Sexy::PathToU8(aPath), false));
+		if (!aSrc || aSrc->GetWidth() <= 0 || aSrc->GetHeight() <= 0 || !aSrc->GetBits())
+			return nullptr;
+		auto aImg = std::make_unique<Sexy::MemoryImage>(mOwner->mApp);
+		aImg->Create(aSrc->GetWidth(), aSrc->GetHeight());
+		std::memcpy(aImg->GetBits(), aSrc->GetBits(),
+			static_cast<size_t>(aSrc->GetWidth()) * static_cast<size_t>(aSrc->GetHeight()) * sizeof(uint32_t));
+		aImg->mHasAlpha = true;
+		aImg->BitsChanged();
+		return aImg;
+	}
 
 	explicit ModeSignWidget(GameSelector* theOwner) : mOwner(theOwner)
 	{
 		mVisible = false;
 		mMouseVisible = false;
 		mClip = false;
-		Resize(42, 254, 224, 34);
+		Resize(36, 252, 268, 46);
+		mPlankNormal = LoadPlankImage("hd2x/images/SelectorScreen_WoodSign4.png");
+		mPlankPress = LoadPlankImage("hd2x/images/SelectorScreen_WoodSign4_press.png");
 	}
 
 	void MouseMove(int x, int y) override
 	{
-		bool aIn = (x >= 0 && x < mWidth && y >= 4 && y < mHeight);
+		bool aIn = (x >= 4 && x < mWidth - 4 && y >= 2 && y < mHeight - 2);
 		mDoFinger = aIn;
 		if (aIn != mHover)
 		{
@@ -107,7 +138,7 @@ public:
 		(void)theClickCount;
 		if (mOwner->mSlideCounter > 0)
 			return;
-		if (x >= 0 && x < mWidth && y >= 4 && y < mHeight)
+		if (x >= 4 && x < mWidth - 4 && y >= 2 && y < mHeight - 2)
 		{
 			mOwner->mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
 			mOwner->SetModeConsoleOpen(true);
@@ -119,43 +150,19 @@ public:
 		if (!mVisible)
 			return;
 
-		// Two short dark hanging chains connecting to woodsign3 above
-		g->SetColor(Color(30, 22, 16, 255));
-		g->FillRect(30, 0, 4, 6);
-		g->FillRect(mWidth - 34, 0, 4, 6);
-		g->SetColor(Color(76, 62, 50, 255));
-		g->FillRect(31, 1, 2, 4);
-		g->FillRect(mWidth - 33, 1, 2, 4);
-
-		// Drop shadow
-		g->SetColor(Color(0, 0, 0, 110));
-		g->FillRect(3, 7, mWidth - 2, mHeight - 4);
-
-		// Weathered PvZ wood plank
-		const int py = 4;
-		const int ph = mHeight - 4;
-		g->SetColor(Color(28, 18, 11, 255));
-		g->FillRect(0, py, mWidth, ph);
-		g->SetColor(mHover ? Color(148, 106, 64, 255) : Color(120, 84, 50, 255));
-		g->FillRect(2, py + 2, mWidth - 4, ph - 4);
-
-		// Top highlight & bottom shadow bevel
-		g->SetColor(mHover ? Color(192, 148, 98, 255) : Color(156, 116, 74, 255));
-		g->FillRect(2, py + 2, mWidth - 4, 2);
-		g->SetColor(Color(74, 48, 26, 255));
-		g->FillRect(2, py + ph - 4, mWidth - 4, 2);
-
-		// Subtle wood grain lines
-		g->SetColor(Color(92, 62, 34, 140));
-		g->FillRect(10, py + 9, mWidth - 20, 1);
-		g->FillRect(16, py + 19, mWidth - 32, 1);
-
-		// Corner nail dots
-		g->SetColor(Color(42, 32, 24, 255));
-		g->FillRect(8, py + 7, 3, 3);
-		g->FillRect(mWidth - 11, py + 7, 3, 3);
-		g->FillRect(8, py + ph - 10, 3, 3);
-		g->FillRect(mWidth - 11, py + ph - 10, 3, 3);
+		Sexy::MemoryImage* aPlank = (mHover && mPlankPress) ? mPlankPress.get() : mPlankNormal.get();
+		if (aPlank)
+		{
+			g->SetLinearBlend(true);
+			g->DrawImage(aPlank, Rect(0, 0, mWidth, mHeight), Rect(0, 0, aPlank->mWidth, aPlank->mHeight));
+		}
+		else
+		{
+			g->SetColor(Color(28, 18, 11, 255));
+			g->FillRect(0, 4, mWidth, mHeight - 8);
+			g->SetColor(mHover ? Color(148, 106, 64, 255) : Color(120, 84, 50, 255));
+			g->FillRect(2, 6, mWidth - 4, mHeight - 12);
+		}
 
 		const int aMode = mOwner->GetCurrentRuleMode();
 		int aHardCount = 0;
@@ -182,9 +189,11 @@ public:
 		}
 
 		auto* aFont = Sexy::FONT_BRIANNETOD16 ? Sexy::FONT_BRIANNETOD16 : Sexy::FONT_DWARVENTODCRAFT18;
-		Color aTextCol = (aMode != 0) ? Color(255, 236, 118) : (mHover ? Color::White : Color(246, 238, 214));
-		PvzpDrawString(g, aText, mWidth / 2 + 1, py + ph / 2 + 7, aFont, Color(24, 14, 8, 210), DrawStringJustification::DS_ALIGN_CENTER);
-		PvzpDrawString(g, aText, mWidth / 2, py + ph / 2 + 6, aFont, aTextCol, DrawStringJustification::DS_ALIGN_CENTER);
+		Color aTextCol = mHover
+			? Color(145, 255, 110)
+			: ((aMode != 0) ? Color(255, 236, 124) : Color(240, 234, 216));
+		PvzpDrawString(g, aText, mWidth / 2 + 1, mHeight / 2 + 5, aFont, Color(34, 24, 16, 210), DrawStringJustification::DS_ALIGN_CENTER);
+		PvzpDrawString(g, aText, mWidth / 2, mHeight / 2 + 4, aFont, aTextCol, DrawStringJustification::DS_ALIGN_CENTER);
 	}
 };
 
@@ -1366,7 +1375,7 @@ void GameSelector::Update()
 		const bool aShowSign = (mSelectorState == SelectorAnimState::SELECTOR_IDLE) && !mStartingGame;
 		mModeSignWidget->SetVisible(aShowSign);
 		mModeSignWidget->mMouseVisible = aShowSign;
-		mModeSignWidget->Move(mZombatarButton->mX + 6, mZombatarButton->mY + 49);
+		mModeSignWidget->Move(mZombatarButton->mX, mZombatarButton->mY + 51);
 	}
 	TrackButton(mAchievementsButton, "SelectorScreen_BG_Left", 20.f, 480.f);
 	aSelectorReanim->SetImageOverride("woodsign2", (mChangeUserButton->mIsOver || mChangeUserButton->mIsDown) ? Sexy::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN2_PRESS : nullptr);
