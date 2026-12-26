@@ -411,6 +411,58 @@ void ReanimatorCache::DrawCachedMower(Graphics* g, float thePosX, float thePosY,
 {
 	PVZP_ASSERT(theMowerType >= 0 && theMowerType < LawnMowerType::NUM_MOWER_TYPES);
 
+	if (mApp->Is3DAccelerated())
+	{
+		ReanimationType aReanimType = ReanimationType::REANIM_LAWNMOWER;
+		const char* aTrackName = "anim_normal";
+		float aScale = 0.85f;
+		float aOffX = 10.0f;
+		float aOffY = 0.0f;
+		switch (theMowerType)
+		{
+		case LawnMowerType::LAWNMOWER_LAWN:
+			aReanimType = ReanimationType::REANIM_LAWNMOWER;
+			aTrackName = "anim_normal";
+			aScale = 0.85f;
+			aOffX = 10.0f;
+			aOffY = 0.0f;
+			break;
+		case LawnMowerType::LAWNMOWER_POOL:
+			aReanimType = ReanimationType::REANIM_POOL_CLEANER;
+			aTrackName = nullptr;
+			aScale = 0.8f;
+			aOffX = 10.0f;
+			aOffY = 25.0f;
+			break;
+		case LawnMowerType::LAWNMOWER_ROOF:
+			aReanimType = ReanimationType::REANIM_ROOF_CLEANER;
+			aTrackName = nullptr;
+			aScale = 0.85f;
+			aOffX = 10.0f;
+			aOffY = 0.0f;
+			break;
+		case LawnMowerType::LAWNMOWER_SUPER_MOWER:
+			aReanimType = ReanimationType::REANIM_LAWNMOWER;
+			aTrackName = "anim_tricked";
+			aScale = 0.85f;
+			aOffX = 10.0f;
+			aOffY = 0.0f;
+			break;
+		default:
+			PVZP_ASSERT(false);
+			break;
+		}
+
+		Graphics aMowerG(*g);
+		aMowerG.SetLinearBlend(true);
+		aMowerG.mTransX += thePosX - 20.0f;
+		aMowerG.mTransY += thePosY;
+		aMowerG.mScaleX = g->mScaleX * aScale;
+		aMowerG.mScaleY = g->mScaleY * aScale;
+		DrawReanimatorFrame(&aMowerG, aOffX * g->mScaleX, aOffY * g->mScaleY, aReanimType, aTrackName, DrawVariation::VARIATION_NORMAL);
+		return;
+	}
+
 	if (mLawnMowers[theMowerType] == nullptr)
 		mLawnMowers[theMowerType] = MakeCachedMowerFrame(theMowerType);
 	PvzpDrawImageScaledF(g, mLawnMowers[theMowerType].get(), thePosX - 20.0f, thePosY, g->mScaleX, g->mScaleY);

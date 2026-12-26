@@ -76,6 +76,7 @@ class ModeSignWidget : public Sexy::Widget
 public:
 	GameSelector* mOwner;
 	bool mHover = false;
+	bool mDown = false;
 	std::unique_ptr<Sexy::MemoryImage> mPlankNormal;
 	std::unique_ptr<Sexy::MemoryImage> mPlankPress;
 
@@ -106,43 +107,72 @@ public:
 	{
 		mVisible = false;
 		mMouseVisible = false;
+		mDoFinger = true;
 		mClip = false;
 		Resize(36, 252, 268, 46);
 		mPlankNormal = LoadPlankImage("hd2x/images/SelectorScreen_WoodSign4.png");
 		mPlankPress = LoadPlankImage("hd2x/images/SelectorScreen_WoodSign4_press.png");
 	}
 
+	void MouseEnter() override
+	{
+		Widget::MouseEnter();
+		if (!mHover)
+		{
+			mHover = true;
+			if (mOwner->mSlideCounter == 0 && !mOwner->mModeConsoleOpen)
+				mOwner->mApp->PlayFoley(FoleyType::FOLEY_BLEEP);
+			MarkDirty();
+		}
+	}
+
 	void MouseMove(int x, int y) override
 	{
-		bool aIn = (x >= 4 && x < mWidth - 4 && y >= 2 && y < mHeight - 2);
-		mDoFinger = aIn;
-		if (aIn != mHover)
+		(void)x;
+		(void)y;
+		if (!mHover)
 		{
-			mHover = aIn;
+			mHover = true;
+			if (mOwner->mSlideCounter == 0 && !mOwner->mModeConsoleOpen)
+				mOwner->mApp->PlayFoley(FoleyType::FOLEY_BLEEP);
 			MarkDirty();
 		}
 	}
 
 	void MouseLeave() override
 	{
-		mDoFinger = false;
-		if (mHover)
+		Widget::MouseLeave();
+		if (mHover || mDown)
 		{
 			mHover = false;
+			mDown = false;
 			MarkDirty();
 		}
 	}
 
 	void MouseDown(int x, int y, int theClickCount) override
 	{
+		(void)x;
+		(void)y;
 		(void)theClickCount;
 		if (mOwner->mSlideCounter > 0)
 			return;
-		if (x >= 4 && x < mWidth - 4 && y >= 2 && y < mHeight - 2)
-		{
-			mOwner->mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
+		mDown = true;
+		mOwner->mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
+		MarkDirty();
+	}
+
+	void MouseUp(int x, int y, int theClickCount) override
+	{
+		(void)theClickCount;
+		if (!mDown)
+			return;
+		mDown = false;
+		MarkDirty();
+		if (mOwner->mSlideCounter > 0)
+			return;
+		if (x >= 0 && x < mWidth && y >= 0 && y < mHeight)
 			mOwner->SetModeConsoleOpen(true);
-		}
 	}
 
 	void Draw(Sexy::Graphics* g) override
@@ -150,7 +180,8 @@ public:
 		if (!mVisible)
 			return;
 
-		Sexy::MemoryImage* aPlank = (mHover && mPlankPress) ? mPlankPress.get() : mPlankNormal.get();
+		const bool aActive = mHover || mDown;
+		Sexy::MemoryImage* aPlank = (aActive && mPlankPress) ? mPlankPress.get() : mPlankNormal.get();
 		if (aPlank)
 		{
 			g->SetLinearBlend(true);
@@ -160,7 +191,7 @@ public:
 		{
 			g->SetColor(Color(28, 18, 11, 255));
 			g->FillRect(0, 4, mWidth, mHeight - 8);
-			g->SetColor(mHover ? Color(148, 106, 64, 255) : Color(120, 84, 50, 255));
+			g->SetColor(aActive ? Color(148, 106, 64, 255) : Color(120, 84, 50, 255));
 			g->FillRect(2, 6, mWidth - 4, mHeight - 12);
 		}
 
@@ -189,11 +220,12 @@ public:
 		}
 
 		auto* aFont = Sexy::FONT_BRIANNETOD16 ? Sexy::FONT_BRIANNETOD16 : Sexy::FONT_DWARVENTODCRAFT18;
-		Color aTextCol = mHover
+		Color aTextCol = aActive
 			? Color(145, 255, 110)
 			: ((aMode != 0) ? Color(255, 236, 124) : Color(240, 234, 216));
-		PvzpDrawString(g, aText, mWidth / 2 + 1, mHeight / 2 + 5, aFont, Color(34, 24, 16, 210), DrawStringJustification::DS_ALIGN_CENTER);
-		PvzpDrawString(g, aText, mWidth / 2, mHeight / 2 + 4, aFont, aTextCol, DrawStringJustification::DS_ALIGN_CENTER);
+		const int aSinkY = mDown ? 2 : (mHover ? 1 : 0);
+		PvzpDrawString(g, aText, mWidth / 2 + 1, mHeight / 2 + 5 + aSinkY, aFont, Color(34, 24, 16, 210), DrawStringJustification::DS_ALIGN_CENTER);
+		PvzpDrawString(g, aText, mWidth / 2, mHeight / 2 + 4 + aSinkY, aFont, aTextCol, DrawStringJustification::DS_ALIGN_CENTER);
 	}
 };
 
