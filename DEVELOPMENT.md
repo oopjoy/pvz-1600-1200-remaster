@@ -83,7 +83,7 @@
 - `src/SexyAppFramework/graphics/Image.h` & `MemoryImage.cpp`：新增独立 `Image::mHd2xPath` 成员，修复 `FixPixelsOnAlphaEdgeForBlending()` 清空 `mFilePath` 导致 146 张透明骨骼图无法命中 `hd2x/` 的静默 Bug。
 - `src/PvzpLib/Reanimator.cpp`：检测到 `hd2x/reanim/` 存在时全量跳过 `1×` `ReanimAtlas` 合图，所有骨骼部件直采 GPU `2×` 纹理。
 - `src/Lawn/System/ReanimationLawn.cpp`：修复 `DrawCachedMower` 在 3D 加速模式下仍使用 `90×100` `1×` 软渲染缓存导致待机小推车发糊的问题，改为直接 GPU 绘制 `2×` 骨骼帧（草坪/泳池/屋顶/超级推车全生效）。
-- `src/Lawn/Widget/ChallengeScreen.h/.cpp`：新增 `hd2x/images/challenge_thumbs/` 与 `survival_thumbs/` 独立单图缩略图热覆盖加载器（按前缀数字确定性排序与边界保护）。
+- `src/Lawn/Widget/ChallengeScreen.h/.cpp`：新增 `hd2x/images/challenge_thumbs/`、`hd2x_mods/expansion/thumbs/`（独立隔离扩展关卡缩略图目录）与 `survival_thumbs/` 单图缩略图热覆盖加载器，并为 Limbo 附加关卡页新增双页切换按钮 `mLimboSubPageButton`（Page 1 经典 20 关 / Page 2 扩展关卡包）。
 
 ### 2. 窗口、字体与 UI 交互
 - `src/SexyAppFramework/platform/default/Window.cpp`：启用 `SDL_SetWindowAspectRatio` 强制 `4:3`，默认目标 `1600×1200`。
@@ -112,7 +112,13 @@
   - 植物侧：坚果墙啃死原地 `300` 伤爆炸（`Zombie.cpp::EatPlant`）+ 被啃反伤 `12`（高坚果 `25`）、三线射手发射寒冰豌豆、火炬树桩寒冰豌豆变冰火溅射弹、火爆辣椒十字爆炸（整行 + 整列，交点双伤）、大喷菇 `125` 阳光整行穿透、大嘴花（`15s` / `120` 伤）、土豆雷（`7s` 出土 + `3×3` 半径 `125` 广域爆）、磁力菇（`9s` 冷却，同步覆盖地上已放梯子）、寒冰射手 `15%` / 冰瓜 `20%` 触发 `1.8s` 冻结、地刺/地刺王（`30` 伤）、窝瓜二连跳（保持 `mPlantCol` 不变并在第二跳标记滞空防撞梯子）；
   - `BetaHardFlags`（`0x3FFu`，10 位持久化至 `registry.regemu`，控制台双栏展示）：`HardA`（在 Beta 基础 `×1.75` 出怪之上再 `×1.5`）、`HardB`（Flag 数目 +1 / 冒险>2 波数 +10）、`HardC`（强力输出/紫卡 `+25/+50` 阳光，基础植物不涨价）、`HardD`（无限制出怪：波次冷却压缩与加速刷新）、`HardE`（坟墓模式）、`HardF`（隐形僵尸，保留选卡预览）、`HardG`（强制迷雾模式，`Board::LoadBackgroundImages` 自动加载 `DelayLoad_Background4` 防空指针崩溃）、`SUN`（`25→50 / 15→25 / 50→50`）、`Lazy`（自动收集阳光/金币）、`Fast`（常规战斗 `2×` 加速）；另 8 种植物（双发/机枪/寒冰/大喷/三线/杨桃/裂荚/仙人掌）攻速提升至 `mLaunchRate = 125`；图鉴双语实时展示 Beta 改动说明（已用 `{NORMAL}\n` 复位 `{FLAVOR}` 换行吞并）。
 - **现代 QoL 体验套件**：全局 `1×/2×/3×` 变速（局内 `Tab` 键循环 + 右上角标）、全局自动收阳光/金币（`Coin.cpp`）、卡片冷却秒数（`SeedPacket.cpp`）、僵尸血条与护甲条（`Zombie.cpp`）、冒险模式 `1-1`~`5-10` Quick-Play 任意选关（`LawnApp.cpp`，不破坏原冒险进度与中途存档）。
-- **新增独立附加关卡**：`GAMEMODE_CHALLENGE_BOWLING_ENDLESS`（坚果保龄球极限 40 波，`23_bowling_endless.png`）与 `GAMEMODE_CHALLENGE_RANDOM_CONVEYOR`（随机传送带，允许紫卡升级植物直接种植，`24_random_conveyor.png`）。
+- **新增独立附加关卡与扩展关卡包（独立素材隔离于 `hd2x_mods/expansion/thumbs/`）**：
+  - Page 1 创意关：`GAMEMODE_CHALLENGE_BOWLING_ENDLESS`（坚果保龄球极限 40 波，`23_bowling_endless.png`）、`GAMEMODE_CHALLENGE_RANDOM_CONVEYOR`（随机传送带，允许紫卡升级植物直接种植，`24_random_conveyor.png`）；
+  - Page 2 扩展关卡包（`mRow = 4, mCol = 0..3`，均已独立 QA 复核）：
+    - `GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS`（植物僵尸极限，30 波，白天草坪，全 6 种植物僵尸，`25_zombotany_endless.png`）；
+    - `GAMEMODE_CHALLENGE_NIGHT_ROOF`（黑夜屋顶，20 波，`BACKGROUND_6_BOSS` 月夜屋顶 + 3 列花盆，`26_night_roof.png`）；
+    - `GAMEMODE_CHALLENGE_COLUMN_ENDLESS`（排山倒海极限，40 波，屋顶 8 列花盆全列种植传送带 + `MUSIC_TUNE_CONVEYER` + 19/29/39 波巨人潮，`27_column_endless.png`）；
+    - `GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL`（无草皮生存，30 波，中间 3 行草坪 + 5 路推车与出怪，`28_unsodded_survival.png`）。
 
 ---
 

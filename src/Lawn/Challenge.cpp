@@ -151,7 +151,7 @@ void Challenge::InitLevel()
 		mApp->mZenGarden->mGardenType = GARDEN_MAIN;
 		mApp->mZenGarden->ZenGardenInitLevel();
 	}
-	if (mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN)
+	if (mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
 	{
 		mBoard->mSeedBank->AddSeed(SEED_POTATOMINE);
 		mBoard->mSeedBank->AddSeed(SEED_TALLNUT);
@@ -306,6 +306,10 @@ void Challenge::StartLevel()
 	{
 		mBoard->mCurrentWave = 9;
 		mBoard->mZombieCountDown = 2400;
+	}
+	if (aGameMode == GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
+	{
+		mBoard->mZombieCountDown = 1800;
 	}
 	if (aGameMode == GAMEMODE_CHALLENGE_AIR_RAID || aGameMode == GAMEMODE_CHALLENGE_BOBSLED_BONANZA)
 	{
@@ -1416,7 +1420,7 @@ void Challenge::UpdateConveyorBelt()
 	{
 		aConveyorSpeedMultiplier = 2.0f;
 	}
-	else if (mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN)
+	else if (mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
 	{
 		aConveyorSpeedMultiplier = 3.0f;
 	}
@@ -1620,7 +1624,7 @@ void Challenge::UpdateConveyorBelt()
 		aSeedPickArray[5].mItem = SEED_CHERRYBOMB;
 		aSeedPickArray[5].mWeight = 15;
 	}
-	else if (mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN)
+	else if (mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
 	{
 		aSeedPickCount = 6;
 		aSeedPickArray[0].mItem = SEED_FLOWERPOT;
@@ -1678,7 +1682,8 @@ void Challenge::UpdateConveyorBelt()
 		}
 		else if (aSeedType == SEED_FLOWERPOT)
 		{
-			aSeedPick.mWeight = PvzpAnimateCurve(0, mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN ? 45 : 35, aTotalCount, aSeedPick.mWeight, 1, CURVE_LINEAR);
+			const bool aIsColumn = (mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GAMEMODE_CHALLENGE_COLUMN_ENDLESS);
+			aSeedPick.mWeight = PvzpAnimateCurve(0, aIsColumn ? 45 : 35, aTotalCount, aSeedPick.mWeight, 1, CURVE_LINEAR);
 		}
 
 		if (mApp->IsFinalBossLevel())
@@ -2492,6 +2497,38 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_PAIL] = true;
 		aList[ZOMBIE_FOOTBALL] = true;
 	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
+	{
+		aList[ZOMBIE_NORMAL] = true;
+		aList[ZOMBIE_TRAFFIC_CONE] = true;
+		aList[ZOMBIE_PAIL] = true;
+		aList[ZOMBIE_FOOTBALL] = true;
+		aList[ZOMBIE_LADDER] = true;
+		aList[ZOMBIE_GARGANTUAR] = true;
+	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_NIGHT_ROOF)
+	{
+		aList[ZOMBIE_NORMAL] = true;
+		aList[ZOMBIE_TRAFFIC_CONE] = true;
+		aList[ZOMBIE_PAIL] = true;
+		aList[ZOMBIE_NEWSPAPER] = true;
+		aList[ZOMBIE_DOOR] = true;
+		aList[ZOMBIE_LADDER] = true;
+		aList[ZOMBIE_JACK_IN_THE_BOX] = true;
+		aList[ZOMBIE_CATAPULT] = true;
+		aList[ZOMBIE_BUNGEE] = true;
+	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL)
+	{
+		aList[ZOMBIE_NORMAL] = true;
+		aList[ZOMBIE_TRAFFIC_CONE] = true;
+		aList[ZOMBIE_PAIL] = true;
+		aList[ZOMBIE_POLEVAULTER] = true;
+		aList[ZOMBIE_NEWSPAPER] = true;
+		aList[ZOMBIE_DOOR] = true;
+		aList[ZOMBIE_FOOTBALL] = true;
+		aList[ZOMBIE_ZAMBONI] = true;
+	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_INVISIGHOUL)
 	{
 		aList[ZOMBIE_NORMAL] = true;
@@ -2506,7 +2543,7 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_PEA_HEAD] = true;
 		aList[ZOMBIE_WALLNUT_HEAD] = true;
 	}
-	else if (aGameMode == GAMEMODE_CHALLENGE_WAR_AND_PEAS_2)
+	else if (aGameMode == GAMEMODE_CHALLENGE_WAR_AND_PEAS_2 || aGameMode == GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS)
 	{
 		aList[ZOMBIE_PEA_HEAD] = true;
 		aList[ZOMBIE_WALLNUT_HEAD] = true;

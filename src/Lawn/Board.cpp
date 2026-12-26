@@ -632,12 +632,14 @@ void Board::PickZombieWaves()
 		else if (aGameMode == GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING || aGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_GRAVE_DANGER || aGameMode == GameMode::GAMEMODE_CHALLENGE_HIGH_GRAVITY ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT || aGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL)
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL || aGameMode == GameMode::GAMEMODE_CHALLENGE_NIGHT_ROOF)
 			mNumWaves = 20;
 		else if (mApp->IsStormyNightLevel() || mApp->IsLittleTroubleLevel() || mApp->IsBungeeBlitzLevel() ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->IsShovelLevel() || aGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2 ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING_2 || aGameMode == GameMode::GAMEMODE_CHALLENGE_POGO_PARTY ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR)
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL)
 			mNumWaves = 30;
 		else
 			mNumWaves = 40;
@@ -688,7 +690,9 @@ void Board::PickZombieWaves()
 			int aPlainZombiesNum = std::min(aZombiePoints, 8);
 			aZombiePoints *= 2.5f;
 
-			if (mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2)
+			if (mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS &&
+				mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2 &&
+				mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS)
 			{
 				for (int _i = 0; _i < aPlainZombiesNum; _i++)
 				{
@@ -699,7 +703,7 @@ void Board::PickZombieWaves()
 		}
 
 		// Certain levels multiply the zombie points
-		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN)
+		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
 		{
 			aZombiePoints *= 6;
 		}
@@ -781,7 +785,7 @@ void Board::PickZombieWaves()
 		{
 			PutInMissingZombies(aWave, &aZombiePicker);
 		}
-		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN)
+		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
 		{
 			if (aWave % 10 == 5)
 			{
@@ -809,6 +813,13 @@ void Board::PickZombieWaves()
 			if (aWave == 29)
 			{
 				for (int _i = 0; _i < 5; _i++)
+				{
+					PutZombieInWave(ZombieType::ZOMBIE_GARGANTUAR, aWave, &aZombiePicker);
+				}
+			}
+			if (aWave == 39)
+			{
+				for (int _i = 0; _i < 7; _i++)
 				{
 					PutZombieInWave(ZombieType::ZOMBIE_GARGANTUAR, aWave, &aZombiePicker);
 				}
@@ -846,7 +857,9 @@ void Board::LoadBackgroundImages()
 	{
 	case BackgroundType::BACKGROUND_1_DAY:
 		mResourceGroups.Acquire("DelayLoad_Background1");
-		if ((mApp->IsAdventureMode() && mLevel <= 4) || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED)
+		if ((mApp->IsAdventureMode() && mLevel <= 4) ||
+			mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED ||
+			mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL)
 		{
 			mResourceGroups.Acquire("DelayLoad_BackgroundUnsodded");
 		}
@@ -958,6 +971,8 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_SQUIRREL:
 	case GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS:
 	case GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR:
+	case GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS:
+	case GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL:
 		mBackground = BackgroundType::BACKGROUND_1_DAY;
 		break;
 
@@ -1020,6 +1035,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_SURVIVAL_HARD_STAGE_5:
 	case GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_5:
 	case GameMode::GAMEMODE_CHALLENGE_COLUMN:
+	case GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS:
 	case GameMode::GAMEMODE_CHALLENGE_POGO_PARTY:
 	case GameMode::GAMEMODE_CHALLENGE_HIGH_GRAVITY:
 	case GameMode::GAMEMODE_CHALLENGE_BUNGEE_BLITZ:
@@ -1027,6 +1043,7 @@ void Board::PickBackground()
 		break;
 
 	case GameMode::GAMEMODE_CHALLENGE_FINAL_BOSS:
+	case GameMode::GAMEMODE_CHALLENGE_NIGHT_ROOF:
 		mBackground = BackgroundType::BACKGROUND_6_BOSS;
 		break;
 
@@ -1072,7 +1089,8 @@ void Board::PickBackground()
 				mPlantRow[4] = PlantRowType::PLANTROW_DIRT;
 			}
 		}
-		else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED)
+		else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED ||
+				 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL)
 		{
 			mPlantRow[0] = PlantRowType::PLANTROW_DIRT;
 			mPlantRow[4] = PlantRowType::PLANTROW_DIRT;
@@ -1672,7 +1690,7 @@ void Board::InitLawnMowers()
 
 	for (int aRow = 0; aRow < MAX_GRID_SIZE_Y; aRow++)
 	{
-		if ((aGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED && aRow <= 4) ||
+		if (((aGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED || aGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL) && aRow <= 4) ||
 			(mApp->IsAdventureMode() && mLevel == 35) ||   // no row check here, so adventure 4-5 gets mowers on all 6 rows
 			(!mApp->IsScaryPotterLevel() && mPlantRow[aRow] != PlantRowType::PLANTROW_DIRT))  // Scary Potter levels only have dirt rows, so they get no mowers
 		{
@@ -1736,7 +1754,8 @@ void Board::StartLevel()
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN))
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS))
 	{
 		if (!mAdvice->IsBeingDisplayed())
 		{
@@ -2176,6 +2195,7 @@ Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedTyp
 		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS &&
 		theSeedType != SeedType::SEED_LILYPAD &&
 		theSeedType != SeedType::SEED_FLOWERPOT &&
 		theSeedType != SeedType::SEED_GRAVEBUSTER &&
@@ -2689,7 +2709,7 @@ bool Board::RowCanHaveZombieType(int theRow, ZombieType theZombieType)
 		return false;
 	}
 
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED && mPlantRow[theRow] == PlantRowType::PLANTROW_DIRT && mCurrentWave < 5)
+	if ((mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL) && mPlantRow[theRow] == PlantRowType::PLANTROW_DIRT && mCurrentWave < 5)
 	{
 		return false;
 	}
@@ -2818,6 +2838,7 @@ Zombie* Board::AddZombieInRow(ZombieType theZombieType, int theRow, int theFromW
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS &&
 		!(mApp->IsAdventureMode() && mLevel == 1) &&
 		theZombieType != ZombieType::ZOMBIE_FLAG &&
 		theZombieType != ZombieType::ZOMBIE_BOSS &&
@@ -4110,7 +4131,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 	}
 
 	// Column levels plant a whole column at once
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN)
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
 	{
 		for (int aRow = 0; aRow < MAX_GRID_SIZE_Y; aRow++)
 		{
@@ -5077,7 +5098,9 @@ void Board::SpawnZombiesFromSky()
 
 void Board::SpawnZombiesFromGraves()
 {
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2)
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2 ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS)
 		return;
 
 	if (StageHasRoof())
@@ -5617,7 +5640,7 @@ void Board::UpdateZombieSpawning()
 		else
 		{
 			mZombieHealthToNextWave = RandRangeFloat(0.5f, 0.65f) * mZombieHealthWaveStart;
-			if (mApp->IsLittleTroubleLevel() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+			if (mApp->IsLittleTroubleLevel() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
 			{
 				mZombieCountDown = 750;
 			}
@@ -6071,7 +6094,7 @@ bool Board::RowCanHaveZombies(int theRow)
 	if (theRow < 0 || theRow >= MAX_GRID_SIZE_Y)
 		return false;
 
-	return (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED && theRow <= 4) || mPlantRow[theRow] != PlantRowType::PLANTROW_DIRT;
+	return ((mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL) && theRow <= 4) || mPlantRow[theRow] != PlantRowType::PLANTROW_DIRT;
 }
 
 int Board::GetIceZPos(int theRow)
@@ -6133,7 +6156,9 @@ void Board::DrawBackdrop(Graphics* g)
 		Rect aSrcRect(0, 0, aWidth, Sexy::IMAGE_SOD1ROW->GetHeight());
 		g->DrawImage(Sexy::IMAGE_SOD1ROW, 239 - BOARD_OFFSET, 265, aSrcRect);
 	}
-	else if (((mLevel == 2 || mLevel == 3) && mApp->IsFirstTimeAdventureMode()) || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED)
+	else if (((mLevel == 2 || mLevel == 3) && mApp->IsFirstTimeAdventureMode()) ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL)
 	{
 		g->DrawImage(Sexy::IMAGE_BACKGROUND1UNSODDED, -BOARD_OFFSET, 0);
 		g->DrawImage(Sexy::IMAGE_SOD1ROW, 239 - BOARD_OFFSET, 265);
@@ -8399,7 +8424,9 @@ void Board::KeyChar(char theChar)
 		}
 	}
 
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2)
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2 ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS)
 	{
 		if (theChar == 'w')
 		{
@@ -8897,6 +8924,7 @@ bool Board::HasConveyorBeltSeedBank()
 		mApp->IsBungeeBlitzLevel() ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR;
 }
@@ -9411,7 +9439,7 @@ void Board::DropLootPiece(int thePosX, int thePosY, int theDropFactor)
 	{
 		aDropHit = 1000;
 	}
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN)
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
 	{
 		aDropHit *= 5;
 	}

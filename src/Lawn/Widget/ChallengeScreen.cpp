@@ -115,7 +115,11 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_INTRO, .mChallengeIconIndex = 10, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = -1, .mCol = -1, .mChallengeName = "Intro" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM, .mChallengeIconIndex = 22, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 0, .mCol = 0, .mChallengeName = "胆小菇之梦" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS, .mChallengeIconIndex = 23, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 1, .mCol = 2, .mChallengeName = "坚果保龄球极限" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR, .mChallengeIconIndex = 24, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 2, .mCol = 4, .mChallengeName = "随机传送带" }
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR, .mChallengeIconIndex = 24, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 2, .mCol = 4, .mChallengeName = "随机传送带" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS, .mChallengeIconIndex = 25, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 0, .mChallengeName = "植物僵尸极限" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_NIGHT_ROOF, .mChallengeIconIndex = 26, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 1, .mChallengeName = "黑夜屋顶" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS, .mChallengeIconIndex = 27, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 2, .mChallengeName = "排山倒海极限" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL, .mChallengeIconIndex = 28, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 3, .mChallengeName = "无草皮生存" }
 };
 
 ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
@@ -123,6 +127,7 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 	mLockShakeX = 0;
 	mLockShakeY = 0;
 	mPageIndex = thePage;
+	mLimboSubPage = 0;
 	mApp = theApp;
 	mClip = false;
 	LoadStandaloneThumbOverrides();
@@ -142,6 +147,14 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 	mBackButton->SetLabelColor(Color(42, 42, 90));
 	mBackButton->SetLabelHiliteColor(Color(42, 42, 90));
 	mBackButton->Resize(18, 568, 111, 26);
+
+	mLimboSubPageButton = MakeNewButton(ChallengeScreen::ChallengeScreen_LimboSubPage, this, "", nullptr, Sexy::IMAGE_SEEDCHOOSER_BUTTON2,
+		Sexy::IMAGE_SEEDCHOOSER_BUTTON2_GLOW, Sexy::IMAGE_SEEDCHOOSER_BUTTON2_GLOW);
+	mLimboSubPageButton->mTextDownOffsetX = 1;
+	mLimboSubPageButton->mTextDownOffsetY = 1;
+	mLimboSubPageButton->SetLabelColor(Color(42, 42, 90));
+	mLimboSubPageButton->SetLabelHiliteColor(Color(42, 42, 90));
+	mLimboSubPageButton->Resize(654, 568, 128, 26);
 
 	for (int aPageIdx = CHALLENGE_PAGE_SURVIVAL; aPageIdx < MAX_CHALLANGE_PAGES; aPageIdx++)
 	{
@@ -169,7 +182,10 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 		aChallengeButton->mDoFinger = true;
 		aChallengeButton->mFrameNoDraw = true;
 		if (aChlDef.mPage == CHALLENGE_PAGE_CHALLENGE || aChlDef.mPage == CHALLENGE_PAGE_LIMBO || aChlDef.mPage == CHALLENGE_PAGE_PUZZLE)
-			aChallengeButton->Resize(38 + aChlDef.mCol * 155, 93 + aChlDef.mRow * 119, 104, 115);
+		{
+			const int aVisualRow = (aChlDef.mPage == CHALLENGE_PAGE_LIMBO && aChlDef.mRow >= 0) ? (aChlDef.mRow % 4) : aChlDef.mRow;
+			aChallengeButton->Resize(38 + aChlDef.mCol * 155, 93 + aVisualRow * 119, 104, 115);
+		}
 		else
 			aChallengeButton->Resize(38 + aChlDef.mCol * 155, 125 + aChlDef.mRow * 145, 104, 115);
 		if (MoreTrophiesNeeded(aChallengeMode))
@@ -274,6 +290,7 @@ void ChallengeScreen::LoadStandaloneThumbOverrides()
 	};
 
 	aLoadDir(aBaseDir / "hd2x" / "images" / "challenge_thumbs", mChallengeThumbOverrides);
+	aLoadDir(aBaseDir / "hd2x_mods" / "expansion" / "thumbs", mChallengeThumbOverrides);
 	aLoadDir(aBaseDir / "hd2x" / "images" / "survival_thumbs", mSurvivalThumbOverrides);
 }
 
@@ -424,7 +441,19 @@ void ChallengeScreen::UpdateButtons()
 	for (int aChallengeMode = 0; aChallengeMode < NUM_CHALLENGE_MODES; aChallengeMode++)
 	{
 		const ChallengeDefinition& aDef = GetChallengeDefinition(aChallengeMode);
-		mChallengeButtons[aChallengeMode]->SetVisible(aDef.mPage == mPageIndex && aDef.mRow >= 0 && aDef.mCol >= 0);
+		bool aVisible = (aDef.mPage == mPageIndex && aDef.mRow >= 0 && aDef.mCol >= 0);
+		if (aVisible && mPageIndex == CHALLENGE_PAGE_LIMBO)
+			aVisible = ((aDef.mRow / 4) == mLimboSubPage);
+		mChallengeButtons[aChallengeMode]->SetVisible(aVisible);
+	}
+
+	if (mLimboSubPageButton)
+	{
+		const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+		mLimboSubPageButton->SetVisible(mPageIndex == CHALLENGE_PAGE_LIMBO);
+		mLimboSubPageButton->mLabel = (mLimboSubPage == 0)
+			? (aIsZh ? "扩展关卡 (2/2)" : "Expansion (2/2)")
+			: (aIsZh ? "经典附加 (1/2)" : "Extra (1/2)");
 	}
 
 	const bool aCheatPagingEnabled =
@@ -532,6 +561,20 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 			// draw the challenge name
 			Color aTextColor = aHighLight ? Color(250, 40, 40) : Color(42, 42, 90);
 			std::string aName(PvzpStringTranslate(aDef.mChallengeName));
+			if (PvzpStringTranslate("[COST]") == "Cost")
+			{
+				switch (aDef.mChallengeMode)
+				{
+				case GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM:     aName = "Scaredy's Dream";   break;
+				case GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS:   aName = "Bowling Extreme";   break;
+				case GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR:   aName = "Random Conveyor";   break;
+				case GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS: aName = "Zombotany Extreme"; break;
+				case GameMode::GAMEMODE_CHALLENGE_NIGHT_ROOF:        aName = "Night Roof";        break;
+				case GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS:    aName = "Column Extreme";    break;
+				case GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL: aName = "Unsodded Survival"; break;
+				default: break;
+				}
+			}
 			if (aChallengeButton->mDisabled || (theChallengeIndex == mUnlockChallengeIndex && mUnlockState == UNLOCK_SHAKING))
 			{
 				aName = "?";
@@ -657,10 +700,15 @@ void ChallengeScreen::Draw(Graphics* g)
 	g->SetLinearBlend(true);
 	g->DrawImage(Sexy::IMAGE_CHALLENGE_BACKGROUND, 0, 0);
 
+	const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
 	std::string aTitleString =
 		mPageIndex == CHALLENGE_PAGE_SURVIVAL ? "[PICK_AREA]" :
 		mPageIndex == CHALLENGE_PAGE_PUZZLE ? "[SCARY_POTTER]" :
-		mPageIndex == CHALLENGE_PAGE_LIMBO ? mApp->GetString("EXTRA_LEVELS_TITLE", "附加关卡") : "[PICK_CHALLENGE]";
+		mPageIndex == CHALLENGE_PAGE_LIMBO
+			? (mLimboSubPage == 1
+				? (aIsZh ? "扩展关卡包" : "Expansion Pack")
+				: (aIsZh ? mApp->GetString("EXTRA_LEVELS_TITLE", "附加关卡") : "Extra Levels"))
+			: "[PICK_CHALLENGE]";
 	PvzpDrawString(g, aTitleString, 400, 58, Sexy::FONT_HOUSEOFTERROR28, Color(220, 220, 220), DS_ALIGN_CENTER);
 
 	int aTrophiesGot = mApp->GetNumTrophies(mPageIndex);
@@ -714,6 +762,7 @@ void ChallengeScreen::AddedToManager(WidgetManager* theWidgetManager)
 {
 	Widget::AddedToManager(theWidgetManager);
 	AddWidget(mBackButton.get());
+	AddWidget(mLimboSubPageButton.get());
 	for (const std::unique_ptr<ButtonWidget>& aButton : mPageButton) AddWidget(aButton.get());
 	for (const std::unique_ptr<ButtonWidget>& aButton : mChallengeButtons) AddWidget(aButton.get());
 }
@@ -722,6 +771,7 @@ void ChallengeScreen::RemovedFromManager(WidgetManager* theWidgetManager)
 {
 	Widget::RemovedFromManager(theWidgetManager);
 	RemoveWidget(mBackButton.get());
+	RemoveWidget(mLimboSubPageButton.get());
 	for (const std::unique_ptr<ButtonWidget>& aButton : mPageButton) RemoveWidget(aButton.get());
 	for (const std::unique_ptr<ButtonWidget>& aButton : mChallengeButtons) RemoveWidget(aButton.get());
 }
@@ -737,6 +787,14 @@ void ChallengeScreen::ButtonDepress(int theId)
 	{
 		mApp->KillChallengeScreen();
 		mApp->DoBackToMain();
+		return;
+	}
+
+	if (theId == ChallengeScreen::ChallengeScreen_LimboSubPage)
+	{
+		mLimboSubPage = (mLimboSubPage == 0) ? 1 : 0;
+		UpdateButtons();
+		return;
 	}
 
 	int aChallengeMode = theId - ChallengeScreen::ChallengeScreen_Mode;
@@ -744,12 +802,14 @@ void ChallengeScreen::ButtonDepress(int theId)
 	{
 		mApp->KillChallengeScreen();
 		mApp->PreNewGame((GameMode)(aChallengeMode + 1), true);
+		return;
 	}
 
 	int aPageIndex = theId - ChallengeScreen::ChallengeScreen_Page;
 	if (aPageIndex >= 0 && aPageIndex < MAX_CHALLANGE_PAGES)
 	{
 		mPageIndex = (ChallengePage)aPageIndex;
+		mLimboSubPage = 0;
 		UpdateButtons();
 	}
 }

@@ -42,16 +42,19 @@ private:
 	{
 		ChallengeScreen_Back = 100,
 		ChallengeScreen_Mode = 200,
-		ChallengeScreen_Page = 300
+		ChallengeScreen_Page = 300,
+		ChallengeScreen_LimboSubPage = 400
 	};
 
 public:
 	std::unique_ptr<NewLawnButton>                                 mBackButton;
+	std::unique_ptr<NewLawnButton>                                 mLimboSubPageButton;
 	std::array<std::unique_ptr<ButtonWidget>, MAX_CHALLANGE_PAGES> mPageButton;
 	std::array<std::unique_ptr<ButtonWidget>, NUM_CHALLENGE_MODES> mChallengeButtons;
 	LawnApp*                    mApp;
 	std::unique_ptr<ToolTipWidget>                                 mToolTip;
 	ChallengePage               mPageIndex;
+	int                         mLimboSubPage;
 	bool                        mCheatEnableChallenges;
 	UnlockingState              mUnlockState;
 	int                         mUnlockStateCounter;

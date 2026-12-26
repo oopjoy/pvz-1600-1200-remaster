@@ -1052,7 +1052,7 @@ void CutScene::AddFlowerPots()
 	{
 		aPotColumns = 3;
 	}
-	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN)
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
 	{
 		aPotColumns = 8;
 	}
