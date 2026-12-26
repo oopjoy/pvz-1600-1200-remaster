@@ -247,28 +247,56 @@ bool ApplyLanguageSwitch(const std::filesystem::path& theResDir, bool theToChine
 		}
 	}
 
-	// 3) Copy properties/ text files; roll back both data/ and hd2x/data on failure
+	// 3) Copy properties/ text files with backup & rollback on partial failure
+	const std::filesystem::path aDstStrings = theResDir / "properties" / "LawnStrings.txt";
+	const std::filesystem::path aDstXml = theResDir / "properties" / "pvz-portable.xml";
+	const std::filesystem::path aBakStrings = theResDir / "properties" / "LawnStrings.txt.lang_bak";
+	const std::filesystem::path aBakXml = theResDir / "properties" / "pvz-portable.xml.lang_bak";
+	std::error_code bakEc;
+	const bool aBackedStrings = std::filesystem::exists(aDstStrings, bakEc) &&
+		std::filesystem::copy_file(aDstStrings, aBakStrings, std::filesystem::copy_options::overwrite_existing, bakEc);
+	bakEc.clear();
+	const bool aBackedXml = std::filesystem::exists(aDstXml, bakEc) &&
+		std::filesystem::copy_file(aDstXml, aBakXml, std::filesystem::copy_options::overwrite_existing, bakEc);
+	auto restoreProps = [&]() {
+		std::error_code rEc;
+		if (aBackedStrings)
+		{
+			std::filesystem::copy_file(aBakStrings, aDstStrings, std::filesystem::copy_options::overwrite_existing, rEc);
+			std::filesystem::remove(aBakStrings, rEc);
+		}
+		if (aBackedXml)
+		{
+			std::filesystem::copy_file(aBakXml, aDstXml, std::filesystem::copy_options::overwrite_existing, rEc);
+			std::filesystem::remove(aBakXml, rEc);
+		}
+	};
+
 	ec.clear();
-	std::filesystem::copy_file(aSrcStrings, theResDir / "properties" / "LawnStrings.txt", std::filesystem::copy_options::overwrite_existing, ec);
+	std::filesystem::copy_file(aSrcStrings, aDstStrings, std::filesystem::copy_options::overwrite_existing, ec);
 	if (ec)
 	{
+		restoreProps();
 		rollbackAll();
 		outError = "Failed to copy LawnStrings.txt: " + ec.message();
 		return false;
 	}
-	std::filesystem::copy_file(aSrcXml, theResDir / "properties" / "pvz-portable.xml", std::filesystem::copy_options::overwrite_existing, ec);
+	std::filesystem::copy_file(aSrcXml, aDstXml, std::filesystem::copy_options::overwrite_existing, ec);
 	if (ec)
 	{
+		restoreProps();
 		rollbackAll();
 		outError = "Failed to copy pvz-portable.xml: " + ec.message();
 		return false;
 	}
 
-	// 4) All steps succeeded: clean up temporary old data directory
-	if (aHadOldData && !aStashedCurrentZh)
+	// 4) All steps succeeded: clean up temporary backups
 	{
 		std::error_code cleanupEc;
-		std::filesystem::remove_all(aOldData, cleanupEc);
+		if (aBackedStrings) std::filesystem::remove(aBakStrings, cleanupEc);
+		if (aBackedXml) std::filesystem::remove(aBakXml, cleanupEc);
+		if (aHadOldData && !aStashedCurrentZh)
+			std::filesystem::remove_all(aOldData, cleanupEc);
 	}
 
 	return true;
@@ -283,12 +311,15 @@ bool RelaunchSelf()
 		return false;
 
 	std::filesystem::path aDir = std::filesystem::path(aExePath).parent_path();
+	std::wstring aCmdLine;
+	if (const wchar_t* aRawCmd = GetCommandLineW())
+		aCmdLine = aRawCmd;
 	STARTUPINFOW aSi = {};
 	aSi.cb = sizeof(aSi);
 	PROCESS_INFORMATION aPi = {};
 	BOOL aOk = CreateProcessW(
 		aExePath,
-		nullptr,
+		aCmdLine.empty() ? nullptr : aCmdLine.data(),
 		nullptr,
 		nullptr,
 		FALSE,

@@ -1758,7 +1758,10 @@ void Board::StartLevel()
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE ||
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS))
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME))
 	{
 		if (!mAdvice->IsBeingDisplayed())
 		{
@@ -2199,13 +2202,17 @@ Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedTyp
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME &&
 		theSeedType != SeedType::SEED_LILYPAD &&
 		theSeedType != SeedType::SEED_FLOWERPOT &&
 		theSeedType != SeedType::SEED_GRAVEBUSTER &&
 		theSeedType != SeedType::SEED_INSTANT_COFFEE &&
 		theSeedType != SeedType::SEED_PUMPKINSHELL &&
 		theSeedType != SeedType::SEED_COBCANNON &&
-		theSeedType != SeedType::SEED_IMITATER)
+		theSeedType != SeedType::SEED_IMITATER &&
+		theImitaterType != SeedType::SEED_IMITATER)
 	{
 		const bool aIsWater = (mGridSquareType[theGridX][theGridY] == GridSquareType::GRIDSQUARE_POOL);
 		const bool aHasLilyPad = (GetTopPlantAt(theGridX, theGridY, PlantPriority::TOPPLANT_ONLY_UNDER_PLANT) != nullptr);
@@ -2846,6 +2853,9 @@ Zombie* Board::AddZombieInRow(ZombieType theZombieType, int theRow, int theFromW
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME &&
 		!(mApp->IsAdventureMode() && mLevel == 1) &&
 		theZombieType != ZombieType::ZOMBIE_FLAG &&
 		theZombieType != ZombieType::ZOMBIE_BOSS &&
@@ -6983,7 +6993,7 @@ void Board::DrawLevel(Graphics* g)
 	}
 	else
 	{
-		aLevelStr = mApp->GetCurrentChallengeDef().mChallengeName;
+		aLevelStr = mApp->GetLocalizedChallengeName(mApp->GetCurrentChallengeDef());
 		if (mApp->IsSurvivalMode() || mApp->IsLastStandLevel())
 		{
 			int aFlags = GetSurvivalFlagsCompleted();

@@ -337,7 +337,8 @@ void LawnApp::WriteToRegistry()
 	if (mPlayerInfo)
 	{
 		RegistryWriteString("CurUser", mPlayerInfo->mName);
-		mPlayerInfo->SaveDetails();
+		if (mQuickPlayLevel == 0)
+			mPlayerInfo->SaveDetails();
 	}
 	RegistryWriteBoolean("Rule95Mode", mIs95Mode);
 	RegistryWriteBoolean("RuleRandomMode", mIsRandomMode);
@@ -378,7 +379,7 @@ void LawnApp::ReadFromRegistry()
 
 bool LawnApp::WriteCurrentUserConfig()
 {
-	if (mPlayerInfo)
+	if (mPlayerInfo && mQuickPlayLevel == 0)
 		mPlayerInfo->SaveDetails();
 
 	return true;
@@ -646,12 +647,21 @@ void LawnApp::DoBackToMain()
 
 void LawnApp::DoConfirmBackToMain()
 {
+	std::string aMsg = GetString("LEAVE_GAME",
+		"Do you want to return\nto the main menu?\n\nYour game will be saved.");
+	if (mQuickPlayLevel > 0)
+	{
+		const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+		aMsg = aIsZh
+			? "要返回主菜单吗？\n\n（冒险快速选关练习模式：\n本局不会保存，不影响原冒险进度）"
+			: "Do you want to return\nto the main menu?\n\n(Quick-Play practice:\nnot saved, adventure progress untouched)";
+	}
+
 	LawnDialog* aDialog = (LawnDialog*)DoDialog(
 		Dialogs::DIALOG_CONFIRM_BACK_TO_MAIN,
 		true,
 		GetString("LEAVE_GAME_HEADER", "Leave Game?"),
-		GetString("LEAVE_GAME",
-			"Do you want to return\nto the main menu?\n\nYour game will be saved."),
+		aMsg,
 		"",
 		Dialog::BUTTONS_YES_NO
 	);
@@ -3259,7 +3269,30 @@ std::string LawnGetCurrentLevelName()
 		return std::format("F{}", gLawnApp->GetStageString(gLawnApp->mBoard->mLevel));
 	}
 
-	return gLawnApp->GetCurrentChallengeDef().mChallengeName;
+	return gLawnApp->GetLocalizedChallengeName(gLawnApp->GetCurrentChallengeDef());
+}
+
+std::string LawnApp::GetLocalizedChallengeName(const ChallengeDefinition& theDef)
+{
+	if (PvzpStringTranslate("[COST]") == "Cost")
+	{
+		switch (theDef.mChallengeMode)
+		{
+		case GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM:     return "Scaredy's Dream";
+		case GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS:   return "Bowling Extreme";
+		case GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR:   return "Random Conveyor";
+		case GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS: return "Zombotany Endless";
+		case GameMode::GAMEMODE_CHALLENGE_NIGHT_ROOF:        return "Night Roof";
+		case GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS:    return "Column Extreme";
+		case GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL: return "Unsodded Endless";
+		case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_NIGHT:  return "Last Stand Night";
+		case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_ROOF:   return "Last Stand Roof";
+		case GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME:   return "Bobsled Extreme";
+		case GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME:  return "Air Raid Extreme";
+		default: break;
+		}
+	}
+	return std::string(PvzpStringTranslate(theDef.mChallengeName));
 }
 
 bool LawnApp::CanDoPinataMode()
@@ -3352,13 +3385,15 @@ void LawnApp::UpdateRegisterInfo()
 
 int LawnApp::GetEffectiveCombatSpeed()
 {
-	int aSpeed = std::clamp(mQolSpeedLevel, 1, 3);
 	const bool aIsNonCombatSpecial =
 		(mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN ||
 		 mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM ||
 		 mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
 		 IsIZombieLevel() || IsScaryPotterLevel());
-	if (HasBetaHardFlag(BETA_OPT_FAST) && !aIsNonCombatSpecial && aSpeed < 2)
+	if (aIsNonCombatSpecial)
+		return 1;
+	int aSpeed = std::clamp(mQolSpeedLevel, 1, 3);
+	if (HasBetaHardFlag(BETA_OPT_FAST) && aSpeed < 2)
 		aSpeed = 2;
 	return aSpeed;
 }

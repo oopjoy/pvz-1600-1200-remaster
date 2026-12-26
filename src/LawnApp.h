@@ -277,6 +277,7 @@ public:
 	void					KillChallengeScreen();
 	void							ShowChallengeScreen(ChallengePage thePage);
 	const ChallengeDefinition&			GetCurrentChallengeDef();
+	std::string						GetLocalizedChallengeName(const ChallengeDefinition& theDef);
 	void							CheckForGameEnd();
 	void							CloseRequestAsync() override;
 	bool					IsChallengeWithoutSeedBank();

@@ -879,7 +879,7 @@ void CutScene::StartLevelIntro()
 	{
 		if (mApp->IsSurvivalMode())
 		{
-			aHouseMessage = mApp->GetCurrentChallengeDef().mChallengeName;
+			aHouseMessage = mApp->GetLocalizedChallengeName(mApp->GetCurrentChallengeDef());
 		}
 		else if (mApp->IsAdventureMode())
 		{
@@ -902,7 +902,7 @@ void CutScene::StartLevelIntro()
 		}
 		else
 		{
-			aHouseMessage = mApp->GetCurrentChallengeDef().mChallengeName;
+			aHouseMessage = mApp->GetLocalizedChallengeName(mApp->GetCurrentChallengeDef());
 		}
 	}
 

@@ -451,7 +451,7 @@ GameOverDialog::GameOverDialog(const std::string& theMessage, bool theShowChalle
 	mLawnYesButton->SetLabel("[TRY_AGAIN]");
 	if (theShowChallengeName)
 	{
-		mDialogHeader = PvzpStringTranslate(mApp->GetCurrentChallengeDef().mChallengeName);
+		mDialogHeader = mApp->GetLocalizedChallengeName(mApp->GetCurrentChallengeDef());
 	}
 
 	if (theMessage.size() == 0)

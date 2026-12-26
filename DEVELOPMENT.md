@@ -54,7 +54,7 @@
 | 管线类型 | 代表素材 | 具体工艺 |
 | :--- | :--- | :--- |
 | **1. 纯手写渐变 SVG** | `seeds.png`（9 格卡框）、`coinbank.png`（钱袋）、`Store_PriceTag.png`（价签）、`SelectorScreen_Store*.png`（商店钥匙/挂环/斜二侧透视标签牌） | 手写精确 SVG 路径 + `<linearGradient>` / `<radialGradient>`，通过 `resvg_py` 渲染至精确 `2×` 尺寸 |
-| **2. `vtracer` 纯 SVG 矢量化（方案 B / 高色深精描）** | **主界面 4 块木板** `SelectorScreen_WoodSign1~4`（含 `_press`）；**MENU 面板 7 件套** `options_menuback`、`options_backtogamebutton0/2`、`options_checkbox0/1`、`options_sliderslot`、`options_sliderknob2`；**波浪脑花红旗** `FlagMeterParts.png` | 木板与脑花旗从 **真 `1×` 原图** 起步：`2×/6× Lanczos` 加密网格 → `cv2.bilateralFilter` 保边去噪 → 调优 `vtracer`（`mode="spline"`, `corner_threshold=58~60`）→ 叠加手写对齐 SVG 挂杆/弹簧与 `fzse_gbk.ttf`；MENU 大石碑采用 `2× → vtracer(cp=8, ld=2)` + `2×` SSAA，4 个极小控件用 `4×` 网格精描防止尖角发软 |
+| **2. `vtracer` 纯 SVG 矢量化（方案 B / 高色深精描）** | **主界面 4 块木板** `SelectorScreen_WoodSign1~4`（`WoodSign2~3` 含 `_press`，`WoodSign4` 为独立新增 `2×`）；**MENU 面板 7 件套** `options_menuback`、`options_backtogamebutton0/2`、`options_checkbox0/1`、`options_sliderslot`、`options_sliderknob2`；**波浪脑花红旗** `FlagMeterParts.png` | 木板 1~3 与脑花旗从 **真 `1×` 原图** 起步：`2×/6× Lanczos` 加密网格 → `cv2.bilateralFilter` 保边去噪 → 调优 `vtracer`（`mode="spline"`, `corner_threshold=58~60`）→ 叠加手写对齐 SVG 挂杆/弹簧与 `fzse_gbk.ttf`；MENU 大石碑采用 `2× → vtracer(cp=8, ld=2)` + `2×` SSAA，4 个极小控件用 `4×` 网格精描防止尖角发软 |
 | **3. 原生 `2×` 场景 + 骨骼拼装（独立单图）** | `hd2x/images/challenge_thumbs/`（含僵王博士的复仇、飞贼闪击战、我是僵尸、坚果保龄球极限、随机传送带等）、`hd2x/images/survival_thumbs/`（全 11 格） | 废弃原版长横条图集硬超分，改用 `2×` 原生场景底图 + `.reanim` 高清骨骼部件 `4×` 超采样合成独立单图，C++ 侧按关卡枚举动态加载覆盖 |
 | **4. AI 超分（RGB/Alpha 分离）** | `hd2x/reanim/`（1,817 张）、`hd2x/images/` 常规手绘场景与植物/僵尸 | 迭代边缘延拓 + 16px 边距 → `realesrgan-x4plus` 仅处理 RGB → 独立 `2×` Lanczos Alpha（杜绝半透明黑边），并修复 `Zombie_boss_neck.png`、`Credits_wearetheundead.png`、`Zen_GoldToolReticle.png` 等透明遮罩 |
 | **5. 纯数学 `2×` Lanczos** | `hd2x/particles/`（81 张）、软光效与极小颗粒 | 边缘延拓 + 纯 `2×` Lanczos（零 AI 脑补、零硬边光晕） |
@@ -73,7 +73,7 @@
 
 ---
 
-## 五、C++ 源码核心改造清单（`PvZ-Portable-HD-src`，共 35 个文件）
+## 五、C++ 源码核心改造清单（`PvZ-Portable-HD-src`，`src/` 下共 40+ 个文件）
 
 ### 1. 渲染与贴图管线
 - `src/SexyAppFramework/graphics/GLInterface.h/.cpp`：

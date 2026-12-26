@@ -358,7 +358,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 			aBodyReanim->AssignRenderGroupToTrack("anim_glow", RENDER_GROUP_HIDDEN);
 			if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
 				mStateCountdown = 700;
-			else if (mApp->mIs95Mode)
+			else if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
 				mStateCountdown = 1000;
 			else
 				mStateCountdown = 1500;
@@ -403,7 +403,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 			aBodyReanim->SetFramesForLayer("anim_bigidle");
 
 		mState = PlantState::STATE_SUNSHROOM_SMALL;
-		mStateCountdown = mApp->mIs95Mode ? 6000 : 12000;
+		mStateCountdown = (mApp->mIs95Mode && !mApp->IsIZombieLevel()) ? 6000 : 12000;
 
 		break;
 	}
@@ -2155,7 +2155,7 @@ void Plant::UpdateMagnetShroom()
 					continue;
 			}
 			else if (!(aZombie->mHelmType == HelmType::HELMTYPE_PAIL ||
-				(!mApp->mIs95Mode && aZombie->mHelmType == HelmType::HELMTYPE_FOOTBALL) ||
+				(!(mApp->mIs95Mode && !mApp->IsIZombieLevel()) && aZombie->mHelmType == HelmType::HELMTYPE_FOOTBALL) ||
 				aZombie->mShieldType == ShieldType::SHIELDTYPE_DOOR ||
 				aZombie->mShieldType == ShieldType::SHIELDTYPE_LADDER ||
 				aZombie->mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_RUNNING))
@@ -3296,7 +3296,7 @@ void Plant::UpdateShooting()
 	}
 	else if (mSeedType == SeedType::SEED_GATLINGPEA)
 	{
-		if (mApp->mIs95Mode)
+		if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
 		{
 			if (mShootingCounter == 16 || mShootingCounter == 32 || mShootingCounter == 48 ||
 				mShootingCounter == 64 || mShootingCounter == 80 || mShootingCounter == 96)
@@ -4283,14 +4283,14 @@ void Plant::IceZombies()
 		if (aZombie->mDead)
 			continue;
 		aZombie->HitIceTrap();
-		if (mApp->mIs95Mode && !aZombie->IsDeadOrDying() && !aZombie->mMindControlled &&
+		if (mApp->mIs95Mode && !mApp->IsIZombieLevel() && !aZombie->IsDeadOrDying() && !aZombie->mMindControlled &&
 			aZombie->IsOnBoard() && aZombie->CanBeFrozen() && aZombie->mZombieType != ZombieType::ZOMBIE_BOSS)
 		{
 			aZombie->TakeDamage(20, 0U);
 		}
 	}
 
-	mBoard->mIceTrapCounter = mApp->mIs95Mode ? 450 : 300;
+	mBoard->mIceTrapCounter = (mApp->mIs95Mode && !mApp->IsIZombieLevel()) ? 450 : 300;
 	PvzpParticleSystem* aPoolSparklyParticle = mApp->ParticleTryToGet(mBoard->mPoolSparklyParticleID);
 	if (aPoolSparklyParticle)
 	{
@@ -4452,7 +4452,7 @@ void Plant::DoSpecial()
 		mBoard->DoFwoosh(mRow);
 		mBoard->ShakeBoard(3, -4);
 
-		if (mApp->mIs95Mode)
+		if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
 		{
 			for (Zombie* aZombie : mBoard->mZombies)
 			{
@@ -4519,7 +4519,7 @@ void Plant::DoSpecial()
 			aRadius = 125;
 			aRowRange = 1;
 		}
-		else if (mApp->mIs95Mode)
+		else if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
 		{
 			aRadius = 115;
 			aRowRange = 1;

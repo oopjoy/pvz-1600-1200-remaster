@@ -133,6 +133,16 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 	mPageIndex = thePage;
 	mLimboSubPage = 0;
 	mApp = theApp;
+	if (mPageIndex == CHALLENGE_PAGE_LIMBO && mApp->mGameMode != GameMode::GAMEMODE_ADVENTURE)
+	{
+		int aModeIdx = static_cast<int>(mApp->mGameMode) - static_cast<int>(GameMode::GAMEMODE_SURVIVAL_NORMAL_STAGE_1);
+		if (aModeIdx >= 0 && aModeIdx < NUM_CHALLENGE_MODES)
+		{
+			const ChallengeDefinition& aLastDef = GetChallengeDefinition(aModeIdx);
+			if (aLastDef.mPage == CHALLENGE_PAGE_LIMBO && aLastDef.mRow >= 4)
+				mLimboSubPage = 1;
+		}
+	}
 	mClip = false;
 	LoadStandaloneThumbOverrides();
 	mCheatEnableChallenges = false;
@@ -564,25 +574,7 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 
 			// draw the challenge name
 			Color aTextColor = aHighLight ? Color(250, 40, 40) : Color(42, 42, 90);
-			std::string aName(PvzpStringTranslate(aDef.mChallengeName));
-			if (PvzpStringTranslate("[COST]") == "Cost")
-			{
-				switch (aDef.mChallengeMode)
-				{
-				case GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM:     aName = "Scaredy's Dream";   break;
-				case GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS:   aName = "Bowling Extreme";   break;
-				case GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR:   aName = "Random Conveyor";   break;
-				case GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS: aName = "Zombotany Endless"; break;
-				case GameMode::GAMEMODE_CHALLENGE_NIGHT_ROOF:        aName = "Night Roof";        break;
-				case GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS:    aName = "Column Extreme";    break;
-				case GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL: aName = "Unsodded Endless";  break;
-				case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_NIGHT:  aName = "Last Stand Night";  break;
-				case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_ROOF:   aName = "Last Stand Roof";   break;
-				case GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME:   aName = "Bobsled Extreme";   break;
-				case GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME:  aName = "Air Raid Extreme";  break;
-				default: break;
-				}
-			}
+			std::string aName = mApp->GetLocalizedChallengeName(aDef);
 			if (aChallengeButton->mDisabled || (theChallengeIndex == mUnlockChallengeIndex && mUnlockState == UNLOCK_SHAKING))
 			{
 				aName = "?";
