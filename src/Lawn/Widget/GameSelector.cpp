@@ -1374,7 +1374,7 @@ void GameSelector::Update()
 		const bool aShowSign = (mSelectorState == SelectorAnimState::SELECTOR_IDLE) && !mStartingGame;
 		mModeSignWidget->SetVisible(aShowSign);
 		mModeSignWidget->mMouseVisible = aShowSign;
-		mModeSignWidget->Move(mZombatarButton->mX, mZombatarButton->mY + 51);
+		mModeSignWidget->Move(mZombatarButton->mX, mZombatarButton->mY + 45);
 	}
 	TrackButton(mAchievementsButton, "SelectorScreen_BG_Left", 20.f, 480.f);
 	aSelectorReanim->SetImageOverride("woodsign2", (mChangeUserButton->mIsOver || mChangeUserButton->mIsDown) ? Sexy::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN2_PRESS : nullptr);
