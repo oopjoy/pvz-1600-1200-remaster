@@ -1022,11 +1022,10 @@ void GameSelector::Draw(Graphics* g)
 		int aSignIdx = aSelectorReanim->FindTrackIndex("woodsign1");
 		SexyTransform2D aOverlayMatrix;
 		aSelectorReanim->GetAttachmentOverlayMatrix(aSignIdx, aOverlayMatrix);
-		float aStringWidth = Sexy::FONT_BRIANNETOD16->StringWidth(aWelcomeStr);
-		SexyTransform2D aOffsetMatrix;
-		// add the widget position so the text moves when sliding
-		aOffsetMatrix.Translate(170.5f - static_cast<int>(aStringWidth * 0.5f) + mX, 102.5f + mY);
-		PvzpDrawStringMatrix(g, Sexy::FONT_BRIANNETOD16, aOverlayMatrix * aOffsetMatrix, aWelcomeStr, Color(255, 245, 200));
+		const int aUserX = static_cast<int>(aOverlayMatrix.m02 + 170.5f);
+		const int aUserY = static_cast<int>(aOverlayMatrix.m12 + 102.5f);
+		PvzpDrawString(g, aWelcomeStr, aUserX + 1, aUserY + 1, Sexy::FONT_BRIANNETOD16, Color(34, 24, 16, 210), DrawStringJustification::DS_ALIGN_CENTER);
+		PvzpDrawString(g, aWelcomeStr, aUserX, aUserY, Sexy::FONT_BRIANNETOD16, Color(255, 245, 200), DrawStringJustification::DS_ALIGN_CENTER);
 
 	}
 }
