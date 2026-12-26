@@ -233,11 +233,17 @@ class ModeConsoleOverlay : public Sexy::Widget
 {
 public:
 	GameSelector* mOwner;
+	int mActiveTab = 0; // 0 = Modes & Beta, 1 = QoL & Quick-Play
+	int mHoverTab = -1;
 	int mHoverMode = -1;
 	int mHoverHard = -1;
+	int mHoverQol = -1;
+	int mHoverQuickLvl = -1; // 1..50
 	int mHoverBtn = 0; // 0=none, 1=reset, 2=done
 	Sexy::Rect mPanelRect;
+	Sexy::Rect mTabRects[2];
 	Sexy::Rect mModeRects[4];
+	Sexy::Rect mQolRects[4];
 	Sexy::Rect mResetRect;
 	Sexy::Rect mDoneRect;
 
@@ -253,10 +259,16 @@ public:
 		mMouseVisible = false;
 		Resize(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
 		mPanelRect = Rect(82, 48, 636, 504);
+		mTabRects[0] = Rect(84, 50, 316, 40);
+		mTabRects[1] = Rect(400, 50, 316, 40);
 		const int aColW = 142;
 		const int aRowH = 34;
 		for (int i = 0; i < kModeCount; ++i)
 			mModeRects[i] = Rect(102 + i * 150, 108, aColW, aRowH);
+		mQolRects[0] = Rect(100, 108, 296, 36);
+		mQolRects[1] = Rect(406, 108, 294, 36);
+		mQolRects[2] = Rect(100, 150, 296, 36);
+		mQolRects[3] = Rect(406, 150, 294, 36);
 		mResetRect = Rect(215, 498, 165, 36);
 		mDoneRect = Rect(420, 498, 165, 36);
 	}
@@ -306,16 +318,61 @@ public:
 		return -1;
 	}
 
+	Sexy::Rect RectForQuickLevel(int theLevel) const
+	{
+		int aIdx = theLevel - 1;
+		int aArea = aIdx / 10; // 0..4
+		int aStage = aIdx % 10; // 0..9
+		return Rect(168 + aStage * 53, 240 + aArea * 46, 48, 36);
+	}
+
+	int HitTestTab(int x, int y) const
+	{
+		for (int i = 0; i < 2; ++i)
+		{
+			if (mTabRects[i].Contains(x, y))
+				return i;
+		}
+		return -1;
+	}
+
+	int HitTestQol(int x, int y) const
+	{
+		for (int i = 0; i < 4; ++i)
+		{
+			if (mQolRects[i].Contains(x, y))
+				return i;
+		}
+		return -1;
+	}
+
+	int HitTestQuickLevel(int x, int y) const
+	{
+		for (int lvl = 1; lvl <= 50; ++lvl)
+		{
+			if (RectForQuickLevel(lvl).Contains(x, y))
+				return lvl;
+		}
+		return -1;
+	}
+
 	void MouseMove(int x, int y) override
 	{
-		int aMode = HitTestMode(x, y);
-		int aHard = HitTestHard(x, y);
+		int aTab = HitTestTab(x, y);
+		int aMode = (mActiveTab == 0) ? HitTestMode(x, y) : -1;
+		int aHard = (mActiveTab == 0) ? HitTestHard(x, y) : -1;
+		int aQol = (mActiveTab == 1) ? HitTestQol(x, y) : -1;
+		int aQuick = (mActiveTab == 1) ? HitTestQuickLevel(x, y) : -1;
 		int aBtn = mResetRect.Contains(x, y) ? 1 : (mDoneRect.Contains(x, y) ? 2 : 0);
-		mDoFinger = (aMode >= 0 || aHard >= 0 || aBtn != 0);
-		if (aMode != mHoverMode || aHard != mHoverHard || aBtn != mHoverBtn)
+		mDoFinger = (aTab >= 0 || aMode >= 0 || aHard >= 0 || aQol >= 0 || aQuick > 0 || aBtn != 0);
+		if (aTab != mHoverTab || aMode != mHoverMode || aHard != mHoverHard ||
+			aQol != mHoverQol || aQuick != mHoverQuickLvl || aBtn != mHoverBtn)
 		{
+			mHoverTab = aTab;
 			mHoverMode = aMode;
 			mHoverHard = aHard;
+			mHoverQol = aQol;
+			mHoverQuickLvl = aQuick;
 			mHoverBtn = aBtn;
 			MarkDirty();
 		}
@@ -324,10 +381,14 @@ public:
 	void MouseLeave() override
 	{
 		mDoFinger = false;
-		if (mHoverMode != -1 || mHoverHard != -1 || mHoverBtn != 0)
+		if (mHoverTab != -1 || mHoverMode != -1 || mHoverHard != -1 ||
+			mHoverQol != -1 || mHoverQuickLvl != -1 || mHoverBtn != 0)
 		{
+			mHoverTab = -1;
 			mHoverMode = -1;
 			mHoverHard = -1;
+			mHoverQol = -1;
+			mHoverQuickLvl = -1;
 			mHoverBtn = 0;
 			MarkDirty();
 		}
@@ -336,9 +397,31 @@ public:
 	void MouseDown(int x, int y, int theClickCount) override
 	{
 		(void)theClickCount;
+		int aTab = HitTestTab(x, y);
+		if (aTab >= 0)
+		{
+			if (aTab != mActiveTab)
+			{
+				mActiveTab = aTab;
+				mOwner->mApp->PlaySample(Sexy::SOUND_TAP);
+				MarkDirty();
+			}
+			return;
+		}
 		if (mResetRect.Contains(x, y))
 		{
-			mOwner->ResetBetaHardFlags();
+			if (mActiveTab == 0)
+			{
+				mOwner->ResetBetaHardFlags();
+			}
+			else
+			{
+				mOwner->mApp->mQolFlags = LawnApp::QOL_NONE;
+				mOwner->mApp->mQolSpeedLevel = 1;
+				mOwner->mApp->WriteToRegistry();
+				mOwner->mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
+				MarkDirty();
+			}
 			return;
 		}
 		if (mDoneRect.Contains(x, y) || !mPanelRect.Contains(x, y))
@@ -346,24 +429,55 @@ public:
 			mOwner->SetModeConsoleOpen(false);
 			return;
 		}
-		int aMode = HitTestMode(x, y);
-		if (aMode >= 0)
+		if (mActiveTab == 0)
 		{
-			mOwner->SelectRuleMode(aMode);
-			return;
-		}
-		int aHard = HitTestHard(x, y);
-		if (aHard >= 0)
-		{
-			const uint32_t aFlag = FlagForRow(aHard);
-			if (!mOwner->mApp->mIsBetaMode)
+			int aMode = HitTestMode(x, y);
+			if (aMode >= 0)
 			{
-				mOwner->mApp->mBetaHardFlags = (mOwner->mApp->mBetaHardFlags | aFlag) & LawnApp::BETA_HARD_MASK;
-				mOwner->SelectRuleMode(3);
+				mOwner->SelectRuleMode(aMode);
+				return;
 			}
-			else
+			int aHard = HitTestHard(x, y);
+			if (aHard >= 0)
 			{
-				mOwner->ToggleBetaHardFlag(aFlag);
+				const uint32_t aFlag = FlagForRow(aHard);
+				if (!mOwner->mApp->mIsBetaMode)
+				{
+					mOwner->mApp->mBetaHardFlags = (mOwner->mApp->mBetaHardFlags | aFlag) & LawnApp::BETA_HARD_MASK;
+					mOwner->SelectRuleMode(3);
+				}
+				else
+				{
+					mOwner->ToggleBetaHardFlag(aFlag);
+				}
+			}
+		}
+		else
+		{
+			int aQol = HitTestQol(x, y);
+			if (aQol >= 0)
+			{
+				if (aQol == 0)
+				{
+					mOwner->mApp->mQolSpeedLevel = (mOwner->mApp->mQolSpeedLevel % 3) + 1;
+				}
+				else
+				{
+					const uint32_t aFlag = (aQol == 1) ? LawnApp::QOL_AUTO_COLLECT
+						: ((aQol == 2) ? LawnApp::QOL_SEED_TIMER : LawnApp::QOL_ZOMBIE_HP);
+					mOwner->mApp->mQolFlags = (mOwner->mApp->mQolFlags ^ aFlag) & LawnApp::QOL_MASK;
+				}
+				mOwner->mApp->WriteToRegistry();
+				mOwner->mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
+				MarkDirty();
+				return;
+			}
+			int aQuick = HitTestQuickLevel(x, y);
+			if (aQuick > 0)
+			{
+				mOwner->mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
+				mOwner->SetModeConsoleOpen(false);
+				mOwner->mApp->StartQuickPlayAdventure(aQuick);
 			}
 		}
 	}
@@ -389,17 +503,33 @@ public:
 		g->SetColor(Color(18, 18, 30, 255));
 		g->DrawRect(r.mX + 1, r.mY + 1, r.mWidth - 3, r.mHeight - 3);
 
-		// Header bar
-		g->SetColor(Color(48, 48, 76, 255));
-		g->FillRect(r.mX + 2, r.mY + 2, r.mWidth - 4, 40);
+		// 2-Tab Header bar
+		auto* aFont = Sexy::FONT_BRIANNETOD16 ? Sexy::FONT_BRIANNETOD16 : Sexy::FONT_DWARVENTODCRAFT18;
+		auto* aSmallFont = Sexy::FONT_BRIANNETOD12 ? Sexy::FONT_BRIANNETOD12 : aFont;
+		static const char* kZhTabs[2] = { "游戏模式 & Beta 控制台", "QoL 体验 & 冒险任意选关" };
+		static const char* kEnTabs[2] = { "Modes & Beta Console", "QoL Suite & Quick-Play" };
+		for (int t = 0; t < 2; ++t)
+		{
+			const Rect& tr = mTabRects[t];
+			const bool aSel = (t == mActiveTab);
+			const bool aHov = (t == mHoverTab);
+			g->SetColor(aSel ? Color(56, 62, 98, 255) : (aHov ? Color(48, 52, 82, 255) : Color(36, 38, 60, 255)));
+			g->FillRect(tr.mX, tr.mY, tr.mWidth, tr.mHeight);
+			if (aSel)
+			{
+				g->SetColor(Color(150, 235, 145, 255));
+				g->FillRect(tr.mX, tr.mY + tr.mHeight - 3, tr.mWidth, 3);
+			}
+			Color aTCol = aSel ? Color(255, 232, 110) : (aHov ? Color::White : Color(172, 178, 208));
+			PvzpDrawString(g, mOwner->mIsChineseUi ? kZhTabs[t] : kEnTabs[t],
+				tr.mX + tr.mWidth / 2, tr.mY + 27, aFont, aTCol, DrawStringJustification::DS_ALIGN_CENTER);
+		}
 		g->SetColor(Color(102, 106, 144, 220));
 		g->FillRect(r.mX + 2, r.mY + 42, r.mWidth - 4, 1);
 
-		auto* aFont = Sexy::FONT_BRIANNETOD16 ? Sexy::FONT_BRIANNETOD16 : Sexy::FONT_DWARVENTODCRAFT18;
-		const char* aTitle = mOwner->mIsChineseUi ? "游戏模式与 Beta 控制台" : "Game Mode & Beta Console";
-		PvzpDrawString(g, aTitle, r.mX + r.mWidth / 2, r.mY + 29, aFont, Color(255, 232, 110), DrawStringJustification::DS_ALIGN_CENTER);
-
-		// Section 1: 4-way mode selector (2x2)
+		if (mActiveTab == 0)
+		{
+		// Section 1: 4-way mode selector (1x4)
 		const int aCurMode = mOwner->GetCurrentRuleMode();
 		static const char* kZhModes[kModeCount] = { "原版模式", "95版模式", "随机模式", "Beta困难版" };
 		static const char* kEnModes[kModeCount] = { "Classic", "95 Edition", "Random Mode", "Beta Hard" };
@@ -441,7 +571,6 @@ public:
 		PvzpDrawString(g, aSubTitle, r.mX + r.mWidth / 2, 182, aFont,
 			aBetaActive ? Color(176, 236, 168) : Color(160, 164, 194), DrawStringJustification::DS_ALIGN_CENTER);
 
-		auto* aSmallFont = Sexy::FONT_BRIANNETOD12 ? Sexy::FONT_BRIANNETOD12 : aFont;
 		PvzpDrawString(g, mOwner->mIsChineseUi ? "难度词条 (HardA ~ HardG)" : "Difficulty (HardA - HardG)",
 			r.mX + 24, 206, aSmallFont, Color(180, 192, 230), DrawStringJustification::DS_ALIGN_LEFT);
 		PvzpDrawString(g, mOwner->mIsChineseUi ? "官方指令 (游玩前必读 / ini)" : "Official Switches (SUN / ini)",
@@ -515,6 +644,88 @@ public:
 			const char* aLbl = mOwner->mIsChineseUi ? kZhHard[i] : kEnHard[i];
 			PvzpDrawString(g, aLbl, bx + 24, hr.mY + hr.mHeight / 2 + 5, aSmallFont, aCol, DrawStringJustification::DS_ALIGN_LEFT);
 		}
+		}
+		else
+		{
+			// Tab 1: QoL Suite (2x2) + Adventure Quick-Play (5x10)
+			const int aSpd = std::clamp(mOwner->mApp->mQolSpeedLevel, 1, 3);
+			std::string aSpdLbl = mOwner->mIsChineseUi
+				? std::format("战斗倍速：{}× (局内按 Tab 切换)", aSpd)
+				: std::format("Combat Speed: {}x (Tab in-game)", aSpd);
+			std::string aQolLabels[4] = {
+				aSpdLbl,
+				mOwner->mIsChineseUi ? "全局自动收集阳光与金币" : "Auto-Collect Sun & Coins",
+				mOwner->mIsChineseUi ? "卡片显示剩余冷却秒数" : "Show Seed Cooldown Timer",
+				mOwner->mIsChineseUi ? "显示僵尸血条与护甲条" : "Show Zombie HP & Armor Bars"
+			};
+			const bool aQolOn[4] = {
+				aSpd > 1,
+				mOwner->mApp->HasQolFlag(LawnApp::QOL_AUTO_COLLECT),
+				mOwner->mApp->HasQolFlag(LawnApp::QOL_SEED_TIMER),
+				mOwner->mApp->HasQolFlag(LawnApp::QOL_ZOMBIE_HP)
+			};
+
+			for (int i = 0; i < 4; ++i)
+			{
+				const Rect& qr = mQolRects[i];
+				const bool aOn = aQolOn[i];
+				const bool aHov = (i == mHoverQol);
+				g->SetColor(aHov ? Color(74, 78, 120, 235) : (aOn ? Color(50, 82, 64, 230) : Color(44, 46, 68, 225)));
+				g->FillRect(qr.mX, qr.mY, qr.mWidth, qr.mHeight);
+				g->SetColor(aOn ? Color(165, 240, 155, 255) : Color(102, 106, 140, 220));
+				g->DrawRect(qr.mX, qr.mY, qr.mWidth - 1, qr.mHeight - 1);
+
+				const int bx = qr.mX + 10;
+				const int by = qr.mY + (qr.mHeight - 16) / 2;
+				g->SetColor(aOn ? Color(76, 176, 86, 255) : Color(26, 26, 40, 255));
+				g->FillRect(bx, by, 16, 16);
+				g->SetColor(aOn ? Color(175, 255, 165, 255) : Color(124, 128, 164, 255));
+				g->DrawRect(bx, by, 15, 15);
+				if (aOn)
+				{
+					g->SetColor(Color(255, 255, 240, 255));
+					g->FillRect(bx + 3, by + 8, 3, 3);
+					g->FillRect(bx + 5, by + 10, 3, 3);
+					g->FillRect(bx + 7, by + 8, 3, 3);
+					g->FillRect(bx + 9, by + 6, 3, 3);
+					g->FillRect(bx + 11, by + 4, 2, 3);
+				}
+				PvzpDrawString(g, aQolLabels[i], bx + 24, qr.mY + qr.mHeight / 2 + 5, aSmallFont,
+					aOn ? Color(255, 244, 140) : (aHov ? Color::White : Color(216, 220, 242)), DrawStringJustification::DS_ALIGN_LEFT);
+			}
+
+			g->SetColor(Color(88, 92, 128, 190));
+			g->FillRect(r.mX + 16, 198, r.mWidth - 32, 1);
+
+			const char* aQpTitle = mOwner->mIsChineseUi
+				? "冒险模式任意选关（点击即玩，不覆盖原存档进度）"
+				: "Adventure Quick-Play (Click any level, preserves progress)";
+			PvzpDrawString(g, aQpTitle, r.mX + r.mWidth / 2, 222, aSmallFont, Color(176, 236, 168), DrawStringJustification::DS_ALIGN_CENTER);
+
+			static const char* kZhAreas[5] = { "1 白天", "2 黑夜", "3 泳池", "4 浓雾", "5 屋顶" };
+			static const char* kEnAreas[5] = { "1 Day", "2 Night", "3 Pool", "4 Fog", "5 Roof" };
+			for (int a = 0; a < 5; ++a)
+			{
+				PvzpDrawString(g, mOwner->mIsChineseUi ? kZhAreas[a] : kEnAreas[a],
+					102, 240 + a * 46 + 23, aSmallFont, Color(215, 220, 245), DrawStringJustification::DS_ALIGN_LEFT);
+				for (int s = 1; s <= 10; ++s)
+				{
+					int aLvl = a * 10 + s;
+					Rect lr = RectForQuickLevel(aLvl);
+					const bool aHov = (aLvl == mHoverQuickLvl);
+					const bool aBoss = (s == 10);
+					g->SetColor(aHov
+						? Color(82, 148, 86, 255)
+						: (aBoss ? Color(78, 52, 68, 240) : Color(46, 50, 74, 240)));
+					g->FillRect(lr.mX, lr.mY, lr.mWidth, lr.mHeight);
+					g->SetColor(aHov ? Color(220, 255, 200, 255) : (aBoss ? Color(200, 130, 145, 220) : Color(102, 108, 144, 210)));
+					g->DrawRect(lr.mX, lr.mY, lr.mWidth - 1, lr.mHeight - 1);
+					std::string aLvlStr = std::format("{}-{}", a + 1, s);
+					PvzpDrawString(g, aLvlStr, lr.mX + lr.mWidth / 2, lr.mY + lr.mHeight / 2 + 5, aSmallFont,
+						aHov ? Color(255, 250, 150) : Color(230, 234, 250), DrawStringJustification::DS_ALIGN_CENTER);
+				}
+			}
+		}
 
 		// Footer buttons
 		auto drawBtn = [&](const Rect& br, const char* label, bool hover, bool primary)
@@ -527,7 +738,10 @@ public:
 			g->DrawRect(br.mX, br.mY, br.mWidth - 1, br.mHeight - 1);
 			PvzpDrawString(g, label, br.mX + br.mWidth / 2, br.mY + br.mHeight / 2 + 6, aFont, Color::White, DrawStringJustification::DS_ALIGN_CENTER);
 		};
-		drawBtn(mResetRect, mOwner->mIsChineseUi ? "重置词条" : "Reset Hard", mHoverBtn == 1, false);
+		const char* aResetLbl = (mActiveTab == 0)
+			? (mOwner->mIsChineseUi ? "重置词条" : "Reset Hard")
+			: (mOwner->mIsChineseUi ? "重置 QoL" : "Reset QoL");
+		drawBtn(mResetRect, aResetLbl, mHoverBtn == 1, false);
 		drawBtn(mDoneRect, mOwner->mIsChineseUi ? "完成" : "Done", mHoverBtn == 2, true);
 	}
 };
@@ -1958,8 +2172,11 @@ void GameSelector::SetModeConsoleOpen(bool theOpen)
 	mModeConsoleOpen = theOpen;
 	if (mModeConsoleOverlay)
 	{
+		mModeConsoleOverlay->mHoverTab = -1;
 		mModeConsoleOverlay->mHoverMode = -1;
 		mModeConsoleOverlay->mHoverHard = -1;
+		mModeConsoleOverlay->mHoverQol = -1;
+		mModeConsoleOverlay->mHoverQuickLvl = -1;
 		mModeConsoleOverlay->mHoverBtn = 0;
 		mModeConsoleOverlay->SetVisible(theOpen);
 		mModeConsoleOverlay->mMouseVisible = theOpen;

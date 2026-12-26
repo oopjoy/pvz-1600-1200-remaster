@@ -133,6 +133,10 @@ LawnApp::LawnApp()
 	mIsRandomMode = false;
 	mIsBetaMode = false;
 	mBetaHardFlags = BETA_HARD_NONE;
+	mQolFlags = QOL_NONE;
+	mQolSpeedLevel = 1;
+	mQuickPlayLevel = 0;
+	mSavedAdventureLevel = 1;
 	mDanceMode = false;
 	mDaisyMode = false;
 	mSukhbirMode = false;
@@ -267,7 +271,7 @@ void LawnApp::KillBoard()
 	KillSeedChooserScreen();
 	if (mBoard)
 	{
-		if (mPlayerInfo && (
+		if (mPlayerInfo && mQuickPlayLevel == 0 && (
 			mBoardResult == BoardResult::BOARDRESULT_WON ||
 			mBoardResult == BoardResult::BOARDRESULT_LOST ||
 			mBoardResult == BoardResult::BOARDRESULT_RESTART ||
@@ -283,6 +287,12 @@ void LawnApp::KillBoard()
 		mWidgetManager->RemoveWidget(mBoard);
 		SafeDeleteWidget(mBoard);
 		mBoard = nullptr;
+
+		if (mQuickPlayLevel > 0 && mPlayerInfo && mBoardResult != BoardResult::BOARDRESULT_RESTART)
+		{
+			mPlayerInfo->mLevel = mSavedAdventureLevel;
+			mQuickPlayLevel = 0;
+		}
 	}
 
 	SetCursor(CURSOR_POINTER);
@@ -333,6 +343,8 @@ void LawnApp::WriteToRegistry()
 	RegistryWriteBoolean("RuleRandomMode", mIsRandomMode);
 	RegistryWriteBoolean("RuleBetaMode", mIsBetaMode);
 	RegistryWriteInteger("BetaHardFlags", static_cast<int>(mBetaHardFlags & BETA_HARD_MASK));
+	RegistryWriteInteger("QolFlags", static_cast<int>(mQolFlags & QOL_MASK));
+	RegistryWriteInteger("QolSpeedLevel", std::clamp(mQolSpeedLevel, 1, 3));
 
 	SexyAppBase::WriteToRegistry();
 }
@@ -347,6 +359,16 @@ void LawnApp::ReadFromRegistry()
 	if (RegistryReadInteger("BetaHardFlags", &aBetaFlags))
 	{
 		mBetaHardFlags = static_cast<uint32_t>(aBetaFlags) & BETA_HARD_MASK;
+	}
+	int aQolFlags = 0;
+	if (RegistryReadInteger("QolFlags", &aQolFlags))
+	{
+		mQolFlags = static_cast<uint32_t>(aQolFlags) & QOL_MASK;
+	}
+	int aQolSpeed = 1;
+	if (RegistryReadInteger("QolSpeedLevel", &aQolSpeed))
+	{
+		mQolSpeedLevel = std::clamp(aQolSpeed, 1, 3);
 	}
 	// Enforce strict 4-way mutual exclusivity (Classic / 95 / Random / Beta)
 	if (mIs95Mode) { mIsRandomMode = false; mIsBetaMode = false; }
@@ -374,10 +396,13 @@ void LawnApp::PreNewGame(GameMode theGameMode, bool theLookForSavedGame)
 	if (theLookForSavedGame && TryLoadGame())
 		return;
 
-	std::string aFileName = GetSavedGameName(mGameMode, mPlayerInfo->mId);
-	EraseFile(aFileName);
-	std::string aLegacyFileName = GetLegacySavedGameName(mGameMode, mPlayerInfo->mId);
-	EraseFile(aLegacyFileName);
+	if (mQuickPlayLevel == 0)
+	{
+		std::string aFileName = GetSavedGameName(mGameMode, mPlayerInfo->mId);
+		EraseFile(aFileName);
+		std::string aLegacyFileName = GetLegacySavedGameName(mGameMode, mPlayerInfo->mId);
+		EraseFile(aLegacyFileName);
+	}
 	NewGame();
 }
 
@@ -1427,6 +1452,14 @@ void LawnApp::CheckForGameEnd()
 	if (mBoard == nullptr || !mBoard->mLevelComplete)
 		return;
 
+	if (mQuickPlayLevel > 0 && IsAdventureMode())
+	{
+		mBoardResult = BoardResult::BOARDRESULT_WON;
+		KillBoard();
+		ShowGameSelector();
+		return;
+	}
+
 	bool aUnlockedNewChallenge = UpdatePlayerProfileForFinishingLevel();
 
 	if (IsAdventureMode())
@@ -1608,9 +1641,9 @@ void LawnApp::UpdateFrames()
 	{
 		aUpdateCount = 20;
 	}
-	else if (mBoard && !mBoard->mPaused && mGameScene == GameScenes::SCENE_PLAYING && HasBetaHardFlag(BETA_OPT_FAST))
+	else if (mBoard && !mBoard->mPaused && mGameScene == GameScenes::SCENE_PLAYING)
 	{
-		aUpdateCount = 2;
+		aUpdateCount = GetEffectiveCombatSpeed();
 	}
 
 	for (int i = 0; i < aUpdateCount; i++)
@@ -3302,4 +3335,23 @@ bool LawnApp::NeedRegister()
 void LawnApp::UpdateRegisterInfo()
 {
 
+}
+
+int LawnApp::GetEffectiveCombatSpeed() const
+{
+	int aSpeed = std::clamp(mQolSpeedLevel, 1, 3);
+	if (HasBetaHardFlag(BETA_OPT_FAST) && aSpeed < 2)
+		aSpeed = 2;
+	return aSpeed;
+}
+
+void LawnApp::StartQuickPlayAdventure(int theLevel)
+{
+	if (!mPlayerInfo || theLevel < 1 || theLevel > 50)
+		return;
+	KillGameSelector();
+	mSavedAdventureLevel = mPlayerInfo->mLevel;
+	mQuickPlayLevel = theLevel;
+	mPlayerInfo->mLevel = theLevel;
+	PreNewGame(GameMode::GAMEMODE_ADVENTURE, false);
 }

@@ -342,6 +342,9 @@ int Board::CountUntriggerLawnMowers()
 
 void Board::TryToSaveGame()
 {
+	if (mApp && mApp->mQuickPlayLevel > 0)
+		return;
+
 	std::string aFileName = GetSavedGameName(mApp->mGameMode, mApp->mPlayerInfo->mId);
 
 	if (NeedSaveGame())
@@ -7777,6 +7780,23 @@ void Board::Draw(Graphics* g)
 
 	mDrawCount++;
 	DrawGameObjects(g);
+
+	if (mApp && mApp->mGameScene == GameScenes::SCENE_PLAYING &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
+		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM)
+	{
+		const int aSpeed = mApp->GetEffectiveCombatSpeed();
+		if (aSpeed > 1)
+		{
+			g->SetColor(Color(16, 22, 34, 185));
+			g->FillRect(688, 42, 102, 22);
+			g->SetColor(Color(145, 220, 130, 220));
+			g->DrawRect(688, 42, 101, 21);
+			auto* aFont = Sexy::FONT_BRIANNETOD12 ? Sexy::FONT_BRIANNETOD12 : Sexy::FONT_DWARVENTODCRAFT18;
+			std::string aBadge = std::format("{}x [Tab]", aSpeed);
+			PvzpDrawString(g, aBadge, 739, 58, aFont, Color(255, 240, 120), DrawStringJustification::DS_ALIGN_CENTER);
+		}
+	}
 }
 
 void Board::SetMustacheMode(bool theEnableMustache)
@@ -7962,6 +7982,15 @@ void Board::KeyDown(KeyCode theKey)
 			mApp->PlaySample(Sexy::SOUND_PAUSE);
 			mApp->DoPauseDialog();
 		}
+	}
+	else if (theKey == KeyCode::KEYCODE_TAB && mApp->mGameScene == GameScenes::SCENE_PLAYING && !mPaused)
+	{
+		if (mApp->HasBetaHardFlag(LawnApp::BETA_OPT_FAST))
+			mApp->mQolSpeedLevel = (mApp->GetEffectiveCombatSpeed() == 2) ? 3 : 2;
+		else
+			mApp->mQolSpeedLevel = (mApp->mQolSpeedLevel % 3) + 1;
+		mApp->PlaySample(Sexy::SOUND_TAP);
+		mApp->WriteToRegistry();
 	}
 	else if (theKey == KeyCode::KEYCODE_ESCAPE)
 	{

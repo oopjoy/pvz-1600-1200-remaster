@@ -745,7 +745,7 @@ void Coin::Update()
 	else if (!mIsBeingCollected)
 	{
 		UpdateFall();
-		if (mApp && mApp->HasBetaHardFlag(LawnApp::BETA_OPT_LAZY) && mBoard &&
+		if (mApp && (mApp->HasBetaHardFlag(LawnApp::BETA_OPT_LAZY) || mApp->HasQolFlag(LawnApp::QOL_AUTO_COLLECT)) && mBoard &&
 			!mApp->IsIZombieLevel() && mApp->mGameScene == GameScenes::SCENE_PLAYING &&
 			!mIsBeingCollected && mFadeCount == 0 && mCoinAge >= 25 && (IsSun() || IsMoney()))
 		{

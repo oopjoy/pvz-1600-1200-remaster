@@ -771,6 +771,21 @@ void SeedPacket::Draw(Graphics* g)
 		}
 
 		DrawSeedPacket(g, mOffsetX, 0.0f, mPacketType, mImitaterType, aPercentDark, aGrayness, aDrawCost, true);
+
+		if (mApp && mApp->HasQolFlag(LawnApp::QOL_SEED_TIMER) && !mActive &&
+			mApp->mGameScene == GameScenes::SCENE_PLAYING && !mApp->mEasyPlantingCheat &&
+			mRefreshTime > 0 && mRefreshCounter < mRefreshTime && !mBoard->HasConveyorBeltSeedBank())
+		{
+			const float aSec = static_cast<float>(mRefreshTime - mRefreshCounter) / 100.0f;
+			std::string aTimerStr = (aSec >= 10.0f)
+				? std::format("{}s", static_cast<int>(aSec + 0.99f))
+				: std::format("{:.1f}s", aSec);
+			const int aTx = static_cast<int>(mOffsetX) + 25;
+			g->SetColor(Color(12, 16, 24, 175));
+			g->FillRect(aTx - 18, 22, 36, 16);
+			auto* aFont = Sexy::FONT_BRIANNETOD12 ? Sexy::FONT_BRIANNETOD12 : Sexy::FONT_DWARVENTODCRAFT12;
+			PvzpDrawString(g, aTimerStr, aTx, 34, aFont, Color(255, 246, 150), DrawStringJustification::DS_ALIGN_CENTER);
+		}
 	}
 }
 

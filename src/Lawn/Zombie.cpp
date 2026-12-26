@@ -6441,6 +6441,44 @@ void Zombie::Draw(Graphics* g)
 		AttachmentDraw(mAttachmentID, &theParticleGraphics, false);
 	}
 
+	if (mApp && mApp->HasQolFlag(LawnApp::QOL_ZOMBIE_HP) && !mDead && !IsDeadOrDying() &&
+		mApp->mGameScene == GameScenes::SCENE_PLAYING &&
+		IsOnBoard() && mFromWave != Zombie::ZOMBIE_WAVE_CUTSCENE && mFromWave != Zombie::ZOMBIE_WAVE_UI &&
+		mZombiePhase != ZombiePhase::PHASE_DIGGER_TUNNELING &&
+		mZombiePhase != ZombiePhase::PHASE_SNORKEL_WALKING_IN_POOL &&
+		!aInvisChallenge && !aBetaInvis && mBodyMaxHealth > 0)
+	{
+		const int aArmorCur = std::max(0, mHelmHealth) + std::max(0, mShieldHealth);
+		const int aArmorMax = std::max(0, mHelmMaxHealth) + std::max(0, mShieldMaxHealth);
+		const bool aDamaged = (mBodyHealth < mBodyMaxHealth) || (aArmorMax > 0 && aArmorCur < aArmorMax);
+		const bool aElite = (mBodyMaxHealth >= 1000 || aArmorMax >= 1000);
+		if (aDamaged || aElite)
+		{
+			Graphics aBarG(*g);
+			MakeParentGraphicsFrame(&aBarG);
+			Rect aZRect = GetZombieRect();
+			const int aBarW = 36;
+			const int aBarX = aZRect.mX + (aZRect.mWidth - aBarW) / 2;
+			const int aBarY = aZRect.mY - 8;
+			const float aHpFrac = std::clamp(static_cast<float>(mBodyHealth) / static_cast<float>(mBodyMaxHealth), 0.0f, 1.0f);
+
+			aBarG.SetColor(Color(14, 16, 22, 200));
+			aBarG.FillRect(aBarX - 1, aBarY - 1, aBarW + 2, 6);
+			Color aHpCol = (aHpFrac > 0.55f) ? Color(85, 230, 95) : (aHpFrac > 0.25f ? Color(245, 210, 60) : Color(235, 70, 65));
+			aBarG.SetColor(aHpCol);
+			aBarG.FillRect(aBarX, aBarY, static_cast<int>(aBarW * aHpFrac + 0.5f), 4);
+
+			if (aArmorMax > 0 && aArmorCur > 0)
+			{
+				const float aArFrac = std::clamp(static_cast<float>(aArmorCur) / static_cast<float>(aArmorMax), 0.0f, 1.0f);
+				aBarG.SetColor(Color(14, 16, 22, 200));
+				aBarG.FillRect(aBarX - 1, aBarY - 5, aBarW + 2, 4);
+				aBarG.SetColor(Color(125, 215, 255));
+				aBarG.FillRect(aBarX, aBarY - 4, static_cast<int>(aBarW * aArFrac + 0.5f), 2);
+			}
+		}
+	}
+
 	g->ClearClipRect();
 }
 

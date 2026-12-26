@@ -153,6 +153,23 @@ public:
 	};
 
 	bool							HasBetaHardFlag(uint32_t theFlag) const { return mIsBetaMode && (mBetaHardFlags & theFlag) != 0; }
+
+	// Modern QoL Suite (applies across all modes)
+	uint32_t						mQolFlags;
+	int								mQolSpeedLevel;        // 1 = 1x, 2 = 2x, 3 = 3x
+	int								mQuickPlayLevel;       // 0 = inactive, 1..50 = Adventure Quick-Play
+	int								mSavedAdventureLevel;  // preserves real player Adventure level during Quick-Play
+	enum QolFlags : uint32_t
+	{
+		QOL_NONE         = 0,
+		QOL_AUTO_COLLECT = 1u << 0, // Global auto-collect sun & coins
+		QOL_SEED_TIMER   = 1u << 1, // Show remaining cooldown seconds on seed packets
+		QOL_ZOMBIE_HP    = 1u << 2, // Show sleek mini HP/armor bar above zombies
+		QOL_MASK         = 0x07u
+	};
+	bool							HasQolFlag(uint32_t theFlag) const { return (mQolFlags & theFlag) != 0; }
+	int								GetEffectiveCombatSpeed() const;
+	void							StartQuickPlayAdventure(int theLevel);
 	bool							mDanceMode;
 	bool							mDaisyMode;
 	bool							mSukhbirMode;
