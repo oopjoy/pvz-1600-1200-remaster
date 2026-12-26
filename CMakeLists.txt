@@ -253,11 +253,12 @@ if (WIN32)
 
 	target_sources(pvz-portable PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/SexyAppFramework/LawnProject.rc)
 
+	configure_file("${CMAKE_CURRENT_SOURCE_DIR}/icon.ico" "${CMAKE_CURRENT_BINARY_DIR}/icon.ico" COPYONLY)
 	set_source_files_properties(
 		${CMAKE_CURRENT_SOURCE_DIR}/src/SexyAppFramework/LawnProject.rc
 		PROPERTIES
 			COMPILE_DEFINITIONS "APP_ICON_PATH=\"icon.ico\""
-			OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/icon.ico"
+			OBJECT_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/icon.ico"
 	)
 
 	target_link_libraries(pvz-portable PRIVATE ws2_32 user32 gdi32 winmm imm32 shlwapi)

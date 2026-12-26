@@ -168,7 +168,7 @@ public:
 		QOL_MASK         = 0x07u
 	};
 	bool							HasQolFlag(uint32_t theFlag) const { return (mQolFlags & theFlag) != 0; }
-	int								GetEffectiveCombatSpeed() const;
+	int								GetEffectiveCombatSpeed();
 	void							StartQuickPlayAdventure(int theLevel);
 	bool							mDanceMode;
 	bool							mDaisyMode;

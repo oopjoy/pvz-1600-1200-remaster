@@ -4330,7 +4330,9 @@ void Plant::BurnRow(int theRow)
 	{
 		if (aGridItem->mDead)
 			continue;
-		if (aGridItem->mGridY == theRow && aGridItem->mGridItemType == GridItemType::GRIDITEM_LADDER)
+		const bool aInLadderCrossCol = (mSeedType == SeedType::SEED_JALAPENO && mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel() &&
+			aGridItem->mGridX == mPlantCol);
+		if ((aGridItem->mGridY == theRow || aInLadderCrossCol) && aGridItem->mGridItemType == GridItemType::GRIDITEM_LADDER)
 		{
 			aGridItem->GridItemDie();
 		}
@@ -5391,15 +5393,15 @@ Rect Plant::GetPlantAttackRect(PlantWeapon thePlantWeapon)
 	else switch (mSeedType)
 	{
 	case SeedType::SEED_LEFTPEATER:     aRect = Rect(0,             mY,             mX,                 mHeight);               break;
-	case SeedType::SEED_SQUASH:         aRect = mApp->mIs95Mode ? Rect(mX - 10, mY, mWidth + 30, mHeight) : Rect(mX + 20, mY, mWidth - 35, mHeight); break;
-	case SeedType::SEED_CHOMPER:        aRect = Rect(mX + 80,       mY,             mApp->mIs95Mode ? 120 : 40, mHeight); break;
+	case SeedType::SEED_SQUASH:         aRect = (mApp->mIs95Mode && !mApp->IsIZombieLevel()) ? Rect(mX - 10, mY, mWidth + 30, mHeight) : Rect(mX + 20, mY, mWidth - 35, mHeight); break;
+	case SeedType::SEED_CHOMPER:        aRect = Rect(mX + 80,       mY,             (mApp->mIs95Mode && !mApp->IsIZombieLevel()) ? 120 : 40, mHeight); break;
 	case SeedType::SEED_SPIKEWEED:
 	case SeedType::SEED_SPIKEROCK:      aRect = Rect(mX + 20,       mY,             mWidth - 50,        mHeight);               break;
 	case SeedType::SEED_POTATOMINE:     aRect = Rect(mX,            mY,             mWidth - 25,        mHeight);               break;
 	case SeedType::SEED_TORCHWOOD:      aRect = Rect(mX + 50,       mY,             30,                 mHeight);               break;
 	case SeedType::SEED_PUFFSHROOM:
 	case SeedType::SEED_SEASHROOM:      aRect = Rect(mX + 60,       mY,             230,                mHeight);               break;
-	case SeedType::SEED_FUMESHROOM:     aRect = Rect(mX + 60,       mY,             (mApp->mIs95Mode || (mApp->mIsBetaMode && !mApp->IsIZombieLevel())) ? BOARD_WIDTH : 340, mHeight); break;
+	case SeedType::SEED_FUMESHROOM:     aRect = Rect(mX + 60,       mY,             ((mApp->mIs95Mode || mApp->mIsBetaMode) && !mApp->IsIZombieLevel()) ? BOARD_WIDTH : 340, mHeight); break;
 	case SeedType::SEED_GLOOMSHROOM:    aRect = Rect(mX - 80,       mY - 80,        240,                240);                   break;
 	case SeedType::SEED_TANGLEKELP:     aRect = Rect(mX,            mY,             mWidth,             mHeight);               break;
 	case SeedType::SEED_CATTAIL:        aRect = Rect(-BOARD_WIDTH,  -BOARD_HEIGHT,  BOARD_WIDTH * 2,    BOARD_HEIGHT * 2);      break;

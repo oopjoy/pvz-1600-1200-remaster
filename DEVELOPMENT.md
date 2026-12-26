@@ -21,29 +21,29 @@
 
 ## 二、拆包结构与目录映射
 
-原 Steam GOTY `1.2.0.1096` 的 `main.pak` 已完整拆包为**散文件模式**运行（原始打包备份保留为根目录 `main.pak.bak`，打包分发时可删），以便直接检查、增量替换与 Git 追踪：
+原 Steam GOTY `1.2.0.1096` 的 `main.pak` 已完整拆包为**散文件模式**运行（本地目录不再保留 `main.pak` 打包文件），以便直接检查、增量替换与 Git 追踪：
 
 ### 1. 原版 `main.pak` 拆包目录（`1×` 基础层）
 | 目录 | 文件数 | 体积 | 作用说明 |
 | :--- | ---: | ---: | :--- |
-| `images/` | `572` | `18.90 MB` | 原版 `1×` 场景、UI、卡片、图标（含 `.jpg` + `_.png` 分离遮罩） |
-| `reanim/` | `1,963` | `19.21 MB` | 原版 `1×` 骨骼部件 PNG 与 `136` 套 `.reanim` 动画定义文件 |
-| `particles/` | `194` | `0.75 MB` | 原版 `1×` 粒子贴图与 `.xml` 粒子发射器定义 |
-| `data/` | `45` | `22.15 MB` | 当前激活语言的位图艺术字（`.txt` 字符表 + `.png` 字模图集） |
-| `properties/` | `9` | `0.21 MB` | `resources.xml`、`LawnStrings.txt` 与兼容覆盖文件 `pvz-portable.xml` |
-| `sounds/` | `171` | `7.62 MB` | `.ogg` / `.mo3` 原版音效与音乐 |
-| `compiled/` | `251` | `1.26 MB` | 原版预编译骨骼/粒子二进制缓存 |
+| `images/` | `572` | `18.90 MiB` | 原版 `1×` 场景、UI、卡片、图标（含 `.jpg` + `_.png` 分离遮罩） |
+| `reanim/` | `1,963` | `19.21 MiB` | 原版 `1×` 骨骼部件 PNG 与 `146` 个 `.reanim` 动画文件（引擎活跃 `136` 套） |
+| `particles/` | `194` | `0.75 MiB` | 原版 `1×` 粒子贴图与 `.xml` 粒子发射器定义 |
+| `data/` | `45` | `22.15 MiB` | 当前激活语言的位图艺术字（切英文时零拷贝改名暂存至 `data_zh/`） |
+| `properties/` | `9` | `0.21 MiB` | `resources.xml`、`LawnStrings.txt` 与兼容覆盖文件 `pvz-portable.xml` |
+| `sounds/` | `171` | `7.62 MiB` | `.ogg` / `.mo3` 原版音效与音乐 |
+| `compiled/` | `251` | `1.26 MiB` | 原版预编译骨骼/粒子二进制缓存 |
 
 ### 2. 高清与扩展层目录
 | 目录 | 文件数 | 体积 | 作用说明 |
 | :--- | ---: | ---: | :--- |
-| `hd2x/images/` | `305` | `40.23 MB` | `2×` 场景、UI、精修 SVG 渲染图及独立拆分缩略图（`challenge_thumbs/`、`survival_thumbs/`） |
-| `hd2x/reanim/` | `1,817` | `46.82 MB` | **`100%` 全覆盖**（`136 / 136` 套 `.reanim` 骨骼部件全部 `2×` 化，`0` 缺口） |
-| `hd2x/particles/` | `81` | `2.56 MB` | **`100%` 全覆盖**的 `2×` 粒子贴图 |
-| `hd2x/data/` | `17` | `37.56 MB` | `2×` 矢量重绘艺术字图集（`DwarvenTodcraft*`、`HouseofTerror*`、`BrianneTod32*`、`ContinuumBold14*`） |
-| `hd2x_mods/beta/` | `15` | `0.65 MB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载，切回原版自动卸载） |
-| `fonts/` | `4` | `5.20 MB` | 运行时 TTF 矢量字体（`fzse_gbk.ttf`、`pico_num.ttf` 及 2 个备份字体） |
-| `lang/zh/` & `lang/en/` | `47` / `44` | `22.29` / `0.86 MB` | 中英双语切换差异包（`data/`、`properties/LawnStrings.txt`、`pvz-portable.xml`） |
+| `hd2x/images/` | `314` | `40.35 MiB` | `2×` 场景、UI、精修 SVG 渲染图、独立拆分缩略图（`challenge_thumbs/`、`survival_thumbs/`）与独立拆分卡框（`seeds/00~08`） |
+| `hd2x/reanim/` | `1,817` | `46.82 MiB` | **`100%` 全覆盖**（`136 / 136` 套活跃 `.reanim` 骨骼部件全部 `2×` 化，`0` 缺口） |
+| `hd2x/particles/` | `81` | `2.56 MiB` | **`100%` 全覆盖**的 `2×` 粒子贴图 |
+| `hd2x/data/` | `17` | `37.56 MiB` | `2×` 矢量重绘艺术字图集（切英文时改名暂存至 `hd2x/data_zh/`） |
+| `hd2x_mods/beta/` | `15` | `0.65 MiB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载） |
+| `fonts/` | `4` | `5.20 MiB` | `fzse_gbk.ttf`、`pico_num.ttf`、`ui_num.ttf`（中文 TTF 模式下用于 UI 数字与货币符号）及 `pico_num_sharp_backup.ttf` |
+| `lang/en/` & `lang/zh/` | `44` / `2` | `0.86` / `0.14 MiB` | **零重复双语差异包**（`lang/zh/` 仅存 2 个文本文件，不重复拷贝 `data/`） |
 
 ---
 
@@ -55,7 +55,7 @@
 | :--- | :--- | :--- |
 | **1. 纯手写渐变 SVG** | `seeds.png`（9 格卡框）、`coinbank.png`（钱袋）、`Store_PriceTag.png`（价签）、`SelectorScreen_Store*.png`（商店钥匙/挂环/斜二侧透视标签牌） | 手写精确 SVG 路径 + `<linearGradient>` / `<radialGradient>`，通过 `resvg_py` 渲染至精确 `2×` 尺寸 |
 | **2. `vtracer` 纯 SVG 矢量化（方案 B / 高色深精描）** | **主界面 4 块木板** `SelectorScreen_WoodSign1~4`（含 `_press`）；**MENU 面板 7 件套** `options_menuback`、`options_backtogamebutton0/2`、`options_checkbox0/1`、`options_sliderslot`、`options_sliderknob2`；**波浪脑花红旗** `FlagMeterParts.png` | 木板与脑花旗从 **真 `1×` 原图** 起步：`2×/6× Lanczos` 加密网格 → `cv2.bilateralFilter` 保边去噪 → 调优 `vtracer`（`mode="spline"`, `corner_threshold=58~60`）→ 叠加手写对齐 SVG 挂杆/弹簧与 `fzse_gbk.ttf`；MENU 大石碑采用 `2× → vtracer(cp=8, ld=2)` + `2×` SSAA，4 个极小控件用 `4×` 网格精描防止尖角发软 |
-| **3. 原生 `2×` 场景 + 骨骼拼装（独立单图）** | `hd2x/images/challenge_thumbs/`（含僵王博士的复仇、飞贼闪击战、我是僵尸、坚果保龄球无尽、随机传送带等）、`hd2x/images/survival_thumbs/`（全 11 格） | 废弃原版长横条图集硬超分，改用 `2×` 原生场景底图 + `.reanim` 高清骨骼部件 `4×` 超采样合成独立单图，C++ 侧按关卡枚举动态加载覆盖 |
+| **3. 原生 `2×` 场景 + 骨骼拼装（独立单图）** | `hd2x/images/challenge_thumbs/`（含僵王博士的复仇、飞贼闪击战、我是僵尸、坚果保龄球极限、随机传送带等）、`hd2x/images/survival_thumbs/`（全 11 格） | 废弃原版长横条图集硬超分，改用 `2×` 原生场景底图 + `.reanim` 高清骨骼部件 `4×` 超采样合成独立单图，C++ 侧按关卡枚举动态加载覆盖 |
 | **4. AI 超分（RGB/Alpha 分离）** | `hd2x/reanim/`（1,817 张）、`hd2x/images/` 常规手绘场景与植物/僵尸 | 迭代边缘延拓 + 16px 边距 → `realesrgan-x4plus` 仅处理 RGB → 独立 `2×` Lanczos Alpha（杜绝半透明黑边），并修复 `Zombie_boss_neck.png`、`Credits_wearetheundead.png`、`Zen_GoldToolReticle.png` 等透明遮罩 |
 | **5. 纯数学 `2×` Lanczos** | `hd2x/particles/`（81 张）、软光效与极小颗粒 | 边缘延拓 + 纯 `2×` Lanczos（零 AI 脑补、零硬边光晕） |
 
@@ -65,8 +65,8 @@
 
 | 字体文件 / 图集 | 用途 | 技术细节 |
 | :--- | :--- | :--- |
-| `fonts/fzse_gbk.ttf`（方正少儿 GBK，`5.26 MB`） | 中文正文、图鉴说明、成就弹窗、主界面用户名（`test!`）、木板标签、模式/Beta 控制台 | `ImageFont.cpp` 集成 `stb_truetype.h` 运行时矢量光栅化，通过 `IsChineseTtfModeActive()` 守卫确保英文模式自动回退原版英文字体 |
-| `fonts/pico_num.ttf`（`13.6 KB`） | 植物卡片阳光数字、商店价签数字 | 从原版 `Pico129` 位图矢量化精修（圆角 B 版）；另留尖角备份 `pico_num_sharp_backup.ttf` 与未使用备份 `ui_num.ttf` |
+| `fonts/fzse_gbk.ttf`（方正少儿 GBK，`5.14 MiB`） | 中文正文、图鉴说明、成就弹窗、主界面动态用户名（`mName + '!'`）、木板标签、模式/QoL 控制台 | `ImageFont.cpp` 集成 `stb_truetype.h` 运行时矢量光栅化，通过 `IsChineseTtfModeActive()` 守卫确保英文模式自动回退原版英文字体 |
+| `fonts/pico_num.ttf`（`13.6 KB`）& `fonts/ui_num.ttf`（`40.3 KB`） | `pico_num.ttf` 用于卡片阳光数字与商店价签；`ui_num.ttf` 由 `ImageFont.cpp`（`gUiNumFallback`）在中文 TTF 模式下用于 UI 数字与货币符号（**切勿删除**） | `pico_num.ttf` 从原版 `Pico129` 位图矢量化精修（另留 `pico_num_sharp_backup.ttf` 备份） |
 | 站酷快乐体（`ZCOOL KuaiLe`，OFL 开源） | 烘焙至 `SelectorScreen_Store*.png`（商店）、右下角花瓶（选项/帮助/退出）等 UI 艺术字 | 替换原版硬超分模糊中文字样 |
 | `Chewy`（OFL 开源） | 英文趣味标题/数字风格参考 | 与中文字体视觉重量协调 |
 | `hd2x/data/`（17 套 `2×` 艺术字位图） | `DwarvenTodcraft18/24/36*`、`HouseofTerror16/20/28*`、`BrianneTod32*`、`ContinuumBold14*` | 全部完成 ASCII 居中校准；已修复 `DwarvenTodcraft18GreenInset` / `BrightGreenInset` 此前因正则漏匹配前导空格导致 `重命名` 错显 `重命0` 的图集越界 Bug（严格校验 `len(chars) == len(rects) == 1514`） |
@@ -91,14 +91,14 @@
 - `src/Lawn/Widget/GameSelector.h/.cpp`：
   - 左侧第 3 块木板（原 Zombatar 槽位）改造为 **「附加关卡」** 入口并收紧精确命中框；
   - 新增独立第 4 块木板 **`ModeSignWidget`**（复用同画风 `WoodSign4` 贴图，间距 `+45px`，完整实现手掌光标 `mDoFinger = true`、`FOLEY_BLEEP` 悬停音效、`SOUND_GRAVEBUTTON` 点击音效、悬停变绿 + 按压下沉）；
-  - 新增全屏 `800×600` **`ModeConsoleOverlay`**（统一承载原版/95/随机/Beta 切换 + `HardA`–`HardF` 6 项开关与重置）；
-  - 主界面欢迎用户名（`test!`）改为 `PvzpDrawString` 走 `2×` 矢量 TTF 渲染。
+  - 新增全屏 `800×600` 双标签 **`ModeConsoleOverlay`**（Tab 0：原版/95/随机/Beta 切换 + `HardA`–`HardG` + `SUN/Lazy/Fast` 共 10 项开关；Tab 1：现代 QoL 体验套件 + 冒险模式 `1-1`~`5-10` 任意选关 Quick-Play）；
+  - 主界面欢迎用户名（动态 `mName + '!'`）改为 `PvzpDrawString` 走 `2×` 矢量 TTF 渲染。
 - `src/Lawn/Widget/NewOptionsDialog.h/.cpp`：恢复原生干净的 MENU 菜单布局（仅保留内置原子中英双语切换按钮，不再被模式开关挤占空间）。
 - `src/Lawn/SeedPacket.cpp`、`StoreScreen.cpp`、`AchievementsScreen.cpp`、`AwardScreen.cpp`、`ContinueDialog.cpp`、`LawnDialog.cpp`：数字居中校准、商店页码倒序修复、成就与结算全量汉化。
 
 ### 3. 改版模式与创意关卡实现
 涉及核心文件：`src/ConstEnums.h`、`src/LawnApp.h/.cpp`、`src/Lawn/Board.cpp`、`Challenge.cpp`、`Coin.cpp`、`CutScene.cpp`、`Plant.cpp`、`Projectile.cpp`、`Zombie.cpp`。
-- **模式状态与持久化**：`LawnApp` 维护模式枚举与 `mBetaHardFlags`（`uint32_t` 低 6 位 `0x3Fu` 对应 `HardA`–`HardF`），持久化至 `registry.regemu`（`RuleMode` / `BetaHardFlags`）。
+- **模式与 QoL 状态持久化**：`LawnApp` 维护互斥模式开关与 `mBetaHardFlags`（`0x3FFu`，10 位）、`mQolFlags`（`0x07u`）、`mQolSpeedLevel`（`1..3`），持久化键为 `Rule95Mode` / `RuleRandomMode` / `RuleBetaMode` / `BetaHardFlags` / `QolFlags` / `QolSpeedLevel`。
 - **95 版（完整实装 + 独立 QA 通过）**：
   - 经济与掉落：阳光值 `25/50/75`（`Coin.cpp`），非特殊关僵尸 `30%` 掉阳光且含 `25%` 概率小+中+大三连爆（`Zombie.cpp`）；
   - 植物重构（`Plant.cpp` / `Projectile.h/.cpp`）：土豆雷 `50` 阳光 `10s` 出土 `3×3` 爆、高坚果 `175`（防冰车碾压 + 抗巨人 3 锤且兼容南瓜头套壳 + 亡语变窝瓜）、火炬树桩寒冰豌豆升级冰火弹（`mIs95IceFire` 溅射 + 保留并施加减速）、仙人掌 `200`（直飞尖刺 `mHitZombieIDs[2]` 最多穿透 3 只不同僵尸，隔离香蒲追踪弹）、玉米黄油定身附带减速、三叶草 `200`（吹飞气球/跳起撑杆/海豚/抛投小鬼 + 剥路障 + 20 伤减速）、大嘴花 2 格范围 `20s` 咀嚼（满甲橄榄球改为 200 重咬）、魅惑菇 `100`（满血加速 + 缓慢回血）、机枪 `450` 六连发、阳光菇 `60s` 长大、大喷整行穿透、寒冰菇/火爆辣椒强化；
@@ -110,8 +110,9 @@
 - **Beta 版（对照原版 `游玩前必读.txt` & `betainstall.ini` 对齐 + 独立 QA 通过）**：
   - 僵尸侧：二爷/小丑（`≤35%` 血量提前自爆）/橄榄球/冰车（平衡至 `1750 < 1800`）/梯子（`750`）/投石车（`1200` / 30 球）/矿工（`400`）/舞王（`50cs` 召唤）/伴舞全面重构；
   - 植物侧：坚果墙啃死原地 `300` 伤爆炸（`Zombie.cpp::EatPlant`）+ 被啃反伤 `12`（高坚果 `25`）、三线射手发射寒冰豌豆、火炬树桩寒冰豌豆变冰火溅射弹、火爆辣椒十字爆炸（整行 + 整列，交点双伤）、大喷菇 `125` 阳光整行穿透、大嘴花（`15s` / `120` 伤）、土豆雷（`7s` 出土 + `3×3` 半径 `125` 广域爆）、磁力菇（`9s` 冷却，同步覆盖地上已放梯子）、寒冰射手 `15%` / 冰瓜 `20%` 触发 `1.8s` 冻结、地刺/地刺王（`30` 伤）、窝瓜二连跳（保持 `mPlantCol` 不变并在第二跳标记滞空防撞梯子）；
-  - `BetaHardFlags`（`0x3FFu`，10 位持久化至 `registry.regemu`，控制台双栏展示）：`HardA`（出怪点 `×1.5`）、`HardB`（Flag 数目 +1 / 波数 +10）、`HardC`（强力输出/紫卡 `+25/+50` 阳光，基础植物不涨价）、`HardD`（无限制出怪：波次冷却压缩与加速刷新）、`HardE`（坟墓模式 + 选卡推荐墓碑吞噬者）、`HardF`（隐形僵尸，保留选卡预览）、`HardG`（强制迷雾模式，`Board::LoadBackgroundImages` 自动加载 `DelayLoad_Background4` 防空指针崩溃）、`SUN`（`25→50 / 15→25 / 50→50`）、`Lazy`（自动收集阳光/金币）、`Fast`（战斗 `2×` 加速）；图鉴双语实时展示 Beta 改动说明。
-- **新增独立附加关卡**：`GAMEMODE_CHALLENGE_BOWLING_ENDLESS`（坚果保龄球无尽，`23_bowling_endless.png`）与 `GAMEMODE_CHALLENGE_RANDOM_CONVEYOR`（随机传送带，允许紫卡升级植物直接种植，`24_random_conveyor.png`）。
+  - `BetaHardFlags`（`0x3FFu`，10 位持久化至 `registry.regemu`，控制台双栏展示）：`HardA`（在 Beta 基础 `×1.75` 出怪之上再 `×1.5`）、`HardB`（Flag 数目 +1 / 冒险>2 波数 +10）、`HardC`（强力输出/紫卡 `+25/+50` 阳光，基础植物不涨价）、`HardD`（无限制出怪：波次冷却压缩与加速刷新）、`HardE`（坟墓模式）、`HardF`（隐形僵尸，保留选卡预览）、`HardG`（强制迷雾模式，`Board::LoadBackgroundImages` 自动加载 `DelayLoad_Background4` 防空指针崩溃）、`SUN`（`25→50 / 15→25 / 50→50`）、`Lazy`（自动收集阳光/金币）、`Fast`（常规战斗 `2×` 加速）；另 8 种植物（双发/机枪/寒冰/大喷/三线/杨桃/裂荚/仙人掌）攻速提升至 `mLaunchRate = 125`；图鉴双语实时展示 Beta 改动说明（已用 `{NORMAL}\n` 复位 `{FLAVOR}` 换行吞并）。
+- **现代 QoL 体验套件**：全局 `1×/2×/3×` 变速（局内 `Tab` 键循环 + 右上角标）、全局自动收阳光/金币（`Coin.cpp`）、卡片冷却秒数（`SeedPacket.cpp`）、僵尸血条与护甲条（`Zombie.cpp`）、冒险模式 `1-1`~`5-10` Quick-Play 任意选关（`LawnApp.cpp`，不破坏原冒险进度与中途存档）。
+- **新增独立附加关卡**：`GAMEMODE_CHALLENGE_BOWLING_ENDLESS`（坚果保龄球极限 40 波，`23_bowling_endless.png`）与 `GAMEMODE_CHALLENGE_RANDOM_CONVEYOR`（随机传送带，允许紫卡升级植物直接种植，`24_random_conveyor.png`）。
 
 ---
 
@@ -125,7 +126,7 @@ Copy-Item -Force "D:\离线游戏\PvZ-Portable-HD-build\pvz-portable.exe" "D:\�
 ```
 
 ### 2. 跨平台 CI
-`.github/workflows/build-portable.yml` 支持自动构建 Windows / macOS / Linux 可执行程序（Linux 已配置 `NO_ZLIB=1` 静态 `libopenmpt` 与静态 `libgcc/libstdc++`）。
+`.github/workflows/build-portable.yml` 支持自动构建 macOS / Linux 可执行程序（Linux 已配置 `NO_ZLIB=1` 静态 `libopenmpt` 与静态 `libgcc/libstdc++`）；Windows CI 位于上游 `.github/workflows/ci.yml`（`main`/tag 触发），`CMakeLists.txt` 已恢复 `APP_ICON_PATH="${CMAKE_CURRENT_SOURCE_DIR}/icon.ico"` 确保干净目录可复现构建。
 
 ### 3. 开源与版权红线
 - **公开仓库（`PvZ-Portable-HD-src`）**：仅包含 C++ 源码、CMake/CI 配置与说明文档；**严禁提交 `main.pak`、`hd2x/`、`images/`、`reanim/`、`sounds/`、`fonts/fzse_gbk.ttf` 等任何受版权保护的游戏或商业字体资产**。
@@ -136,8 +137,8 @@ Copy-Item -Force "D:\离线游戏\PvZ-Portable-HD-build\pvz-portable.exe" "D:\�
 
 1. **英文模式下的少量中文化贴图未分离**：切换至英文模式后，文本、XML 与字体均已正确切回英文，但少量直接替换在 `hd2x/images/` 的中文按钮贴图（如主界面墓碑、禅境花园商店按钮、`FlagMeterLevelProgress.png`、`Achievements_pedestal*.png`）目前仍显示中文；后续可像 `hd2x/data` 一样建立 `hd2x/images_zh` / `images_en` 差分切换。
 2. **仅剩 9 张未超分的 `images/` 活跃图**：8 张手写信黑色文字遮罩（`ZombieNoteBlack1~4` 等，原样比 AI 超分更清晰）+ 1 张基本不使用的 `selector_morewaystoplay_background.png`；其余 233 张为未启用的 `zombatar_*` / `quickplay_*`。
-3. **Beta 版与社区原版差异**：当前 Beta 版实现了核心数值/机制体系、6 项 Hard 词条控制台与 15 张标志性换皮贴图，但尚未引入社区完整版中的所有专属新植物/新僵尸与特殊地图机制；后续可基于 `hd2x_mods/beta/` 隔离架构继续扩充。
-4. **本地备份文件清理（非阻断）**：根目录 `main.pak.bak`（`73.69 MB`）、`fonts/ui_num.ttf` 与 `fonts/pico_num_sharp_backup.ttf` 仅作本地备份保留，正式对外打绿色压缩包时可直接剔除。
+3. **Beta 版与社区原版差异**：当前 Beta 版实现了核心数值/机制体系、10 项双栏控制台（`HardA`–`HardG` + `SUN/Lazy/Fast`）与 15 张标志性换皮贴图，但尚未引入社区完整版中的所有专属新植物/新僵尸与特殊地图机制；后续可基于 `hd2x_mods/` 隔离架构继续扩充。
+4. **本地备份文件清理（非阻断）**：`fonts/pico_num_sharp_backup.ttf` 仅作本地备份保留，对外打包时可剔除（`fonts/ui_num.ttf` 为中文 TTF 数字回退字体，**请勿删除**）。
 5. **后续可选方向**：
    - 将其他高频小 UI（如主界面花瓶、图鉴底板）按 `vtracer` 方案 B 进一步矢量化统一画风；
    - 精选移植 **DLC 版** 经典小游戏作为附加关卡；

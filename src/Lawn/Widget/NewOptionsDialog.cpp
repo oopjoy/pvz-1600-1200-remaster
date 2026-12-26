@@ -98,18 +98,85 @@ bool ApplyLanguageSwitch(const std::filesystem::path& theResDir, bool theToChine
 		return false;
 	}
 
+	// 1) Pre-check & rename hd2x/data <-> hd2x/data_zh BEFORE touching data/
+	const std::filesystem::path aHdZh = theResDir / "hd2x" / "data";
+	const std::filesystem::path aHdZhOff = theResDir / "hd2x" / "data_zh";
+	bool aRenamedHd = false;
+	ec.clear();
+	if (!theToChinese && std::filesystem::is_directory(aHdZh, ec))
+	{
+		if (std::filesystem::exists(aHdZhOff, ec))
+		{
+			outError = "hd2x/data_zh already exists; cannot stash hd2x/data.";
+			return false;
+		}
+		ec.clear();
+		std::filesystem::rename(aHdZh, aHdZhOff, ec);
+		if (ec)
+		{
+			outError = "Failed to stash hd2x/data: " + ec.message();
+			return false;
+		}
+		aRenamedHd = true;
+	}
+	else if (theToChinese && std::filesystem::is_directory(aHdZhOff, ec) && !std::filesystem::is_directory(aHdZh, ec))
+	{
+		ec.clear();
+		std::filesystem::rename(aHdZhOff, aHdZh, ec);
+		if (ec)
+		{
+			outError = "Failed to restore hd2x/data: " + ec.message();
+			return false;
+		}
+		aRenamedHd = true;
+	}
+
+	auto rollbackHd = [&]() {
+		if (!aRenamedHd) return;
+		std::error_code rEc;
+		if (!theToChinese && std::filesystem::is_directory(aHdZhOff, rEc) && !std::filesystem::exists(aHdZh, rEc))
+			std::filesystem::rename(aHdZhOff, aHdZh, rEc);
+		else if (theToChinese && std::filesystem::is_directory(aHdZh, rEc) && !std::filesystem::exists(aHdZhOff, rEc))
+			std::filesystem::rename(aHdZh, aHdZhOff, rEc);
+	};
+
+	// 2) Swap data/ (deferring cleanup of old data until properties copies also succeed)
+	const std::filesystem::path aOldData = theResDir / "data_lang_old";
+	bool aHadOldData = false;
+	bool aUsedStashRestore = false;
+	bool aStashedCurrentZh = false;
+
+	auto rollbackAll = [&]() {
+		std::error_code rEc;
+		if (aUsedStashRestore)
+		{
+			if (std::filesystem::exists(aDstData, rEc))
+				std::filesystem::rename(aDstData, aStashZhData, rEc);
+			if (aHadOldData && std::filesystem::exists(aOldData, rEc))
+				std::filesystem::rename(aOldData, aDstData, rEc);
+		}
+		else
+		{
+			std::filesystem::remove_all(aDstData, rEc);
+			const std::filesystem::path aPrev = aStashedCurrentZh ? aStashZhData : aOldData;
+			if (aHadOldData && std::filesystem::exists(aPrev, rEc))
+				std::filesystem::rename(aPrev, aDstData, rEc);
+		}
+		rollbackHd();
+	};
+
 	if (theToChinese && aHasStashZh)
 	{
-		// Zero-duplication fast path: remove temporary EN data/ and restore stashed data_zh/ -> data/
-		const std::filesystem::path aOldData = theResDir / "data_lang_old";
+		// Zero-duplication fast path: move EN data/ -> data_lang_old, restore data_zh/ -> data/
 		std::filesystem::remove_all(aOldData, ec);
 		ec.clear();
-		bool aHadOldData = std::filesystem::exists(aDstData, ec);
+		aHadOldData = std::filesystem::exists(aDstData, ec);
 		if (aHadOldData)
 		{
 			std::filesystem::rename(aDstData, aOldData, ec);
 			if (ec)
 			{
+				rollbackHd();
 				outError = "Failed to replace EN data/: " + ec.message();
 				return false;
 			}
@@ -119,17 +186,14 @@ bool ApplyLanguageSwitch(const std::filesystem::path& theResDir, bool theToChine
 		{
 			if (aHadOldData)
 			{
-				std::error_code rollbackEc;
-				std::filesystem::rename(aOldData, aDstData, rollbackEc);
+				std::error_code rEc;
+				std::filesystem::rename(aOldData, aDstData, rEc);
 			}
+			rollbackHd();
 			outError = "Failed to restore data_zh/: " + ec.message();
 			return false;
 		}
-		if (aHadOldData)
-		{
-			std::error_code cleanupEc;
-			std::filesystem::remove_all(aOldData, cleanupEc);
-		}
+		aUsedStashRestore = true;
 	}
 	else
 	{
@@ -142,19 +206,20 @@ bool ApplyLanguageSwitch(const std::filesystem::path& theResDir, bool theToChine
 		{
 			std::error_code cleanupEc;
 			std::filesystem::remove_all(aTmpData, cleanupEc);
+			rollbackHd();
 			outError = "Failed to copy language data: " + ec.message();
 			return false;
 		}
 
 		// When switching ZH -> EN, stash active ZH data/ -> data_zh/ (zero copy!) instead of deleting it.
-		const bool aStashCurrentZh = (!theToChinese && !aHasStashZh);
-		const std::filesystem::path aMoveTarget = aStashCurrentZh ? aStashZhData : (theResDir / "data_lang_old");
-		if (!aStashCurrentZh)
+		aStashedCurrentZh = (!theToChinese && !aHasStashZh);
+		const std::filesystem::path aMoveTarget = aStashedCurrentZh ? aStashZhData : aOldData;
+		if (!aStashedCurrentZh)
 		{
 			std::filesystem::remove_all(aMoveTarget, ec);
 			ec.clear();
 		}
-		bool aHadOldData = std::filesystem::exists(aDstData, ec);
+		aHadOldData = std::filesystem::exists(aDstData, ec);
 		if (aHadOldData)
 		{
 			std::filesystem::rename(aDstData, aMoveTarget, ec);
@@ -162,6 +227,7 @@ bool ApplyLanguageSwitch(const std::filesystem::path& theResDir, bool theToChine
 			{
 				std::error_code cleanupEc;
 				std::filesystem::remove_all(aTmpData, cleanupEc);
+				rollbackHd();
 				outError = "Failed to replace data/: " + ec.message();
 				return false;
 			}
@@ -172,41 +238,37 @@ bool ApplyLanguageSwitch(const std::filesystem::path& theResDir, bool theToChine
 		{
 			if (aHadOldData)
 			{
-				std::error_code rollbackEc;
-				std::filesystem::rename(aMoveTarget, aDstData, rollbackEc);
+				std::error_code rEc;
+				std::filesystem::rename(aMoveTarget, aDstData, rEc);
 			}
+			rollbackHd();
 			outError = "Failed to activate new data/: " + ec.message();
 			return false;
 		}
-		if (aHadOldData && !aStashCurrentZh)
-		{
-			std::error_code cleanupEc;
-			std::filesystem::remove_all(aMoveTarget, cleanupEc);
-		}
 	}
 
+	// 3) Copy properties/ text files; roll back both data/ and hd2x/data on failure
+	ec.clear();
 	std::filesystem::copy_file(aSrcStrings, theResDir / "properties" / "LawnStrings.txt", std::filesystem::copy_options::overwrite_existing, ec);
 	if (ec)
 	{
+		rollbackAll();
 		outError = "Failed to copy LawnStrings.txt: " + ec.message();
 		return false;
 	}
 	std::filesystem::copy_file(aSrcXml, theResDir / "properties" / "pvz-portable.xml", std::filesystem::copy_options::overwrite_existing, ec);
 	if (ec)
 	{
+		rollbackAll();
 		outError = "Failed to copy pvz-portable.xml: " + ec.message();
 		return false;
 	}
 
-	const std::filesystem::path aHdZh = theResDir / "hd2x" / "data";
-	const std::filesystem::path aHdZhOff = theResDir / "hd2x" / "data_zh";
-	if (!theToChinese && std::filesystem::is_directory(aHdZh, ec))
+	// 4) All steps succeeded: clean up temporary old data directory
+	if (aHadOldData && !aStashedCurrentZh)
 	{
-		std::filesystem::rename(aHdZh, aHdZhOff, ec);
-	}
-	else if (theToChinese && std::filesystem::is_directory(aHdZhOff, ec) && !std::filesystem::is_directory(aHdZh, ec))
-	{
-		std::filesystem::rename(aHdZhOff, aHdZh, ec);
+		std::error_code cleanupEc;
+		std::filesystem::remove_all(aOldData, cleanupEc);
 	}
 
 	return true;

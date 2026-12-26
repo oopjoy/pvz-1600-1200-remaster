@@ -456,3 +456,23 @@ build-*/
 
 # Game recordings
 *.dmo
+
+# Defensive copyright guards: never commit copyrighted game assets or commercial fonts to public source repo
+/hd2x/
+/hd2x_mods/
+/images/
+/reanim/
+/particles/
+/sounds/
+/data/
+/data_zh/
+/data_lang_tmp/
+/data_lang_old/
+/lang/
+/fonts/
+*.pak
+*.pak.bak
+*.ttf
+*.otf
+*.ogg
+*.mo3

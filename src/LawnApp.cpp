@@ -3337,10 +3337,15 @@ void LawnApp::UpdateRegisterInfo()
 
 }
 
-int LawnApp::GetEffectiveCombatSpeed() const
+int LawnApp::GetEffectiveCombatSpeed()
 {
 	int aSpeed = std::clamp(mQolSpeedLevel, 1, 3);
-	if (HasBetaHardFlag(BETA_OPT_FAST) && aSpeed < 2)
+	const bool aIsNonCombatSpecial =
+		(mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN ||
+		 mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM ||
+		 mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
+		 IsIZombieLevel() || IsScaryPotterLevel());
+	if (HasBetaHardFlag(BETA_OPT_FAST) && !aIsNonCombatSpecial && aSpeed < 2)
 		aSpeed = 2;
 	return aSpeed;
 }

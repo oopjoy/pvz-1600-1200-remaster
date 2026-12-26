@@ -47,6 +47,7 @@
 #include <SDL3/SDL.h>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include "../../PvzpLib/PvzpParticle.h"
 #include "widget/Dialog.h"
 #include "widget/WidgetManager.h"
@@ -67,7 +68,14 @@ bool IsChineseUiActiveForSelector()
 		return true;
 	if (std::filesystem::is_directory(aResDir / "hd2x" / "data_zh", ec))
 		return false;
-	return true;
+	std::ifstream aIn(aResDir / "properties" / "pvz-portable.xml", std::ios::binary);
+	if (aIn)
+	{
+		std::string aContent((std::istreambuf_iterator<char>(aIn)), std::istreambuf_iterator<char>());
+		if (aContent.find("OPTIONS_MUSIC_LABEL") != std::string::npos && aContent.find("\xE9\x9F\xB3\xE4\xB9\x90") != std::string::npos)
+			return true;
+	}
+	return false;
 }
 } // namespace
 

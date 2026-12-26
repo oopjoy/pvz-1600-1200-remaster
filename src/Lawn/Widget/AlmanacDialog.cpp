@@ -379,13 +379,13 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 			default: break;
 			}
 		}
-		if (aNote95) aDescriptionName += aNote95;
+		if (aNote95) { aDescriptionName += "{NORMAL}"; aDescriptionName += aNote95; }
 	}
 	else if (mApp && mApp->mIsRandomMode)
 	{
 		aDescriptionName += aIsZhUi
-			? "\n[随机版] 种植随机变身(蘑菇自动唤醒)，3列后10%彩蛋出怪。"
-			: "\n[Random] Morphs on plant (shrooms awake); 10% zombie pop on col 3+.";
+			? "{NORMAL}\n[随机版] 种植随机变身(蘑菇自动唤醒)，3列后10%彩蛋出怪。"
+			: "{NORMAL}\n[Random] Morphs on plant (shrooms awake); 10% zombie pop on col 3+.";
 	}
 	else if (mApp && mApp->mIsBetaMode)
 	{
@@ -432,7 +432,7 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 			default: break;
 			}
 		}
-		if (aNoteBeta) aDescriptionName += aNoteBeta;
+		if (aNoteBeta) { aDescriptionName += "{NORMAL}"; aDescriptionName += aNoteBeta; }
 	}
 	PvzpDrawString(g, aName, 617, 288, Sexy::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
 	PvzpDrawStringWrapped(g, aDescriptionName, Rect(485, 309, 258, 206), Sexy::FONT_BRIANNETOD12, Color(40, 50, 90), DS_ALIGN_LEFT);
@@ -593,13 +593,13 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 				default: break;
 				}
 			}
-			if (aZNote95) aDescription += aZNote95;
+			if (aZNote95) { aDescription += "{NORMAL}"; aDescription += aZNote95; }
 		}
 		else if (mApp && mApp->mIsRandomMode)
 		{
 			aDescription += aIsZhUi
-				? "\n[随机版] 常规波次25%随机变异，击杀20%掉盲盒。"
-				: "\n[Random] 25% wave mutation; 20% mystery drop.";
+				? "{NORMAL}\n[随机版] 常规波次25%随机变异，击杀20%掉盲盒。"
+				: "{NORMAL}\n[Random] 25% wave mutation; 20% mystery drop.";
 		}
 		else if (mApp && mApp->mIsBetaMode)
 		{
@@ -632,7 +632,7 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 				default: break;
 				}
 			}
-			if (aZNoteBeta) aDescription += aZNoteBeta;
+			if (aZNoteBeta) { aDescription += "{NORMAL}"; aDescription += aZNoteBeta; }
 		}
 		aAlign = DS_ALIGN_LEFT;
 	}
