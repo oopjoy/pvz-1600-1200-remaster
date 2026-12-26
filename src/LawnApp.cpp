@@ -3287,8 +3287,11 @@ std::string LawnApp::GetLocalizedChallengeName(const ChallengeDefinition& theDef
 		case GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL: return "Unsodded Endless";
 		case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_NIGHT:  return "Last Stand Night";
 		case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_ROOF:   return "Last Stand Roof";
-		case GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME:   return "Bobsled Extreme";
-		case GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME:  return "Air Raid Extreme";
+		case GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME:    return "Bobsled Extreme";
+		case GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME:   return "Air Raid Extreme";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_FOREST:         return "DLC: Forest Camp";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST:   return "DLC: Snowy Forest";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN:      return "DLC: Halloween Night";
 		default: break;
 		}
 	}

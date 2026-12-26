@@ -123,7 +123,10 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_LAST_STAND_NIGHT, .mChallengeIconIndex = 29, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 4, .mChallengeName = "黑夜坚不可摧" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_LAST_STAND_ROOF, .mChallengeIconIndex = 30, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 5, .mCol = 0, .mChallengeName = "屋顶坚不可摧" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME, .mChallengeIconIndex = 31, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 5, .mCol = 1, .mChallengeName = "冰河雪橇极限" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME, .mChallengeIconIndex = 32, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 5, .mCol = 2, .mChallengeName = "气球大空袭强化" }
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME, .mChallengeIconIndex = 32, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 5, .mCol = 2, .mChallengeName = "气球大空袭强化" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_FOREST, .mChallengeIconIndex = 33, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 5, .mCol = 3, .mChallengeName = "DLC: 森林露营" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST, .mChallengeIconIndex = 34, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 5, .mCol = 4, .mChallengeName = "DLC: 雪夜森林" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN, .mChallengeIconIndex = 35, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 6, .mCol = 0, .mChallengeName = "DLC: 万圣节之夜" }
 };
 
 ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
@@ -305,6 +308,7 @@ void ChallengeScreen::LoadStandaloneThumbOverrides()
 
 	aLoadDir(aBaseDir / "hd2x" / "images" / "challenge_thumbs", mChallengeThumbOverrides);
 	aLoadDir(aBaseDir / "hd2x_mods" / "expansion" / "thumbs", mChallengeThumbOverrides);
+	aLoadDir(aBaseDir / "hd2x_mods" / "dlc" / "thumbs", mChallengeThumbOverrides);
 	aLoadDir(aBaseDir / "hd2x" / "images" / "survival_thumbs", mSurvivalThumbOverrides);
 }
 

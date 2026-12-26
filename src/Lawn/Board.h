@@ -30,6 +30,7 @@
 #include "../PvzpLib/DataArray.h"
 #include "../PvzpLib/PvzpCommon.h"
 #include "widget/Widget.h"
+#include "graphics/MemoryImage.h"
 #include "widget/ButtonListener.h"
 
 #include "Plant.h"
@@ -169,6 +170,7 @@ public:
 	int32_t							mShakeAmountX;
 	int32_t							mShakeAmountY;
 	BackgroundType					mBackground;
+	std::unique_ptr<Sexy::MemoryImage> mCustomBackdropImage;
 	int32_t							mLevel;
 	int32_t							mSodPosition;
 	int32_t							mPrevMouseX;

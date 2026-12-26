@@ -495,13 +495,11 @@ public:
 		if (!mVisible)
 			return;
 
-		// Full-screen smooth dim backdrop (no awkward box clipping)
-		g->SetColor(Color(8, 10, 18, 165));
+		// Subtle full-screen dim backdrop (matching native PvZ dialogs, no offset black box)
+		g->SetColor(Color(0, 0, 0, 96));
 		g->FillRect(0, 0, mWidth, mHeight);
 
 		const Rect& r = mPanelRect;
-		g->SetColor(Color(0, 0, 0, 160));
-		g->FillRect(r.mX + 5, r.mY + 5, r.mWidth, r.mHeight);
 
 		// Dark stone panel with double bevel
 		g->SetColor(Color(34, 34, 52, 252));

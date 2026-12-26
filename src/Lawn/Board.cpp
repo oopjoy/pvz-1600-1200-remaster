@@ -21,11 +21,14 @@
 
 #include <time.h>
 #include <algorithm>
+#include <cstring>
+#include <filesystem>
 #include <SDL3/SDL.h>
 #include <format>
 #include <memory>
 #include <iterator>
 #include "Board.h"
+#include "../SexyAppFramework/imagelib/ImageLib.h"
 #include "ZenGarden.h"
 #include "Coin.h"
 #include "Plant.h"
@@ -638,7 +641,10 @@ void Board::PickZombieWaves()
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->IsShovelLevel() || aGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2 ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING_2 || aGameMode == GameMode::GAMEMODE_CHALLENGE_POGO_PARTY ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME)
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN)
 			mNumWaves = 30;
 		else
 			mNumWaves = 40;
@@ -911,6 +917,39 @@ void Board::LoadBackgroundImages()
 	{
 		mResourceGroups.Acquire("DelayLoad_Background4");
 	}
+
+	mCustomBackdropImage.reset();
+	const char* aDlcBgName = nullptr;
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST)
+		aDlcBgName = "dlc_forest.jpg";
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST)
+		aDlcBgName = "dlc_snowy_forest.jpg";
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN)
+		aDlcBgName = "dlc_halloween.jpg";
+	if (aDlcBgName)
+	{
+		std::filesystem::path aBaseDir;
+		if (const char* aSdlBase = SDL_GetBasePath())
+			aBaseDir = Sexy::PathFromU8(aSdlBase);
+		else
+			aBaseDir = std::filesystem::current_path();
+		std::filesystem::path aBgPath = aBaseDir / "hd2x_mods" / "dlc" / "backgrounds" / aDlcBgName;
+		std::error_code ec;
+		if (std::filesystem::is_regular_file(aBgPath, ec))
+		{
+			std::unique_ptr<ImageLib::Image> aSrc(ImageLib::GetImage(Sexy::PathToU8(aBgPath), false));
+			if (aSrc && aSrc->GetWidth() > 0 && aSrc->GetHeight() > 0 && aSrc->GetBits())
+			{
+				auto aImg = std::make_unique<Sexy::MemoryImage>(mApp);
+				aImg->Create(aSrc->GetWidth(), aSrc->GetHeight());
+				std::memcpy(aImg->GetBits(), aSrc->GetBits(),
+					static_cast<size_t>(aSrc->GetWidth()) * static_cast<size_t>(aSrc->GetHeight()) * sizeof(uint32_t));
+				aImg->mHasAlpha = false;
+				aImg->BitsChanged();
+				mCustomBackdropImage = std::move(aImg);
+			}
+		}
+	}
 }
 
 void Board::PickBackground()
@@ -972,6 +1011,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR:
 	case GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS:
 	case GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_FOREST:
 		mBackground = BackgroundType::BACKGROUND_1_DAY;
 		break;
 
@@ -985,6 +1025,8 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_GRAVE_DANGER:
 	case GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM:
 	case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_NIGHT:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN:
 	case GameMode::GAMEMODE_SCARY_POTTER_1:
 	case GameMode::GAMEMODE_SCARY_POTTER_2:
 	case GameMode::GAMEMODE_SCARY_POTTER_3:
@@ -6150,6 +6192,13 @@ void Board::DrawIce(Graphics* g, int theGridY)
 
 void Board::DrawBackdrop(Graphics* g)
 {
+	if (mCustomBackdropImage)
+	{
+		g->DrawImage(mCustomBackdropImage.get(), Rect(-BOARD_OFFSET, 0, 1400, 600),
+			Rect(0, 0, mCustomBackdropImage->mWidth, mCustomBackdropImage->mHeight));
+		return;
+	}
+
 	Image* aBgImage = nullptr;
 	switch (mBackground)
 	{
