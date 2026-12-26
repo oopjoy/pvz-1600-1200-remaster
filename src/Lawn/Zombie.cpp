@@ -1289,10 +1289,6 @@ void Zombie::PickRandomSpeed()
 		{
 			mVelX *= 1.15f;
 		}
-		if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_D))
-		{
-			mVelX *= 1.2f;
-		}
 	}
 
 	UpdateAnimSpeed();
@@ -7248,8 +7244,11 @@ void Zombie::EatPlant(Plant* thePlant)
 	{
 		mApp->PlaySample(SOUND_GULP);
 		const bool aTallNutRevenge = mApp->mIs95Mode && thePlant->mSeedType == SeedType::SEED_TALLNUT && !mApp->IsIZombieLevel();
+		const bool aBetaWallNutExplode = mApp->mIsBetaMode && thePlant->mSeedType == SeedType::SEED_WALLNUT && !mApp->IsIZombieLevel();
 		const int aNutCol = thePlant->mPlantCol;
 		const int aNutRow = thePlant->mRow;
+		const int aNutCenterX = thePlant->mX + 40;
+		const int aNutCenterY = thePlant->mY + 40;
 
 		mBoard->mPlantsEaten++;
 		thePlant->Die();
@@ -7257,6 +7256,26 @@ void Zombie::EatPlant(Plant* thePlant)
 		if (aTallNutRevenge)
 		{
 			mBoard->NewPlant(aNutCol, aNutRow, SeedType::SEED_SQUASH, SeedType::SEED_NONE);
+		}
+		else if (aBetaWallNutExplode)
+		{
+			mApp->PlaySample(SOUND_POTATO_MINE);
+			mBoard->ShakeBoard(2, -3);
+			mApp->AddPvzpParticle(static_cast<float>(aNutCenterX), static_cast<float>(aNutCenterY),
+				Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_PARTICLE, aNutRow, 0), ParticleEffect::PARTICLE_POWIE);
+			for (Zombie* aBlastZ : mBoard->mZombies)
+			{
+				if (aBlastZ->mDead || aBlastZ->IsDeadOrDying() || aBlastZ->mMindControlled || !aBlastZ->IsOnBoard())
+					continue;
+				if (std::abs(aBlastZ->mRow - aNutRow) <= 1)
+				{
+					Rect aZR = aBlastZ->GetZombieRect();
+					if (GetCircleRectOverlap(aNutCenterX, aNutCenterY, 85, aZR))
+					{
+						aBlastZ->TakeDamage(300, 0U);
+					}
+				}
+			}
 		}
 
 		if (mBoard->mLevel >= 2 && mBoard->mLevel <= 4 && mApp->IsFirstTimeAdventureMode())

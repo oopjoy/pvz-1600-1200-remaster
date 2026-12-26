@@ -1422,7 +1422,7 @@ void Plant::UpdateTorchwood()
 				}
 				else if (aProjectile->mProjectileType == ProjectileType::PROJECTILE_SNOWPEA)
 				{
-					if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel())
+					if (mApp && (mApp->mIs95Mode || mApp->mIsBetaMode) && !mApp->IsIZombieLevel())
 					{
 						aProjectile->ConvertToFireball(mPlantCol);
 						aProjectile->mIs95IceFire = true;
@@ -4312,10 +4312,17 @@ void Plant::BurnRow(int theRow)
 	{
 		if (aZombie->mDead)
 			continue;
-		if ((aZombie->mZombieType == ZombieType::ZOMBIE_BOSS || aZombie->mRow == theRow) && aZombie->EffectedByDamage(aDamageRangeFlags))
+		const bool aInRow = (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS || aZombie->mRow == theRow);
+		const bool aInBetaCrossCol = (mSeedType == SeedType::SEED_JALAPENO && mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel() &&
+			GetRectOverlap(aZombie->GetZombieRect(), Rect(mX, 0, 80, BOARD_HEIGHT)) >= 0);
+		if ((aInRow || aInBetaCrossCol) && aZombie->EffectedByDamage(aDamageRangeFlags))
 		{
 			aZombie->RemoveColdEffects();
 			aZombie->ApplyBurn();
+			if (aInRow && aInBetaCrossCol && !aZombie->IsDeadOrDying())
+			{
+				aZombie->ApplyBurn();
+			}
 		}
 	}
 
@@ -4636,9 +4643,13 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 	ProjectileType aProjectileType = ProjectileType::PROJECTILE_PEA;
 	switch (mSeedType)
 	{
+	case SeedType::SEED_THREEPEATER:
+		aProjectileType = (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+			? ProjectileType::PROJECTILE_SNOWPEA
+			: ProjectileType::PROJECTILE_PEA;
+		break;
 	case SeedType::SEED_PEASHOOTER:
 	case SeedType::SEED_REPEATER:
-	case SeedType::SEED_THREEPEATER:
 	case SeedType::SEED_SPLITPEA:
 	case SeedType::SEED_GATLINGPEA:
 	case SeedType::SEED_LEFTPEATER:
@@ -5200,10 +5211,43 @@ int Plant::GetCost(SeedType theSeedType, SeedType theImitaterType)
 		}
 		const PlantDefinition& aPlantDef = GetPlantDefinition(aEffectiveType);
 		int aCost = aPlantDef.mSeedCost;
-		if (gLawnApp && gLawnApp->HasBetaHardFlag(LawnApp::BETA_HARD_C) &&
-			!gLawnApp->IsIZombieLevel() && aCost > 0)
+		if (gLawnApp && gLawnApp->mIsBetaMode && !gLawnApp->IsIZombieLevel() && aEffectiveType == SeedType::SEED_FUMESHROOM)
 		{
-			aCost += 25;
+			aCost = 125;
+		}
+		if (gLawnApp && gLawnApp->HasBetaHardFlag(LawnApp::BETA_HARD_C) && !gLawnApp->IsIZombieLevel())
+		{
+			switch (aEffectiveType)
+			{
+			case SeedType::SEED_CHERRYBOMB:
+			case SeedType::SEED_SNOWPEA:
+			case SeedType::SEED_CHOMPER:
+			case SeedType::SEED_REPEATER:
+			case SeedType::SEED_FUMESHROOM:
+			case SeedType::SEED_ICESHROOM:
+			case SeedType::SEED_DOOMSHROOM:
+			case SeedType::SEED_SQUASH:
+			case SeedType::SEED_THREEPEATER:
+			case SeedType::SEED_JALAPENO:
+			case SeedType::SEED_TORCHWOOD:
+			case SeedType::SEED_TALLNUT:
+			case SeedType::SEED_STARFRUIT:
+			case SeedType::SEED_MAGNETSHROOM:
+			case SeedType::SEED_MELONPULT:
+				aCost += 25;
+				break;
+			case SeedType::SEED_GATLINGPEA:
+			case SeedType::SEED_TWINSUNFLOWER:
+			case SeedType::SEED_GLOOMSHROOM:
+			case SeedType::SEED_CATTAIL:
+			case SeedType::SEED_WINTERMELON:
+			case SeedType::SEED_SPIKEROCK:
+			case SeedType::SEED_COBCANNON:
+				aCost += 50;
+				break;
+			default:
+				break;
+			}
 		}
 		return aCost;
 	}
@@ -5355,7 +5399,7 @@ Rect Plant::GetPlantAttackRect(PlantWeapon thePlantWeapon)
 	case SeedType::SEED_TORCHWOOD:      aRect = Rect(mX + 50,       mY,             30,                 mHeight);               break;
 	case SeedType::SEED_PUFFSHROOM:
 	case SeedType::SEED_SEASHROOM:      aRect = Rect(mX + 60,       mY,             230,                mHeight);               break;
-	case SeedType::SEED_FUMESHROOM:     aRect = Rect(mX + 60,       mY,             mApp->mIs95Mode ? BOARD_WIDTH : 340, mHeight); break;
+	case SeedType::SEED_FUMESHROOM:     aRect = Rect(mX + 60,       mY,             (mApp->mIs95Mode || (mApp->mIsBetaMode && !mApp->IsIZombieLevel())) ? BOARD_WIDTH : 340, mHeight); break;
 	case SeedType::SEED_GLOOMSHROOM:    aRect = Rect(mX - 80,       mY - 80,        240,                240);                   break;
 	case SeedType::SEED_TANGLEKELP:     aRect = Rect(mX,            mY,             mWidth,             mHeight);               break;
 	case SeedType::SEED_CATTAIL:        aRect = Rect(-BOARD_WIDTH,  -BOARD_HEIGHT,  BOARD_WIDTH * 2,    BOARD_HEIGHT * 2);      break;

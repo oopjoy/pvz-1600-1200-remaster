@@ -891,6 +891,11 @@ void Board::LoadBackgroundImages()
 		PVZP_ASSERT(false);
 		break;
 	}
+
+	if (StageHasFog() && mBackground != BackgroundType::BACKGROUND_4_FOG)
+	{
+		mResourceGroups.Acquire("DelayLoad_Background4");
+	}
 }
 
 void Board::PickBackground()
@@ -5561,6 +5566,12 @@ void Board::UpdateZombieSpawning()
 	}
 
 	mZombieCountDown--;
+	if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_D) && !mApp->IsIZombieLevel() &&
+		!mApp->IsWallnutBowlingLevel() && mCurrentWave < mNumWaves &&
+		mZombieCountDown > 6 && (mMainCounter % 2 == 0))
+	{
+		mZombieCountDown--;
+	}
 	if (mCurrentWave == mNumWaves && mApp->IsSurvivalMode())
 	{
 		if (mZombieCountDown == 0)
@@ -5611,6 +5622,15 @@ void Board::UpdateZombieSpawning()
 			{
 				mZombieCountDown = ZOMBIE_COUNTDOWN + Rand(ZOMBIE_COUNTDOWN_RANGE);
 			}
+			if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_D) && !mApp->IsIZombieLevel() && !mApp->IsWallnutBowlingLevel())
+			{
+				mZombieCountDown = std::min(mZombieCountDown, 900);
+			}
+		}
+		if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_D) && !mApp->IsIZombieLevel() && !mApp->IsWallnutBowlingLevel() &&
+			IsFlagWave(mCurrentWave) && mZombieCountDown > 1200)
+		{
+			mZombieCountDown = 1200;
 		}
 		mZombieCountDownStart = mZombieCountDown;
 	}
@@ -7611,6 +7631,8 @@ void Board::DrawFog(Graphics* g)
 {
 	bool aIs3DAccelerated = mApp->Is3DAccelerated();
 	Image* aImageFog = aIs3DAccelerated ? Sexy::IMAGE_FOG : Sexy::IMAGE_FOG_SOFTWARE;
+	if (!aImageFog)
+		return;
 	// the fog animation uses 900- and 500-frame periods; mod by their lcm (4500) to avoid float precision loss on large counters
 	constexpr uint32_t FOG_ANIM_PERIOD = 4500;
 	float aTime = static_cast<float>(mMainCounter % FOG_ANIM_PERIOD) * PI * 2;
@@ -8970,7 +8992,19 @@ bool Board::StageHasZombieWalkInFromRight()
 
 bool Board::StageHasFog()
 {
-	return !mApp->IsStormyNightLevel() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL && mBackground == BackgroundType::BACKGROUND_4_FOG;
+	if (mApp->IsStormyNightLevel() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL)
+		return false;
+	if (mBackground == BackgroundType::BACKGROUND_4_FOG)
+		return true;
+	if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_G) &&
+		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
+		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
+		!mApp->IsSquirrelLevel() && !mApp->IsArtChallenge() &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
+		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM)
+		return true;
+	return false;
 }
 
 bool Board::StageIsDayWithoutPool() {
@@ -8988,6 +9022,7 @@ int Board::LeftFogColumn()
 	if (mLevel == 31)													return 6;
 	if (mLevel >= 32 && mLevel <= 36)									return 5;
 	if (mLevel >= 37 && mLevel <= 40)									return 4;
+	if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_G))					return 5;
 	PVZP_ASSERT(false);
 
 	Sexy::Unreachable();

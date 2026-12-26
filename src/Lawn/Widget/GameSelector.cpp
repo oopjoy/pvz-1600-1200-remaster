@@ -197,7 +197,7 @@ public:
 
 		const int aMode = mOwner->GetCurrentRuleMode();
 		int aHardCount = 0;
-		for (int i = 0; i < 6; ++i)
+		for (int i = 0; i < 10; ++i)
 		{
 			if ((mOwner->mApp->mBetaHardFlags & (1u << i)) != 0)
 				++aHardCount;
@@ -242,24 +242,23 @@ public:
 	Sexy::Rect mDoneRect;
 
 	static constexpr int kModeCount = 4;
-	static constexpr int kHardCount = 6;
-	static constexpr int kHardTopY = 232;
-	static constexpr int kHardRowH = 38;
+	static constexpr int kHardCount = 10;
+	static constexpr int kLeftRows = 7; // HardA..HardG
+	static constexpr int kHardTopY = 216;
+	static constexpr int kHardRowH = 34;
 
 	explicit ModeConsoleOverlay(GameSelector* theOwner) : mOwner(theOwner)
 	{
 		mVisible = false;
 		mMouseVisible = false;
 		Resize(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
-		mPanelRect = Rect(170, 58, 460, 484);
-		const int aColW = 204;
+		mPanelRect = Rect(82, 48, 636, 504);
+		const int aColW = 142;
 		const int aRowH = 34;
-		mModeRects[0] = Rect(190, 112, aColW, aRowH);
-		mModeRects[1] = Rect(406, 112, aColW, aRowH);
-		mModeRects[2] = Rect(190, 152, aColW, aRowH);
-		mModeRects[3] = Rect(406, 152, aColW, aRowH);
-		mResetRect = Rect(210, 488, 165, 36);
-		mDoneRect = Rect(425, 488, 165, 36);
+		for (int i = 0; i < kModeCount; ++i)
+			mModeRects[i] = Rect(102 + i * 150, 108, aColW, aRowH);
+		mResetRect = Rect(215, 498, 165, 36);
+		mDoneRect = Rect(420, 498, 165, 36);
 	}
 
 	static uint32_t FlagForRow(int theRow)
@@ -270,9 +269,21 @@ public:
 			LawnApp::BETA_HARD_C,
 			LawnApp::BETA_HARD_D,
 			LawnApp::BETA_HARD_E,
-			LawnApp::BETA_HARD_F
+			LawnApp::BETA_HARD_F,
+			LawnApp::BETA_HARD_G,
+			LawnApp::BETA_OPT_SUN,
+			LawnApp::BETA_OPT_LAZY,
+			LawnApp::BETA_OPT_FAST
 		};
 		return (theRow >= 0 && theRow < kHardCount) ? kFlags[theRow] : 0u;
+	}
+
+	Sexy::Rect RectForHard(int theIdx) const
+	{
+		if (theIdx < kLeftRows)
+			return Rect(mPanelRect.mX + 18, kHardTopY + theIdx * kHardRowH, 298, kHardRowH);
+		int aRightRow = theIdx - kLeftRows;
+		return Rect(mPanelRect.mX + 324, kHardTopY + aRightRow * 44, 294, 42);
 	}
 
 	int HitTestMode(int x, int y) const
@@ -287,12 +298,12 @@ public:
 
 	int HitTestHard(int x, int y) const
 	{
-		if (x < mPanelRect.mX + 16 || x >= mPanelRect.mX + mPanelRect.mWidth - 16)
-			return -1;
-		if (y < kHardTopY || y >= kHardTopY + kHardCount * kHardRowH)
-			return -1;
-		int aIdx = (y - kHardTopY) / kHardRowH;
-		return (aIdx >= 0 && aIdx < kHardCount) ? aIdx : -1;
+		for (int i = 0; i < kHardCount; ++i)
+		{
+			if (RectForHard(i).Contains(x, y))
+				return i;
+		}
+		return -1;
 	}
 
 	void MouseMove(int x, int y) override
@@ -406,7 +417,7 @@ public:
 			g->SetColor(aSel ? Color(175, 245, 160, 255) : (aHov ? Color(190, 196, 235, 255) : Color(102, 106, 140, 255)));
 			g->DrawRect(mr.mX, mr.mY, mr.mWidth - 1, mr.mHeight - 1);
 
-			const int dx = mr.mX + 14;
+			const int dx = mr.mX + 10;
 			const int dy = mr.mY + (mr.mHeight - 12) / 2;
 			g->SetColor(aSel ? Color(110, 220, 115, 255) : Color(30, 30, 46, 255));
 			g->FillRect(dx, dy, 12, 12);
@@ -415,63 +426,75 @@ public:
 
 			Color aCol = aSel ? Color(255, 246, 145) : (aHov ? Color::White : Color(214, 218, 240));
 			const char* aLbl = mOwner->mIsChineseUi ? kZhModes[i] : kEnModes[i];
-			PvzpDrawString(g, aLbl, dx + 22, mr.mY + mr.mHeight / 2 + 6, aFont, aCol, DrawStringJustification::DS_ALIGN_LEFT);
+			auto* aModeFont = Sexy::FONT_BRIANNETOD12 ? Sexy::FONT_BRIANNETOD12 : aFont;
+			PvzpDrawString(g, aLbl, dx + 18, mr.mY + mr.mHeight / 2 + 5, aModeFont, aCol, DrawStringJustification::DS_ALIGN_LEFT);
 		}
 
 		// Divider + Beta section header
 		g->SetColor(Color(88, 92, 128, 190));
-		g->FillRect(r.mX + 16, 198, r.mWidth - 32, 1);
+		g->FillRect(r.mX + 16, 158, r.mWidth - 32, 1);
 
 		const bool aBetaActive = mOwner->mApp->mIsBetaMode;
 		const char* aSubTitle = mOwner->mIsChineseUi
-			? (aBetaActive ? "Beta 难度词条（可自由叠加）" : "Beta 难度词条（勾选自动启用 Beta困难版）")
-			: (aBetaActive ? "Beta Difficulty Modifiers (Stackable)" : "Beta Modifiers (Click to enable Beta Hard)");
-		PvzpDrawString(g, aSubTitle, r.mX + r.mWidth / 2, 222, aFont,
+			? (aBetaActive ? "Beta 原版难度词条 & 官方指令（可自由叠加）" : "Beta 难度与指令（勾选自动启用 Beta困难版）")
+			: (aBetaActive ? "Beta Hard Modifiers & Official Switches" : "Beta Modifiers (Click to enable Beta Hard)");
+		PvzpDrawString(g, aSubTitle, r.mX + r.mWidth / 2, 182, aFont,
 			aBetaActive ? Color(176, 236, 168) : Color(160, 164, 194), DrawStringJustification::DS_ALIGN_CENTER);
 
+		auto* aSmallFont = Sexy::FONT_BRIANNETOD12 ? Sexy::FONT_BRIANNETOD12 : aFont;
+		PvzpDrawString(g, mOwner->mIsChineseUi ? "难度词条 (HardA ~ HardG)" : "Difficulty (HardA - HardG)",
+			r.mX + 24, 206, aSmallFont, Color(180, 192, 230), DrawStringJustification::DS_ALIGN_LEFT);
+		PvzpDrawString(g, mOwner->mIsChineseUi ? "官方指令 (游玩前必读 / ini)" : "Official Switches (SUN / ini)",
+			r.mX + 330, 206, aSmallFont, Color(245, 215, 130), DrawStringJustification::DS_ALIGN_LEFT);
+
 		static const char* kZhHard[kHardCount] = {
-			"HardA  僵尸潮 (出怪点数 ×1.5)",
-			"HardB  持久战 (冒险波数 +10)",
-			"HardC  经济紧缩 (阳光消耗 +25)",
-			"HardD  极速攻势 (僵尸移速 ×1.2)",
-			"HardE  墓碑荒野 (额外刷出墓碑)",
-			"HardF  隐形僵尸 (全员隐身)"
+			"HardA  更多僵尸 (出怪 ×1.5)",
+			"HardB  Flag数目+1 (波数 +10)",
+			"HardC  强力植物阳光增加",
+			"HardD  无限制出怪 (狂暴刷新)",
+			"HardE  坟墓模式 (额外墓碑)",
+			"HardF  隐形僵尸 (全员隐身)",
+			"HardG  迷雾模式 (强制浓雾)",
+			"SUN  阳光加强 (25→50, 15→25)",
+			"Lazy  自动收集阳光与金币",
+			"Fast  战斗全局 2× 加速"
 		};
 		static const char* kEnHard[kHardCount] = {
-			"HardA  Swarm (1.5x Zombies)",
-			"HardB  Endurance (+10 Waves)",
-			"HardC  Inflation (+25 Sun)",
-			"HardD  Haste (1.2x Speed)",
-			"HardE  Graves (Extra Graves)",
-			"HardF  Invisible Zombies"
+			"HardA  More Zombies (1.5x)",
+			"HardB  Flags +1 (+10 Waves)",
+			"HardC  Strong Plants Cost+",
+			"HardD  Relentless Spawning",
+			"HardE  Grave Mode",
+			"HardF  Invisible Zombies",
+			"HardG  Fog Mode",
+			"SUN  Sun 25->50, 15->25",
+			"Lazy  Auto-Collect Sun/Coins",
+			"Fast  2x Combat Speed"
 		};
 
 		const uint32_t aFlags = mOwner->mApp->mBetaHardFlags;
 		for (int i = 0; i < kHardCount; ++i)
 		{
-			const int ry = kHardTopY + i * kHardRowH;
+			const Rect hr = RectForHard(i);
 			const bool aOn = aBetaActive && ((aFlags & FlagForRow(i)) != 0);
 			const bool aHov = (i == mHoverHard);
 
 			if (aHov)
 			{
 				g->SetColor(Color(74, 78, 120, 235));
-				g->FillRect(r.mX + 16, ry + 2, r.mWidth - 32, kHardRowH - 4);
+				g->FillRect(hr.mX, hr.mY + 2, hr.mWidth, hr.mHeight - 4);
 			}
 			else if (aOn)
 			{
-				g->SetColor(Color(50, 72, 60, 220));
-				g->FillRect(r.mX + 16, ry + 2, r.mWidth - 32, kHardRowH - 4);
+				g->SetColor(i >= kLeftRows ? Color(68, 66, 44, 225) : Color(50, 72, 60, 220));
+				g->FillRect(hr.mX, hr.mY + 2, hr.mWidth, hr.mHeight - 4);
 			}
 
-			if (i > 0)
-			{
-				g->SetColor(Color(74, 78, 108, 140));
-				g->FillRect(r.mX + 20, ry, r.mWidth - 40, 1);
-			}
+			g->SetColor(Color(74, 78, 108, 110));
+			g->DrawRect(hr.mX, hr.mY + 2, hr.mWidth - 1, hr.mHeight - 5);
 
-			const int bx = r.mX + 28;
-			const int by = ry + (kHardRowH - 16) / 2;
+			const int bx = hr.mX + 10;
+			const int by = hr.mY + (hr.mHeight - 16) / 2;
 			g->SetColor(aOn ? Color(76, 176, 86, 255) : Color(26, 26, 40, 255));
 			g->FillRect(bx, by, 16, 16);
 			g->SetColor(aOn ? Color(175, 255, 165, 255) : Color(124, 128, 164, 255));
@@ -490,7 +513,7 @@ public:
 				? Color(255, 244, 140)
 				: (aHov ? Color::White : (aBetaActive ? Color(216, 220, 242) : Color(156, 160, 188)));
 			const char* aLbl = mOwner->mIsChineseUi ? kZhHard[i] : kEnHard[i];
-			PvzpDrawString(g, aLbl, bx + 28, ry + kHardRowH / 2 + 6, aFont, aCol, DrawStringJustification::DS_ALIGN_LEFT);
+			PvzpDrawString(g, aLbl, bx + 24, hr.mY + hr.mHeight / 2 + 5, aSmallFont, aCol, DrawStringJustification::DS_ALIGN_LEFT);
 		}
 
 		// Footer buttons

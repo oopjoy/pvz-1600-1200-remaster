@@ -139,13 +139,17 @@ public:
 	enum BetaHardFlags : uint32_t
 	{
 		BETA_HARD_NONE = 0,
-		BETA_HARD_A    = 1u << 0, // Swarm: extra 1.5x zombie wave points
-		BETA_HARD_B    = 1u << 1, // Endurance: +10 waves in Adventure (cap 40)
-		BETA_HARD_C    = 1u << 2, // Inflation: +25 sun cost on non-free plants
-		BETA_HARD_D    = 1u << 3, // Haste: extra 1.2x zombie movement speed
-		BETA_HARD_E    = 1u << 4, // Graves: spawn 5 extra graves on lawn
-		BETA_HARD_F    = 1u << 5, // Invisible: zombies are invisible
-		BETA_HARD_MASK = 0x3Fu
+		BETA_HARD_A    = 1u << 0, // More zombies (1.5x wave points)
+		BETA_HARD_B    = 1u << 1, // Flag count +1 (+10 waves in Adventure, cap 40)
+		BETA_HARD_C    = 1u << 2, // Strong plants sun cost increase (+25/+50)
+		BETA_HARD_D    = 1u << 3, // Unlimited / relentless wave spawning
+		BETA_HARD_E    = 1u << 4, // Grave mode (extra graves on lawn)
+		BETA_HARD_F    = 1u << 5, // Invisible zombies
+		BETA_HARD_G    = 1u << 6, // Fog mode (force fog on non-fog levels)
+		BETA_OPT_SUN   = 1u << 7, // Official SUN command: normal 25->50, small 15->25, large unchanged
+		BETA_OPT_LAZY  = 1u << 8, // lazymode: auto-collect sun & coins
+		BETA_OPT_FAST  = 1u << 9, // fastmode: 2x combat speed
+		BETA_HARD_MASK = 0x3FFu
 	};
 
 	bool							HasBetaHardFlag(uint32_t theFlag) const { return mIsBetaMode && (mBetaHardFlags & theFlag) != 0; }

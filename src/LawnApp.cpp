@@ -34,6 +34,7 @@
 #include "misc/PerfTimer.h"
 #include "Lawn/Board.h"
 #include "Lawn/Plant.h"
+#include "Lawn/SeedPacket.h"
 #include "Lawn/Zombie.h"
 #include "Lawn/Cutscene.h"
 #include "GameConstants.h"
@@ -231,6 +232,7 @@ LawnApp::~LawnApp()
 	FreeGlobalAllocators();
 	UpdateRegisterInfo();
 
+	ClearStandaloneSeedPacketImages();
 	mResourceManager->DeleteResources("");
 }
 
@@ -1605,6 +1607,10 @@ void LawnApp::UpdateFrames()
 	else if (gFastMo)
 	{
 		aUpdateCount = 20;
+	}
+	else if (mBoard && !mBoard->mPaused && mGameScene == GameScenes::SCENE_PLAYING && HasBetaHardFlag(BETA_OPT_FAST))
+	{
+		aUpdateCount = 2;
 	}
 
 	for (int i = 0; i < aUpdateCount; i++)

@@ -387,6 +387,53 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 			? "\n[随机版] 种植随机变身(蘑菇自动唤醒)，3列后10%彩蛋出怪。"
 			: "\n[Random] Morphs on plant (shrooms awake); 10% zombie pop on col 3+.";
 	}
+	else if (mApp && mApp->mIsBetaMode)
+	{
+		const char* aNoteBeta = nullptr;
+		if (aIsZhUi)
+		{
+			switch (mSelectedSeed)
+			{
+			case SeedType::SEED_WALLNUT:      aNoteBeta = "\n[Beta] 被啃反伤12，啃死原地爆炸(300伤)。"; break;
+			case SeedType::SEED_TALLNUT:      aNoteBeta = "\n[Beta] 被啃反伤25，强化前排反制。"; break;
+			case SeedType::SEED_POTATOMINE:   aNoteBeta = "\n[Beta] 7s出土，3×3广域爆炸。"; break;
+			case SeedType::SEED_SNOWPEA:      aNoteBeta = "\n[Beta] 攻速加快，15%概率短暂冻结1.8s。"; break;
+			case SeedType::SEED_CHOMPER:      aNoteBeta = "\n[Beta] 15s咀嚼，咬巨人为120伤。"; break;
+			case SeedType::SEED_FUMESHROOM:   aNoteBeta = "\n[Beta] 125阳光，整行穿透+攻速加快。"; break;
+			case SeedType::SEED_SQUASH:       aNoteBeta = "\n[Beta] 压扁目标后支持二连跳！"; break;
+			case SeedType::SEED_THREEPEATER:  aNoteBeta = "\n[Beta] 发射三路寒冰豌豆+攻速加快。"; break;
+			case SeedType::SEED_JALAPENO:     aNoteBeta = "\n[Beta] 十字爆炸(整行+整列，交点双伤)。"; break;
+			case SeedType::SEED_TORCHWOOD:    aNoteBeta = "\n[Beta] 寒冰豌豆穿过变为冰火溅射弹。"; break;
+			case SeedType::SEED_SPIKEWEED:
+			case SeedType::SEED_SPIKEROCK:    aNoteBeta = "\n[Beta] 扎伤强化至30点。"; break;
+			case SeedType::SEED_MAGNETSHROOM: aNoteBeta = "\n[Beta] 冷却缩短至9秒(含吸梯子)。"; break;
+			case SeedType::SEED_WINTERMELON:  aNoteBeta = "\n[Beta] 20%概率短暂冻结1.8s。"; break;
+			default: break;
+			}
+		}
+		else
+		{
+			switch (mSelectedSeed)
+			{
+			case SeedType::SEED_WALLNUT:      aNoteBeta = "\n[Beta] Thorns 12; explodes (300 dmg) when eaten."; break;
+			case SeedType::SEED_TALLNUT:      aNoteBeta = "\n[Beta] Thorns 25 to biting zombies."; break;
+			case SeedType::SEED_POTATOMINE:   aNoteBeta = "\n[Beta] 7s arm, 3x3 wide blast."; break;
+			case SeedType::SEED_SNOWPEA:      aNoteBeta = "\n[Beta] Faster fire + 15% 1.8s freeze proc."; break;
+			case SeedType::SEED_CHOMPER:      aNoteBeta = "\n[Beta] 15s chew; 120 bite vs Gargantuar."; break;
+			case SeedType::SEED_FUMESHROOM:   aNoteBeta = "\n[Beta] 125 sun, full-lane pierce + faster."; break;
+			case SeedType::SEED_SQUASH:       aNoteBeta = "\n[Beta] Double-jump squash!"; break;
+			case SeedType::SEED_THREEPEATER:  aNoteBeta = "\n[Beta] Fires Snow Peas in 3 lanes + faster."; break;
+			case SeedType::SEED_JALAPENO:     aNoteBeta = "\n[Beta] Cross blast (full row + column)."; break;
+			case SeedType::SEED_TORCHWOOD:    aNoteBeta = "\n[Beta] SnowPea -> Ice-Fire splash+chill."; break;
+			case SeedType::SEED_SPIKEWEED:
+			case SeedType::SEED_SPIKEROCK:    aNoteBeta = "\n[Beta] Spike damage buffed to 30."; break;
+			case SeedType::SEED_MAGNETSHROOM: aNoteBeta = "\n[Beta] 9s cooldown (incl. placed ladders)."; break;
+			case SeedType::SEED_WINTERMELON:  aNoteBeta = "\n[Beta] 20% chance to briefly freeze (1.8s)."; break;
+			default: break;
+			}
+		}
+		if (aNoteBeta) aDescriptionName += aNoteBeta;
+	}
 	PvzpDrawString(g, aName, 617, 288, Sexy::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
 	PvzpDrawStringWrapped(g, aDescriptionName, Rect(485, 309, 258, 206), Sexy::FONT_BRIANNETOD12, Color(40, 50, 90), DS_ALIGN_LEFT);
 
@@ -553,6 +600,39 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 			aDescription += aIsZhUi
 				? "\n[随机版] 常规波次25%随机变异，击杀20%掉盲盒。"
 				: "\n[Random] 25% wave mutation; 20% mystery drop.";
+		}
+		else if (mApp && mApp->mIsBetaMode)
+		{
+			const char* aZNoteBeta = nullptr;
+			if (aIsZhUi)
+			{
+				switch (mSelectedZombie)
+				{
+				case ZombieType::ZOMBIE_TRAFFIC_CONE:   aZNoteBeta = "\n[Beta] 路障550且移速+15%。"; break;
+				case ZombieType::ZOMBIE_PAIL:           aZNoteBeta = "\n[Beta] 铁桶1500且移速+15%。"; break;
+				case ZombieType::ZOMBIE_NEWSPAPER:      aZNoteBeta = "\n[Beta] 报纸大幅强化，破报3倍啃咬！"; break;
+				case ZombieType::ZOMBIE_FOOTBALL:       aZNoteBeta = "\n[Beta] 重甲头盔与移速强化。"; break;
+				case ZombieType::ZOMBIE_JACK_IN_THE_BOX:aZNoteBeta = "\n[Beta] 血量≤35%时强制提前自爆！"; break;
+				case ZombieType::ZOMBIE_ZAMBONI:        aZNoteBeta = "\n[Beta] 冰车血量强化至1750。"; break;
+				case ZombieType::ZOMBIE_GARGANTUAR:     aZNoteBeta = "\n[Beta] 血量强化至4000(红眼7500)。"; break;
+				default: break;
+				}
+			}
+			else
+			{
+				switch (mSelectedZombie)
+				{
+				case ZombieType::ZOMBIE_TRAFFIC_CONE:   aZNoteBeta = "\n[Beta] 550 cone + 15% faster."; break;
+				case ZombieType::ZOMBIE_PAIL:           aZNoteBeta = "\n[Beta] 1500 bucket + 15% faster."; break;
+				case ZombieType::ZOMBIE_NEWSPAPER:      aZNoteBeta = "\n[Beta] Reinforced paper + 3x rage bite."; break;
+				case ZombieType::ZOMBIE_FOOTBALL:       aZNoteBeta = "\n[Beta] Reinforced helmet & pressure."; break;
+				case ZombieType::ZOMBIE_JACK_IN_THE_BOX:aZNoteBeta = "\n[Beta] Pops early at <=35% HP!"; break;
+				case ZombieType::ZOMBIE_ZAMBONI:        aZNoteBeta = "\n[Beta] Buffed to 1750 HP."; break;
+				case ZombieType::ZOMBIE_GARGANTUAR:     aZNoteBeta = "\n[Beta] Buffed to 4000 HP (Giga 7500)."; break;
+				default: break;
+				}
+			}
+			if (aZNoteBeta) aDescription += aZNoteBeta;
 		}
 		aAlign = DS_ALIGN_LEFT;
 	}

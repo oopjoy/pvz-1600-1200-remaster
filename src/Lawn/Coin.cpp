@@ -745,6 +745,12 @@ void Coin::Update()
 	else if (!mIsBeingCollected)
 	{
 		UpdateFall();
+		if (mApp && mApp->HasBetaHardFlag(LawnApp::BETA_OPT_LAZY) && mBoard &&
+			!mApp->IsIZombieLevel() && mApp->mGameScene == GameScenes::SCENE_PLAYING &&
+			!mIsBeingCollected && mFadeCount == 0 && mCoinAge >= 25 && (IsSun() || IsMoney()))
+		{
+			Collect();
+		}
 	}
 	else
 	{
@@ -1302,6 +1308,10 @@ int Coin::GetSunValue()
 	if (mApp && mApp->mIs95Mode)
 	{
 		return mType == CoinType::COIN_SUN ? 50 : mType == CoinType::COIN_SMALLSUN ? 25 : mType == CoinType::COIN_LARGESUN ? 75 : 0;
+	}
+	if (mApp && mApp->HasBetaHardFlag(LawnApp::BETA_OPT_SUN))
+	{
+		return mType == CoinType::COIN_SUN ? 50 : mType == CoinType::COIN_SMALLSUN ? 25 : mType == CoinType::COIN_LARGESUN ? 50 : 0;
 	}
 	return mType == CoinType::COIN_SUN ? 25 : mType == CoinType::COIN_SMALLSUN ? 15 : mType == CoinType::COIN_LARGESUN ? 50 : 0;
 }

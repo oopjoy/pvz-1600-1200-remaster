@@ -840,7 +840,7 @@ void CutScene::StartLevelIntro()
 
 	if (mBoard->StageHasFog())
 	{
-		mFogTime = TimeFogRollIn - mSodTime - mLawnMowerTime - TimeReadySetPlantStart + 2000;
+		mFogTime = std::max(0, TimeFogRollIn - mSodTime - mLawnMowerTime - TimeReadySetPlantStart + 2000);
 	}
 	else
 	{

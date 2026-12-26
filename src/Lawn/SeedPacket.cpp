@@ -19,8 +19,13 @@
  * along with PvZ-Portable. If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <array>
+#include <cstring>
+#include <filesystem>
 #include <format>
 #include <iterator>
+#include <memory>
+#include <SDL3/SDL.h>
 #include "Board.h"
 #include "Cutscene.h"
 #include "Challenge.h"
@@ -30,10 +35,89 @@
 #include "../Resources.h"
 #include "MessageWidget.h"
 #include "graphics/Font.h"
+#include "graphics/MemoryImage.h"
+#include "imagelib/ImageLib.h"
+#include "FileSystem.h"
 #include "../PvzpLib/FilterEffect.h"
 #include "misc/SexyMatrix.h"
 #include "../PvzpLib/PvzpCommon.h"
 #include "graphics/Graphics.h"
+
+namespace
+{
+constexpr int kStandaloneSeedCount = 9;
+std::array<std::unique_ptr<Sexy::MemoryImage>, kStandaloneSeedCount> gStandaloneSeedImages;
+bool gStandaloneSeedImagesLoaded = false;
+
+void EnsureStandaloneSeedPacketImagesLoaded()
+{
+	if (gStandaloneSeedImagesLoaded || !gLawnApp)
+		return;
+	gStandaloneSeedImagesLoaded = true;
+
+	std::filesystem::path aBaseDir = Sexy::PathFromU8(Sexy::GetResourceFolder());
+	if (aBaseDir.empty())
+	{
+		if (const char* aSdlBase = SDL_GetBasePath())
+			aBaseDir = Sexy::PathFromU8(aSdlBase);
+		else
+			aBaseDir = std::filesystem::current_path();
+	}
+
+	static constexpr const char* kSeedFiles[kStandaloneSeedCount] = {
+		"hd2x/images/seeds/00_imitater.png",
+		"hd2x/images/seeds/01_upgrade.png",
+		"hd2x/images/seeds/02_normal.png",
+		"hd2x/images/seeds/03_crater.png",
+		"hd2x/images/seeds/04_shuffle.png",
+		"hd2x/images/seeds/05_sun.png",
+		"hd2x/images/seeds/06_diamond.png",
+		"hd2x/images/seeds/07_zombiquarium_snorkel.png",
+		"hd2x/images/seeds/08_zombiquarium_trophy.png"
+	};
+
+	std::error_code ec;
+	for (int i = 0; i < kStandaloneSeedCount; ++i)
+	{
+		std::filesystem::path aPath = aBaseDir / Sexy::PathFromU8(kSeedFiles[i]);
+		if (!std::filesystem::is_regular_file(aPath, ec))
+			continue;
+		std::unique_ptr<ImageLib::Image> aSrc(ImageLib::GetImage(Sexy::PathToU8(aPath), false));
+		if (!aSrc || aSrc->GetWidth() <= 0 || aSrc->GetHeight() <= 0 || !aSrc->GetBits())
+			continue;
+		auto aImg = std::make_unique<Sexy::MemoryImage>(gLawnApp);
+		aImg->Create(aSrc->GetWidth(), aSrc->GetHeight());
+		std::memcpy(aImg->GetBits(), aSrc->GetBits(),
+			static_cast<size_t>(aSrc->GetWidth()) * static_cast<size_t>(aSrc->GetHeight()) * sizeof(uint32_t));
+		aImg->mHasAlpha = true;
+		aImg->BitsChanged();
+		gStandaloneSeedImages[i] = std::move(aImg);
+	}
+}
+
+void DrawSeedPacketBackground(Graphics* g, float x, float y, int thePacketBackground)
+{
+	EnsureStandaloneSeedPacketImagesLoaded();
+	if (thePacketBackground >= 0 && thePacketBackground < kStandaloneSeedCount)
+	{
+		if (Sexy::MemoryImage* aStandalone = gStandaloneSeedImages[thePacketBackground].get())
+		{
+			const float aScaleX = (static_cast<float>(SEED_PACKET_WIDTH) * g->mScaleX) / static_cast<float>(aStandalone->mWidth);
+			const float aScaleY = (static_cast<float>(SEED_PACKET_HEIGHT) * g->mScaleY) / static_cast<float>(aStandalone->mHeight);
+			PvzpDrawImageScaledF(g, aStandalone, x, y, aScaleX, aScaleY);
+			return;
+		}
+	}
+	PvzpDrawImageCelScaledF(g, Sexy::IMAGE_SEEDS, x, y, thePacketBackground, 0, g->mScaleX, g->mScaleY);
+}
+} // namespace
+
+void ClearStandaloneSeedPacketImages()
+{
+	for (auto& aImg : gStandaloneSeedImages)
+		aImg.reset();
+	gStandaloneSeedImagesLoaded = false;
+}
 
 constexpr const int SLOT_MACHINE_TIME = 400;
 constexpr const int CONVEYOR_SPEED = 4;
@@ -323,7 +407,7 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 	}
 	else
 	{
-		PvzpDrawImageCelScaledF(g, Sexy::IMAGE_SEEDS, x, y, aPacketBackground, 0, g->mScaleX, g->mScaleY);
+		DrawSeedPacketBackground(g, x, y, aPacketBackground);
 	}
 
 	float aScale = 0.5f;
@@ -559,7 +643,7 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 		aPlantG.SetColor(Color(64, 64, 64, 255));
 		aPlantG.SetColorizeImages(true);
 		aPlantG.ClipRect(x, y, SEED_PACKET_WIDTH, aDarknessHeight);
-		PvzpDrawImageCelScaledF(&aPlantG, Sexy::IMAGE_SEEDS, x, y, aPacketBackground, 0, aPlantG.mScaleX, aPlantG.mScaleY);
+		DrawSeedPacketBackground(&aPlantG, x, y, aPacketBackground);
 		if (aDrawSeedInMiddle)
 		{
 			SeedPacketDrawSeed(&aPlantG, x, y, theSeedType, theImitaterType, aOffsetX, aOffsetY, aScale);
