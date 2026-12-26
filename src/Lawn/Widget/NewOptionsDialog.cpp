@@ -74,8 +74,8 @@ bool ApplyLanguageSwitch(const std::filesystem::path& theResDir, bool theToChine
 	if (std::filesystem::is_regular_file(theResDir / "main.pak", ec))
 	{
 		outError = theToChinese
-			? "检测到 main.pak，请使用 switch_lang.py 或拆包后切换。"
-			: "main.pak detected. Please use switch_lang.py or unpack it first.";
+			? "检测到 main.pak，请先拆包后切换。"
+			: "main.pak detected. Please unpack it first.";
 		return false;
 	}
 
@@ -83,61 +83,106 @@ bool ApplyLanguageSwitch(const std::filesystem::path& theResDir, bool theToChine
 	const std::filesystem::path aSrcData = aLangDir / "data";
 	const std::filesystem::path aSrcStrings = aLangDir / "LawnStrings.txt";
 	const std::filesystem::path aSrcXml = aLangDir / "pvz-portable.xml";
-	if (!std::filesystem::is_directory(aSrcData, ec) ||
-		!std::filesystem::is_regular_file(aSrcStrings, ec) ||
-		!std::filesystem::is_regular_file(aSrcXml, ec))
+	const std::filesystem::path aDstData = theResDir / "data";
+	const std::filesystem::path aStashZhData = theResDir / "data_zh";
+	const bool aHasStashZh = std::filesystem::is_directory(aStashZhData, ec);
+	const bool aHasSrcData = std::filesystem::is_directory(aSrcData, ec);
+
+	if (!std::filesystem::is_regular_file(aSrcStrings, ec) ||
+		!std::filesystem::is_regular_file(aSrcXml, ec) ||
+		(theToChinese ? (!aHasStashZh && !aHasSrcData) : !aHasSrcData))
 	{
 		outError = theToChinese
-			? "缺少 lang/zh 语言包文件。"
+			? "缺少中文语言包或 data_zh 暂存目录。"
 			: "Missing lang/en language pack files.";
 		return false;
 	}
 
-	// Copy into a temporary sibling directory first so we never leave data/ half-deleted.
-	const std::filesystem::path aDstData = theResDir / "data";
-	const std::filesystem::path aTmpData = theResDir / "data_lang_tmp";
-	std::filesystem::remove_all(aTmpData, ec);
-	ec.clear();
-	std::filesystem::copy(aSrcData, aTmpData, std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing, ec);
-	if (ec)
+	if (theToChinese && aHasStashZh)
 	{
-		std::error_code cleanupEc;
-		std::filesystem::remove_all(aTmpData, cleanupEc);
-		outError = "Failed to copy language data: " + ec.message();
-		return false;
+		// Zero-duplication fast path: remove temporary EN data/ and restore stashed data_zh/ -> data/
+		const std::filesystem::path aOldData = theResDir / "data_lang_old";
+		std::filesystem::remove_all(aOldData, ec);
+		ec.clear();
+		bool aHadOldData = std::filesystem::exists(aDstData, ec);
+		if (aHadOldData)
+		{
+			std::filesystem::rename(aDstData, aOldData, ec);
+			if (ec)
+			{
+				outError = "Failed to replace EN data/: " + ec.message();
+				return false;
+			}
+		}
+		std::filesystem::rename(aStashZhData, aDstData, ec);
+		if (ec)
+		{
+			if (aHadOldData)
+			{
+				std::error_code rollbackEc;
+				std::filesystem::rename(aOldData, aDstData, rollbackEc);
+			}
+			outError = "Failed to restore data_zh/: " + ec.message();
+			return false;
+		}
+		if (aHadOldData)
+		{
+			std::error_code cleanupEc;
+			std::filesystem::remove_all(aOldData, cleanupEc);
+		}
 	}
-
-	const std::filesystem::path aOldData = theResDir / "data_lang_old";
-	std::filesystem::remove_all(aOldData, ec);
-	ec.clear();
-	bool aHadOldData = std::filesystem::exists(aDstData, ec);
-	if (aHadOldData)
+	else
 	{
-		std::filesystem::rename(aDstData, aOldData, ec);
+		// Copy into a temporary sibling directory first so we never leave data/ half-deleted.
+		const std::filesystem::path aTmpData = theResDir / "data_lang_tmp";
+		std::filesystem::remove_all(aTmpData, ec);
+		ec.clear();
+		std::filesystem::copy(aSrcData, aTmpData, std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing, ec);
 		if (ec)
 		{
 			std::error_code cleanupEc;
 			std::filesystem::remove_all(aTmpData, cleanupEc);
-			outError = "Failed to replace data/: " + ec.message();
+			outError = "Failed to copy language data: " + ec.message();
 			return false;
 		}
-	}
 
-	std::filesystem::rename(aTmpData, aDstData, ec);
-	if (ec)
-	{
+		// When switching ZH -> EN, stash active ZH data/ -> data_zh/ (zero copy!) instead of deleting it.
+		const bool aStashCurrentZh = (!theToChinese && !aHasStashZh);
+		const std::filesystem::path aMoveTarget = aStashCurrentZh ? aStashZhData : (theResDir / "data_lang_old");
+		if (!aStashCurrentZh)
+		{
+			std::filesystem::remove_all(aMoveTarget, ec);
+			ec.clear();
+		}
+		bool aHadOldData = std::filesystem::exists(aDstData, ec);
 		if (aHadOldData)
 		{
-			std::error_code rollbackEc;
-			std::filesystem::rename(aOldData, aDstData, rollbackEc);
+			std::filesystem::rename(aDstData, aMoveTarget, ec);
+			if (ec)
+			{
+				std::error_code cleanupEc;
+				std::filesystem::remove_all(aTmpData, cleanupEc);
+				outError = "Failed to replace data/: " + ec.message();
+				return false;
+			}
 		}
-		outError = "Failed to activate new data/: " + ec.message();
-		return false;
-	}
-	if (aHadOldData)
-	{
-		std::error_code cleanupEc;
-		std::filesystem::remove_all(aOldData, cleanupEc);
+
+		std::filesystem::rename(aTmpData, aDstData, ec);
+		if (ec)
+		{
+			if (aHadOldData)
+			{
+				std::error_code rollbackEc;
+				std::filesystem::rename(aMoveTarget, aDstData, rollbackEc);
+			}
+			outError = "Failed to activate new data/: " + ec.message();
+			return false;
+		}
+		if (aHadOldData && !aStashCurrentZh)
+		{
+			std::error_code cleanupEc;
+			std::filesystem::remove_all(aMoveTarget, cleanupEc);
+		}
 	}
 
 	std::filesystem::copy_file(aSrcStrings, theResDir / "properties" / "LawnStrings.txt", std::filesystem::copy_options::overwrite_existing, ec);
@@ -215,7 +260,13 @@ NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
 	if (aResDir.empty()) aResDir = std::filesystem::current_path();
 	mIsChineseUi = IsChineseLanguageActive(aResDir);
 	std::error_code aLangEc;
-	const bool aHasTargetLangPack = std::filesystem::is_directory(aResDir / "lang" / (mIsChineseUi ? "en" : "zh"), aLangEc);
+	const std::filesystem::path aTargetLangDir = aResDir / "lang" / (mIsChineseUi ? "en" : "zh");
+	const bool aHasTargetLangPack =
+		std::filesystem::is_regular_file(aTargetLangDir / "LawnStrings.txt", aLangEc) &&
+		std::filesystem::is_regular_file(aTargetLangDir / "pvz-portable.xml", aLangEc) &&
+		(mIsChineseUi
+			? std::filesystem::is_directory(aTargetLangDir / "data", aLangEc)
+			: (std::filesystem::is_directory(aResDir / "data_zh", aLangEc) || std::filesystem::is_directory(aTargetLangDir / "data", aLangEc)));
 	mLanguageButton = MakeButton(NewOptionsDialog::NewOptionsDialog_Language, this, mIsChineseUi ? "切换英文" : "Switch to 中文");
 	mLanguageButton->SetVisible(mFromGameSelector && aHasTargetLangPack);
 	mLanguageButton->mMouseVisible = (mFromGameSelector && aHasTargetLangPack);
