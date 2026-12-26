@@ -116,10 +116,14 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM, .mChallengeIconIndex = 22, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 0, .mCol = 0, .mChallengeName = "胆小菇之梦" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS, .mChallengeIconIndex = 23, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 1, .mCol = 2, .mChallengeName = "坚果保龄球极限" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR, .mChallengeIconIndex = 24, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 2, .mCol = 4, .mChallengeName = "随机传送带" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS, .mChallengeIconIndex = 25, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 0, .mChallengeName = "植物僵尸极限" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS, .mChallengeIconIndex = 25, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 0, .mChallengeName = "植物僵尸无尽" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_NIGHT_ROOF, .mChallengeIconIndex = 26, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 1, .mChallengeName = "黑夜屋顶" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS, .mChallengeIconIndex = 27, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 2, .mChallengeName = "排山倒海极限" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL, .mChallengeIconIndex = 28, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 3, .mChallengeName = "无草皮生存" }
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL, .mChallengeIconIndex = 28, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 3, .mChallengeName = "无草皮无尽" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_LAST_STAND_NIGHT, .mChallengeIconIndex = 29, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 4, .mCol = 4, .mChallengeName = "黑夜坚不可摧" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_LAST_STAND_ROOF, .mChallengeIconIndex = 30, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 5, .mCol = 0, .mChallengeName = "屋顶坚不可摧" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME, .mChallengeIconIndex = 31, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 5, .mCol = 1, .mChallengeName = "冰河雪橇极限" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME, .mChallengeIconIndex = 32, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 5, .mCol = 2, .mChallengeName = "气球大空袭强化" }
 };
 
 ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
@@ -568,10 +572,14 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 				case GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM:     aName = "Scaredy's Dream";   break;
 				case GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS:   aName = "Bowling Extreme";   break;
 				case GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR:   aName = "Random Conveyor";   break;
-				case GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS: aName = "Zombotany Extreme"; break;
+				case GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS: aName = "Zombotany Endless"; break;
 				case GameMode::GAMEMODE_CHALLENGE_NIGHT_ROOF:        aName = "Night Roof";        break;
 				case GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS:    aName = "Column Extreme";    break;
-				case GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL: aName = "Unsodded Survival"; break;
+				case GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL: aName = "Unsodded Endless";  break;
+				case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_NIGHT:  aName = "Last Stand Night";  break;
+				case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_ROOF:   aName = "Last Stand Roof";   break;
+				case GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME:   aName = "Bobsled Extreme";   break;
+				case GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME:  aName = "Air Raid Extreme";  break;
 				default: break;
 				}
 			}

@@ -214,7 +214,7 @@ void Challenge::StartLevel()
 		mChallengeStateCounter = 400;
 	}
 	GameMode aGameMode = mApp->mGameMode;
-	if (aGameMode == GAMEMODE_CHALLENGE_BOBSLED_BONANZA)
+	if (aGameMode == GAMEMODE_CHALLENGE_BOBSLED_BONANZA || aGameMode == GAMEMODE_CHALLENGE_BOBSLED_EXTREME)
 	{
 		for (int i = 0; i < MAX_GRID_SIZE_Y; i++)
 		{
@@ -255,7 +255,7 @@ void Challenge::StartLevel()
 			"[ADVICE_SURVIVE_ENDLESS]";
 		mBoard->DisplayAdvice(aMessage, MESSAGE_STYLE_HINT_FAST, ADVICE_SURVIVE_FLAGS);
 	}
-	if (aGameMode == GAMEMODE_CHALLENGE_LAST_STAND && mSurvivalStage == 0)
+	if (mApp->IsLastStandLevel() && mSurvivalStage == 0)
 	{
 		mBoard->DisplayAdvice(PvzpReplaceNumberString("[ADVICE_SURVIVE_FLAGS]", "{FLAGS}", LAST_STAND_FLAGS), MESSAGE_STYLE_BIG_MIDDLE_FAST, ADVICE_SURVIVE_FLAGS);
 	}
@@ -314,6 +314,10 @@ void Challenge::StartLevel()
 	if (aGameMode == GAMEMODE_CHALLENGE_AIR_RAID || aGameMode == GAMEMODE_CHALLENGE_BOBSLED_BONANZA)
 	{
 		mBoard->mZombieCountDown = 4500;
+	}
+	if (aGameMode == GAMEMODE_CHALLENGE_AIR_RAID_EXTREME || aGameMode == GAMEMODE_CHALLENGE_BOBSLED_EXTREME)
+	{
+		mBoard->mZombieCountDown = 3500;
 	}
 	if (aGameMode == GAMEMODE_CHALLENGE_POGO_PARTY)
 	{
@@ -2024,7 +2028,7 @@ void Challenge::Update()
 		mApp->PlayFoley(FOLEY_FLOOP);
 		mApp->PlaySample(Sexy::SOUND_LOSEMUSIC);
 	}
-	if (mApp->mGameMode == GAMEMODE_CHALLENGE_LAST_STAND)
+	if (mApp->IsLastStandLevel())
 	{
 		LastStandUpdate();
 	}
@@ -2341,7 +2345,22 @@ void Challenge::InitZombieWaves()
 {
 	GameMode aGameMode = mApp->mGameMode;
 	bool* aList = mBoard->mZombieAllowed;
-	if (mApp->IsSurvivalMode())
+	if (aGameMode == GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS)
+	{
+		aList[ZOMBIE_PEA_HEAD] = true;
+		aList[ZOMBIE_WALLNUT_HEAD] = true;
+		aList[ZOMBIE_SQUASH_HEAD] = true;
+		if (mSurvivalStage >= 1)
+		{
+			aList[ZOMBIE_JALAPENO_HEAD] = true;
+			aList[ZOMBIE_TALLNUT_HEAD] = true;
+		}
+		if (mSurvivalStage >= 2)
+		{
+			aList[ZOMBIE_GATLING_HEAD] = true;
+		}
+	}
+	else if (mApp->IsSurvivalMode())
 	{
 		if (mSurvivalStage == 0)
 		{
@@ -2464,9 +2483,23 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_BOBSLED] = true;
 		aList[ZOMBIE_ZAMBONI] = true;
 	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_BOBSLED_EXTREME)
+	{
+		aList[ZOMBIE_BOBSLED] = true;
+		aList[ZOMBIE_ZAMBONI] = true;
+		aList[ZOMBIE_DOLPHIN_RIDER] = true;
+		aList[ZOMBIE_GARGANTUAR] = true;
+	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_AIR_RAID)
 	{
 		aList[ZOMBIE_BALLOON] = true;
+	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_AIR_RAID_EXTREME)
+	{
+		aList[ZOMBIE_BALLOON] = true;
+		aList[ZOMBIE_BUNGEE] = true;
+		aList[ZOMBIE_LADDER] = true;
+		aList[ZOMBIE_JACK_IN_THE_BOX] = true;
 	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_BEGHOULED || aGameMode == GAMEMODE_CHALLENGE_BEGHOULED_TWIST)
 	{
@@ -2489,6 +2522,30 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_POLEVAULTER] = true;
 		aList[ZOMBIE_DOLPHIN_RIDER] = true;
 		aList[ZOMBIE_LADDER] = true;
+	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_LAST_STAND_NIGHT)
+	{
+		aList[ZOMBIE_NORMAL] = true;
+		aList[ZOMBIE_TRAFFIC_CONE] = true;
+		aList[ZOMBIE_PAIL] = true;
+		aList[ZOMBIE_NEWSPAPER] = true;
+		aList[ZOMBIE_DOOR] = true;
+		aList[ZOMBIE_FOOTBALL] = true;
+		aList[ZOMBIE_DANCER] = true;
+		aList[ZOMBIE_JACK_IN_THE_BOX] = true;
+		aList[ZOMBIE_GARGANTUAR] = true;
+	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_LAST_STAND_ROOF)
+	{
+		aList[ZOMBIE_NORMAL] = true;
+		aList[ZOMBIE_TRAFFIC_CONE] = true;
+		aList[ZOMBIE_PAIL] = true;
+		aList[ZOMBIE_FOOTBALL] = true;
+		aList[ZOMBIE_POGO] = true;
+		aList[ZOMBIE_LADDER] = true;
+		aList[ZOMBIE_CATAPULT] = true;
+		aList[ZOMBIE_BUNGEE] = true;
+		aList[ZOMBIE_GARGANTUAR] = true;
 	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_COLUMN)
 	{
@@ -2518,17 +2575,6 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_CATAPULT] = true;
 		aList[ZOMBIE_BUNGEE] = true;
 	}
-	else if (aGameMode == GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL)
-	{
-		aList[ZOMBIE_NORMAL] = true;
-		aList[ZOMBIE_TRAFFIC_CONE] = true;
-		aList[ZOMBIE_PAIL] = true;
-		aList[ZOMBIE_POLEVAULTER] = true;
-		aList[ZOMBIE_NEWSPAPER] = true;
-		aList[ZOMBIE_DOOR] = true;
-		aList[ZOMBIE_FOOTBALL] = true;
-		aList[ZOMBIE_ZAMBONI] = true;
-	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_INVISIGHOUL)
 	{
 		aList[ZOMBIE_NORMAL] = true;
@@ -2543,7 +2589,7 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_PEA_HEAD] = true;
 		aList[ZOMBIE_WALLNUT_HEAD] = true;
 	}
-	else if (aGameMode == GAMEMODE_CHALLENGE_WAR_AND_PEAS_2 || aGameMode == GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS)
+	else if (aGameMode == GAMEMODE_CHALLENGE_WAR_AND_PEAS_2)
 	{
 		aList[ZOMBIE_PEA_HEAD] = true;
 		aList[ZOMBIE_WALLNUT_HEAD] = true;
@@ -2785,7 +2831,7 @@ bool Challenge::UpdateZombieSpawning()
 		mApp->IsIZombieLevel() ||
 		mApp->IsSquirrelLevel() ||
 		mApp->IsScaryPotterLevel() ||
-		(mApp->mGameMode == GAMEMODE_CHALLENGE_LAST_STAND && mChallengeState != STATECHALLENGE_LAST_STAND_ONSLAUGHT);
+		(mApp->IsLastStandLevel() && mChallengeState != STATECHALLENGE_LAST_STAND_ONSLAUGHT);
 }
 
 void Challenge::GraveDangerSpawnGraveAt(int theGridX, int theGridY)

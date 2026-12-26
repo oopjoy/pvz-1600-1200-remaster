@@ -577,7 +577,7 @@ void Coin::UpdateFall()
 		mPosX = FloatRoundToInt(mPosX);
 
 
-		if (mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_LAST_STAND || mBoard == nullptr ||
+		if (!mApp->IsLastStandLevel() || mBoard == nullptr ||
 			mBoard->mChallenge->mChallengeState == ChallengeState::STATECHALLENGE_LAST_STAND_ONSLAUGHT)
 		{
 			if (!IsLevelAward() && !IsPresentWithAdvice())

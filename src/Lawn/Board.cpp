@@ -233,7 +233,7 @@ Board::Board(LawnApp* theApp)
 		mMenuButton->Resize(681, -10, 117, 46);
 	}
 
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+	if (mApp->IsLastStandLevel())
 	{
 		mStoreButton = std::make_unique<GameButton>(1);
 		mStoreButton->mDrawStoneButton = true;
@@ -623,7 +623,7 @@ void Board::PickZombieWaves()
 	else
 	{
 		GameMode aGameMode = mApp->mGameMode;
-		if (mApp->IsSurvivalMode() || aGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+		if (mApp->IsSurvivalMode() || mApp->IsLastStandLevel())
 			mNumWaves = GetNumWavesPerSurvivalStage();
 		else if (aGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || aGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM || mApp->IsSquirrelLevel())
 			mNumWaves = 0;
@@ -638,8 +638,7 @@ void Board::PickZombieWaves()
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->IsShovelLevel() || aGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2 ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_WALLNUT_BOWLING_2 || aGameMode == GameMode::GAMEMODE_CHALLENGE_POGO_PARTY ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL)
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME)
 			mNumWaves = 30;
 		else
 			mNumWaves = 40;
@@ -668,7 +667,7 @@ void Board::PickZombieWaves()
 		}
 
 		int& aZombiePoints = aZombiePicker.mZombiePoints;
-		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+		if (mApp->IsLastStandLevel())
 		{
 			aZombiePoints = (mChallenge->mSurvivalStage * GetNumWavesPerSurvivalStage() + aWave + 10) * 2 / 5 + 1;
 		}
@@ -985,6 +984,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_WHACK_A_ZOMBIE:
 	case GameMode::GAMEMODE_CHALLENGE_GRAVE_DANGER:
 	case GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM:
+	case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_NIGHT:
 	case GameMode::GAMEMODE_SCARY_POTTER_1:
 	case GameMode::GAMEMODE_SCARY_POTTER_2:
 	case GameMode::GAMEMODE_SCARY_POTTER_3:
@@ -1013,6 +1013,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_3:
 	case GameMode::GAMEMODE_CHALLENGE_LITTLE_TROUBLE:
 	case GameMode::GAMEMODE_CHALLENGE_BOBSLED_BONANZA:
+	case GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME:
 	case GameMode::GAMEMODE_CHALLENGE_SPEED:
 	case GameMode::GAMEMODE_CHALLENGE_LAST_STAND:
 	case GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2:
@@ -1027,6 +1028,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_RAINING_SEEDS:
 	case GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL:
 	case GameMode::GAMEMODE_CHALLENGE_AIR_RAID:
+	case GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME:
 	case GameMode::GAMEMODE_CHALLENGE_STORMY_NIGHT:
 		mBackground = BackgroundType::BACKGROUND_4_FOG;
 		break;
@@ -1039,6 +1041,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_POGO_PARTY:
 	case GameMode::GAMEMODE_CHALLENGE_HIGH_GRAVITY:
 	case GameMode::GAMEMODE_CHALLENGE_BUNGEE_BLITZ:
+	case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_ROOF:
 		mBackground = BackgroundType::BACKGROUND_5_ROOF;
 		break;
 
@@ -1434,7 +1437,7 @@ void Board::InitLevel()
 	{
 		mSunMoney = 0;
 	}
-	else if (aGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+	else if (mApp->IsLastStandLevel())
 	{
 		mSunMoney = 5000;
 	}
@@ -1647,7 +1650,7 @@ void Board::PlaceRake()
 	else
 	{
 		if (!StageHasZombieWalkInFromRight() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED ||
-			mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BOBSLED_BONANZA)
+			mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BOBSLED_BONANZA || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME)
 			return;
 	}
 
@@ -1684,7 +1687,7 @@ void Board::InitLawnMowers()
 	// levels that never have lawn mowers
 	if (aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED || aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
 		aGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || aGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM ||
-		aGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND || aGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
+		mApp->IsLastStandLevel() || aGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
 		mApp->IsSquirrelLevel() || mApp->IsIZombieLevel() || (StageHasRoof() && !mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_ROOF_CLEANER]))
 		return;
 
@@ -1826,7 +1829,7 @@ void Board::UpdateLevelEndSequence()
 				mChallenge->PuzzleNextStageClear();
 				mChallenge->IZombieInitLevel();
 			}
-			else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+			else if (mApp->IsLastStandLevel())
 			{
 				ClearAdvice(AdviceType::ADVICE_NONE);
 			}
@@ -2631,7 +2634,11 @@ ZombieType Board::PickZombieType(int theZombiePoints, int theWaveIndex, ZombiePi
 				continue;
 			}
 		}
-		else if (aGameMode != GameMode::GAMEMODE_CHALLENGE_POGO_PARTY && aGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_BONANZA && aGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID)
+		else if (aGameMode != GameMode::GAMEMODE_CHALLENGE_POGO_PARTY &&
+			aGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_BONANZA &&
+			aGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME &&
+			aGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID &&
+			aGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME)
 		{
 			int aFirstAllowedWave = aZombieDef.mFirstAllowedWave;
 			// Endless mode gradually moves the first allowed wave earlier
@@ -2709,7 +2716,7 @@ bool Board::RowCanHaveZombieType(int theRow, ZombieType theZombieType)
 		return false;
 	}
 
-	if ((mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL) && mPlantRow[theRow] == PlantRowType::PLANTROW_DIRT && mCurrentWave < 5)
+	if ((mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED || (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL && mChallenge->mSurvivalStage == 0)) && mPlantRow[theRow] == PlantRowType::PLANTROW_DIRT && mCurrentWave < 5)
 	{
 		return false;
 	}
@@ -2723,7 +2730,7 @@ bool Board::RowCanHaveZombieType(int theRow, ZombieType theZombieType)
 	}
 
 	int aCurrentWave = mCurrentWave;
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+	if (mApp->IsLastStandLevel())
 	{
 		aCurrentWave += mChallenge->mSurvivalStage * GetNumWavesPerSurvivalStage();
 	}
@@ -4650,7 +4657,7 @@ void Board::MouseDown(int x, int y, int theClickCount)
 		{
 			mApp->PlaySample(Sexy::SOUND_TAP);
 		}
-		else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND || mApp->mGameMode == GameMode::GAMEMODE_UPSELL)
+		else if (mApp->IsLastStandLevel() || mApp->mGameMode == GameMode::GAMEMODE_UPSELL)
 		{
 			mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
 		}
@@ -4891,7 +4898,7 @@ void Board::MouseUp(int x, int y, int theClickCount)
 			{
 				mChallenge->TreeOfWisdomOpenStore();
 			}
-			else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+			else if (mApp->IsLastStandLevel())
 			{
 				mChallenge->mChallengeState = ChallengeState::STATECHALLENGE_LAST_STAND_ONSLAUGHT;
 				mStoreButton->mBtnNoDraw = true;
@@ -5348,7 +5355,7 @@ void Board::ZombiesWon(Zombie* theZombie)
 	{
 		aGameOverMsg = "[ZOMBIQUARIUM_DEATH_MESSAGE]";
 	}
-	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+	else if (mApp->IsLastStandLevel())
 	{
 		std::string aFlagStr = mApp->Pluralize(GetSurvivalFlagsCompleted(), "[ONE_FLAG]", "[COUNT_FLAGS]");
 		aGameOverMsg = PvzpReplaceString("[LAST_STAND_DEATH_MESSAGE]", "{FLAGS}", aFlagStr);
@@ -5425,7 +5432,7 @@ bool Board::IsFinalSurvivalStage()
 
 bool Board::IsLastStandFinalStage()
 {
-	return mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND && mChallenge->mSurvivalStage == LAST_STAND_FLAGS - 1;
+	return mApp->IsLastStandLevel() && mChallenge->mSurvivalStage == LAST_STAND_FLAGS - 1;
 }
 
 bool Board::IsSurvivalStageWithRepick()
@@ -5435,7 +5442,7 @@ bool Board::IsSurvivalStageWithRepick()
 
 bool Board::IsLastStandStageWithRepick()
 {
-	return mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND && !IsLastStandFinalStage();
+	return mApp->IsLastStandLevel() && !IsLastStandFinalStage();
 }
 
 bool Board::HasLevelAwardDropped()
@@ -5454,7 +5461,7 @@ void Board::UpdateSunSpawning()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN ||
 		mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND ||
+		mApp->IsLastStandLevel() ||
 		mApp->IsIZombieLevel() ||
 		mApp->IsScaryPotterLevel() ||
 		mApp->IsSquirrelLevel() ||
@@ -5484,7 +5491,7 @@ void Board::NextWaveComing()
 {
 	if (mCurrentWave + 1 == mNumWaves)
 	{
-		if (!IsSurvivalStageWithRepick() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_LAST_STAND && !mApp->IsContinuousChallenge())
+		if (!IsSurvivalStageWithRepick() && !mApp->IsLastStandLevel() && !mApp->IsContinuousChallenge())
 		{
 			mApp->AddReanimation(0, 30, MakeRenderOrder(RenderLayer::RENDER_LAYER_ABOVE_UI, 0, 0), ReanimationType::REANIM_FINAL_WAVE);
 			mFinalWaveSoundCounter = 60;
@@ -5581,7 +5588,7 @@ void Board::UpdateZombieSpawning()
 		{
 			return;
 		}
-		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+		if (mApp->IsLastStandLevel())
 		{
 			return;
 		}
@@ -5632,7 +5639,7 @@ void Board::UpdateZombieSpawning()
 			mZombieHealthToNextWave = 0;
 			mZombieCountDown = ZOMBIE_COUNTDOWN_BEFORE_REPICK + 1;
 		}
-		else if (IsFlagWave(mCurrentWave) && !(mApp->IsWallnutBowlingLevel() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND))
+		else if (IsFlagWave(mCurrentWave) && !(mApp->IsWallnutBowlingLevel() || mApp->IsLastStandLevel()))
 		{
 			mZombieHealthToNextWave = 0;
 			mZombieCountDown = ZOMBIE_COUNTDOWN_BEFORE_FLAG;
@@ -5640,7 +5647,7 @@ void Board::UpdateZombieSpawning()
 		else
 		{
 			mZombieHealthToNextWave = RandRangeFloat(0.5f, 0.65f) * mZombieHealthWaveStart;
-			if (mApp->IsLittleTroubleLevel() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+			if (mApp->IsLittleTroubleLevel() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS || mApp->IsLastStandLevel())
 			{
 				mZombieCountDown = 750;
 			}
@@ -6977,7 +6984,7 @@ void Board::DrawLevel(Graphics* g)
 	else
 	{
 		aLevelStr = mApp->GetCurrentChallengeDef().mChallengeName;
-		if (mApp->IsSurvivalMode() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+		if (mApp->IsSurvivalMode() || mApp->IsLastStandLevel())
 		{
 			int aFlags = GetSurvivalFlagsCompleted();
 			if (aFlags > 0)
@@ -7470,7 +7477,7 @@ void Board::DrawTopRightUI(Graphics* g)
 	mMenuButton->Draw(g);
 	g->SetColorizeImages(false);
 
-	if (mStoreButton && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+	if (mStoreButton && !mApp->IsLastStandLevel())
 	{
 		if (mTutorialState == TutorialState::TUTORIAL_ZEN_GARDEN_VISIT_STORE)
 		{
@@ -7728,7 +7735,7 @@ void Board::DrawUITop(Graphics* g)
 		DrawProgressMeter(g);
 		DrawLevel(g);
 	}
-	if (mStoreButton && mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+	if (mStoreButton && mApp->IsLastStandLevel())
 	{
 		mStoreButton->Draw(g);
 	}
@@ -9008,7 +9015,7 @@ bool Board::StageHasGraveStones()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND ||
+		mApp->IsLastStandLevel() ||
 		mApp->IsIZombieLevel() ||
 		mApp->IsScaryPotterLevel())
 		return false;
@@ -9724,7 +9731,7 @@ int Board::KillAllZombiesInRadius(int theRow, int theX, int theY, int theRadius,
 
 int Board::GetNumWavesPerSurvivalStage()
 {
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND || mApp->IsSurvivalNormal(mApp->mGameMode))
+	if (mApp->IsLastStandLevel() || mApp->IsSurvivalNormal(mApp->mGameMode))
 	{
 		return 10;
 	}

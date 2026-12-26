@@ -306,6 +306,7 @@ public:
 	bool					IsStormyNightLevel();
 	bool					IsFinalBossLevel();
 	bool					IsBungeeBlitzLevel();
+	bool					IsLastStandLevel();
 	static SeedType		GetAwardSeedForLevel(int theLevel);
 	std::string						GetCrazyDaveText(int theMessageIndex);
 	bool					CanShowAlmanac();

@@ -114,11 +114,14 @@
 - **现代 QoL 体验套件**：全局 `1×/2×/3×` 变速（局内 `Tab` 键循环 + 右上角标）、全局自动收阳光/金币（`Coin.cpp`）、卡片冷却秒数（`SeedPacket.cpp`）、僵尸血条与护甲条（`Zombie.cpp`）、冒险模式 `1-1`~`5-10` Quick-Play 任意选关（`LawnApp.cpp`，不破坏原冒险进度与中途存档）。
 - **新增独立附加关卡与扩展关卡包（独立素材隔离于 `hd2x_mods/expansion/thumbs/`）**：
   - Page 1 创意关：`GAMEMODE_CHALLENGE_BOWLING_ENDLESS`（坚果保龄球极限 40 波，`23_bowling_endless.png`）、`GAMEMODE_CHALLENGE_RANDOM_CONVEYOR`（随机传送带，允许紫卡升级植物直接种植，`24_random_conveyor.png`）；
-  - Page 2 扩展关卡包（`mRow = 4, mCol = 0..3`，均已独立 QA 复核）：
-    - `GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS`（植物僵尸极限，30 波，白天草坪，全 6 种植物僵尸，`25_zombotany_endless.png`）；
+  - Page 2 扩展关卡包（`mRow = 4..5`，共 8 关，全部隔离于 `hd2x_mods/expansion/thumbs/25..32` 并经独立 QA 复核）：
+    - `GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS`（植物僵尸无尽，接入 `IsSurvivalMode/IsSurvivalEndless` 真无限轮回 + 递进 6 种植物僵尸 + 最高旗数记录，`25_zombotany_endless.png`）；
     - `GAMEMODE_CHALLENGE_NIGHT_ROOF`（黑夜屋顶，20 波，`BACKGROUND_6_BOSS` 月夜屋顶 + 3 列花盆，`26_night_roof.png`）；
     - `GAMEMODE_CHALLENGE_COLUMN_ENDLESS`（排山倒海极限，40 波，屋顶 8 列花盆全列种植传送带 + `MUSIC_TUNE_CONVEYER` + 19/29/39 波巨人潮，`27_column_endless.png`）；
-    - `GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL`（无草皮生存，30 波，中间 3 行草坪 + 5 路推车与出怪，`28_unsodded_survival.png`）。
+    - `GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL`（无草皮无尽，接入 `IsSurvivalMode/IsSurvivalEndless` 真无限轮回 + 中间 3 行草坪 + 5 路推车与出怪，`28_unsodded_survival.png`）；
+    - `GAMEMODE_CHALLENGE_LAST_STAND_NIGHT` / `GAMEMODE_CHALLENGE_LAST_STAND_ROOF`（黑夜/屋顶坚不可摧，通过 `LawnApp::IsLastStandLevel()` 统一复用开局 5000 阳光、布阵零冷却与 5 旗流程，屋顶自带 5 列花盆，`29`/`30`）；
+    - `GAMEMODE_CHALLENGE_BOBSLED_EXTREME`（冰河雪橇极限，40 波，泳池 4 路永久冰道 + 冰车/雪橇/海豚/巨人，`31_bobsled_extreme.png`）；
+    - `GAMEMODE_CHALLENGE_AIR_RAID_EXTREME`（气球大空袭强化，30 波，浓雾 + 气球/蹦极/梯子/小丑，`32_air_raid_extreme.png`）。
 
 ---
 

@@ -200,7 +200,10 @@ void ContinueDialog::ButtonDepress(int theId)
 		else if (mApp->IsSurvivalMode())
 		{
 			mApp->KillBoard();
-			mApp->ShowChallengeScreen(ChallengePage::CHALLENGE_PAGE_SURVIVAL);
+			ChallengePage aReturnPage = (mApp->GetCurrentChallengeDef().mPage == ChallengePage::CHALLENGE_PAGE_LIMBO)
+				? ChallengePage::CHALLENGE_PAGE_LIMBO
+				: ChallengePage::CHALLENGE_PAGE_SURVIVAL;
+			mApp->ShowChallengeScreen(aReturnPage);
 		}
 		else if (mApp->IsPuzzleMode())
 		{

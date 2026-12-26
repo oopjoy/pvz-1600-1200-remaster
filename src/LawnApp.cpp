@@ -2049,7 +2049,10 @@ bool LawnApp::IsAdventureMode()
 
 bool LawnApp::IsSurvivalMode()
 {
-	return mGameMode >= GameMode::GAMEMODE_SURVIVAL_NORMAL_STAGE_1 && mGameMode <= GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_5;
+	return
+		(mGameMode >= GameMode::GAMEMODE_SURVIVAL_NORMAL_STAGE_1 && mGameMode <= GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_5) ||
+		mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS ||
+		mGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL;
 }
 
 bool LawnApp::IsPuzzleMode()
@@ -2079,7 +2082,17 @@ bool LawnApp::IsSurvivalHard(GameMode theGameMode)
 bool LawnApp::IsSurvivalEndless(GameMode theGameMode)
 {
 	int aLevel = theGameMode - GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_1;
-	return aLevel >= 0 && aLevel <= 4;
+	return (aLevel >= 0 && aLevel <= 4) ||
+		theGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS ||
+		theGameMode == GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL;
+}
+
+bool LawnApp::IsLastStandLevel()
+{
+	return
+		mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND ||
+		mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND_NIGHT ||
+		mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND_ROOF;
 }
 
 bool LawnApp::IsEndlessScaryPotter(GameMode theGameMode)

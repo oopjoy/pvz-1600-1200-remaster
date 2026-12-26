@@ -490,7 +490,10 @@ void GameOverDialog::ButtonDepress(int theId)
 		mApp->KillBoard();
 		if (mApp->IsSurvivalMode())
 		{
-			mApp->ShowChallengeScreen(ChallengePage::CHALLENGE_PAGE_SURVIVAL);
+			ChallengePage aReturnPage = (mApp->GetCurrentChallengeDef().mPage == ChallengePage::CHALLENGE_PAGE_LIMBO)
+				? ChallengePage::CHALLENGE_PAGE_LIMBO
+				: ChallengePage::CHALLENGE_PAGE_SURVIVAL;
+			mApp->ShowChallengeScreen(aReturnPage);
 		}
 		else if (mApp->IsPuzzleMode())
 		{

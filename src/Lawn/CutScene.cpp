@@ -525,7 +525,9 @@ void CutScene::PlaceStreetZombies()
 			{
 				continue;
 			}
-			if (aZombieType == ZombieType::ZOMBIE_BOBSLED && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_BONANZA)
+			if (aZombieType == ZombieType::ZOMBIE_BOBSLED &&
+				mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_BONANZA &&
+				mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME)
 			{
 				continue;
 			}
@@ -542,7 +544,7 @@ void CutScene::PlaceStreetZombies()
 	}
 
 	// In Last Stand, count at least 1 of every allowed zombie type except the yeti
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
+	if (mApp->IsLastStandLevel())
 	{
 		for (int aZombieType = 0; aZombieType < static_cast<int>(ZombieType::NUM_ZOMBIE_TYPES); aZombieType++)
 		{
@@ -713,7 +715,7 @@ void CutScene::StartLevelIntro()
 		mApp->IsSquirrelLevel() ||
 		mApp->IsWallnutBowlingLevel() ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND ||
+		mApp->IsLastStandLevel() ||
 		mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM ||
 		mApp->IsIZombieLevel() ||
 		mApp->IsWhackAZombieLevel() ||
@@ -1055,6 +1057,10 @@ void CutScene::AddFlowerPots()
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS)
 	{
 		aPotColumns = 8;
+	}
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND_ROOF)
+	{
+		aPotColumns = 5;
 	}
 	else if (mBoard->StageHasRoof())
 	{
