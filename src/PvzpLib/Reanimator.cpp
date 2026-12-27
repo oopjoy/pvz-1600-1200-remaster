@@ -197,6 +197,10 @@ constinit const ReanimationParams gLawnReanimationArray[ReanimationType::NUM_REA
 	{ .mReanimationType = ReanimationType::REANIM_DLC_FIREPEA, .mReanimFileName = "hd2x_mods/dlc/reanim/FirePeashooter.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ICENUT, .mReanimFileName = "hd2x_mods/dlc/reanim/Icenut.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ALOE, .mReanimFileName = "hd2x_mods/dlc/reanim/AloeVera.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ELECTRICPEA, .mReanimFileName = "hd2x_mods/dlc/reanim/ElectricPeaShooter.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ELECTRIC_ORB, .mReanimFileName = "hd2x_mods/dlc/reanim/ElectricPea.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ICYFUME, .mReanimFileName = "hd2x_mods/dlc/reanim/Icyfume.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_CHILLYPEPPER, .mReanimFileName = "hd2x_mods/dlc/reanim/ChillyPepper.reanim", .mReanimParamFlags = 0 },
 };
 
 ReanimatorTransform::ReanimatorTransform() :

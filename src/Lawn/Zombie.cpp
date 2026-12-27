@@ -933,6 +933,25 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		mFlyingHealth /= 4;
 	}
 
+	if (mApp->HasBetaHardFlag(LawnApp::BETA_OPT_EXMODE) && !mApp->IsIZombieLevel() &&
+		!mApp->IsScaryPotterLevel() && !mApp->IsWallnutBowlingLevel() &&
+		!mApp->IsLittleTroubleLevel() && mZombieType != ZombieType::ZOMBIE_BOSS &&
+		mZombieHeight != ZombieHeight::HEIGHT_ZOMBIQUARIUM)
+	{
+		if (mZombieType == ZombieType::ZOMBIE_FLAG && mHelmType == HelmType::HELMTYPE_NONE)
+		{
+			ReanimShowPrefix("anim_bucket", RENDER_GROUP_NORMAL);
+			ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
+			mHelmType = HelmType::HELMTYPE_PAIL;
+			mHelmHealth = 1100;
+		}
+		mBodyHealth = (mBodyHealth * 5) / 4;
+		if (mHelmHealth > 0)
+			mHelmHealth = (mHelmHealth * 5) / 4;
+		if (mShieldHealth > 0)
+			mShieldHealth = (mShieldHealth * 5) / 4;
+	}
+
 	UpdateAnimSpeed();
 	if (mVariant)
 	{
@@ -1306,6 +1325,9 @@ void Zombie::PickRandomSpeed()
 		{
 			mVelX *= 1.15f;
 		}
+		if (mApp->HasBetaHardFlag(LawnApp::BETA_OPT_EXMODE) &&
+			!mApp->IsScaryPotterLevel() && !mApp->IsWallnutBowlingLevel() && !mApp->IsLittleTroubleLevel())
+			mVelX *= 1.15f;
 	}
 
 	UpdateAnimSpeed();
@@ -7566,6 +7588,13 @@ void Zombie::DropLoot()
 				const CoinType aSunType = aRoll < 5 ? CoinType::COIN_SMALLSUN : (aRoll < 9 ? CoinType::COIN_SUN : CoinType::COIN_LARGESUN);
 				mBoard->AddCoin(aCenterX, aCenterY, aSunType, CoinMotion::COIN_MOTION_FROM_PLANT);
 			}
+		}
+		else if (mApp->HasBetaHardFlag(LawnApp::BETA_OPT_VALUE) && !mMindControlled &&
+			!mBoard->HasConveyorBeltSeedBank() && !mApp->IsScaryPotterLevel() &&
+			!mApp->IsWhackAZombieLevel() && !mApp->IsWallnutBowlingLevel() &&
+			!mApp->IsSquirrelLevel() && !mApp->IsIZombieLevel() && Rand(100) < 35)
+		{
+			mBoard->AddCoin(aCenterX, aCenterY, CoinType::COIN_SUN, CoinMotion::COIN_MOTION_FROM_PLANT);
 		}
 		else if (mApp->mIsRandomMode && !mBoard->IsRandomExcludedLevel() && Rand(5) == 0)
 		{

@@ -1664,17 +1664,37 @@ void Challenge::UpdateConveyorBelt()
 	{
 		aSeedPickCount = 6;
 		aSeedPickArray[0].mItem = SEED_DLC_FIREPEA;
-		aSeedPickArray[0].mWeight = 32;
-		aSeedPickArray[1].mItem = SEED_DLC_ICENUT;
-		aSeedPickArray[1].mWeight = 22;
-		aSeedPickArray[2].mItem = SEED_DLC_ALOE;
+		aSeedPickArray[0].mWeight = 20;
+		aSeedPickArray[1].mItem = SEED_DLC_ELECTRICPEA;
+		aSeedPickArray[1].mWeight = 20;
+		aSeedPickArray[2].mItem = SEED_DLC_ICYFUME;
 		aSeedPickArray[2].mWeight = 18;
-		aSeedPickArray[3].mItem = SEED_CHERRYBOMB;
-		aSeedPickArray[3].mWeight = 10;
-		aSeedPickArray[4].mItem = SEED_POTATOMINE;
-		aSeedPickArray[4].mWeight = 10;
-		aSeedPickArray[5].mItem = SEED_JALAPENO;
-		aSeedPickArray[5].mWeight = 8;
+		aSeedPickArray[3].mItem = SEED_DLC_ICENUT;
+		aSeedPickArray[3].mWeight = 16;
+		aSeedPickArray[4].mItem = SEED_DLC_ALOE;
+		aSeedPickArray[4].mWeight = 14;
+		aSeedPickArray[5].mItem = SEED_DLC_CHILLYPEPPER;
+		aSeedPickArray[5].mWeight = 12;
+	}
+	else if (mApp->mGameMode == GAMEMODE_CHALLENGE_DLC_ENDLESS)
+	{
+		aSeedPickCount = 8;
+		aSeedPickArray[0].mItem = SEED_DLC_ELECTRICPEA;
+		aSeedPickArray[0].mWeight = 18;
+		aSeedPickArray[1].mItem = SEED_DLC_FIREPEA;
+		aSeedPickArray[1].mWeight = 18;
+		aSeedPickArray[2].mItem = SEED_DLC_ICYFUME;
+		aSeedPickArray[2].mWeight = 16;
+		aSeedPickArray[3].mItem = SEED_DLC_ICENUT;
+		aSeedPickArray[3].mWeight = 15;
+		aSeedPickArray[4].mItem = SEED_DLC_ALOE;
+		aSeedPickArray[4].mWeight = 12;
+		aSeedPickArray[5].mItem = SEED_DLC_CHILLYPEPPER;
+		aSeedPickArray[5].mWeight = 9;
+		aSeedPickArray[6].mItem = SEED_CHERRYBOMB;
+		aSeedPickArray[6].mWeight = 6;
+		aSeedPickArray[7].mItem = SEED_PUMPKINSHELL;
+		aSeedPickArray[7].mWeight = 6;
 	}
 	else
 	{
@@ -2517,7 +2537,7 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_LADDER] = true;
 		aList[ZOMBIE_JACK_IN_THE_BOX] = true;
 	}
-	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_FOREST)
+	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_FOREST || aGameMode == GAMEMODE_CHALLENGE_DLC_ENDLESS)
 	{
 		aList[ZOMBIE_NORMAL] = true;
 		aList[ZOMBIE_TRAFFIC_CONE] = true;
@@ -2528,6 +2548,12 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_FOOTBALL] = true;
 		aList[ZOMBIE_POGO] = true;
 		aList[ZOMBIE_GARGANTUAR] = true;
+		if (aGameMode == GAMEMODE_CHALLENGE_DLC_ENDLESS)
+		{
+			aList[ZOMBIE_JACK_IN_THE_BOX] = true;
+			aList[ZOMBIE_ZAMBONI] = true;
+			aList[ZOMBIE_REDEYE_GARGANTUAR] = true;
+		}
 	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST || aGameMode == GAMEMODE_CHALLENGE_DLC_SHOWCASE)
 	{

@@ -149,7 +149,11 @@ public:
 		BETA_OPT_SUN   = 1u << 7, // Official SUN command: normal 25->50, small 15->25, large unchanged
 		BETA_OPT_LAZY  = 1u << 8, // lazymode: auto-collect sun & coins
 		BETA_OPT_FAST  = 1u << 9, // fastmode: 2x combat speed
-		BETA_HARD_MASK = 0x3FFu
+		BETA_HARD_H    = 1u << 10, // HardH: all nocturnal mushrooms sleep even at night (大睡天)
+		BETA_OPT_VALUE = 1u << 11, // valuemode: killed zombies have 35% chance to drop sun
+		BETA_OPT_EXMODE = 1u << 12, // EXmode: +25% zombie HP/armor, +15% speed, bucket flag, -25% slow plant CD
+		BETA_HARD_EX   = 1u << 13, // HardEX: +35% wave points & early elite zombie mix (Door/Football/Jack)
+		BETA_HARD_MASK = 0x3FFFu
 	};
 
 	bool							HasBetaHardFlag(uint32_t theFlag) const { return mIsBetaMode && (mBetaHardFlags & theFlag) != 0; }

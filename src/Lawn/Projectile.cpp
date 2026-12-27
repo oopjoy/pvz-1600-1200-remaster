@@ -50,7 +50,8 @@ constinit const ProjectileDefinition gProjectileDefinition[] = {
 	{ .mProjectileType = ProjectileType::PROJECTILE_KERNEL, .mImageRow = 0, .mDamage = 20 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_COBBIG, .mImageRow = 0, .mDamage = 300 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_BUTTER, .mImageRow = 0, .mDamage = 40 },
-	{ .mProjectileType = ProjectileType::PROJECTILE_ZOMBIE_PEA, .mImageRow = 0, .mDamage = 20 }
+	{ .mProjectileType = ProjectileType::PROJECTILE_ZOMBIE_PEA, .mImageRow = 0, .mDamage = 20 },
+	{ .mProjectileType = ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA, .mImageRow = 0, .mDamage = 20 }
 };
 
 Projectile::Projectile()
@@ -87,8 +88,8 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 	mTargetZombieID = ZombieID::ZOMBIEID_NULL;
 	mIs95IceFire = false;
 	mPierceCount = 0;
-	mHitZombieIDs[0] = ZombieID::ZOMBIEID_NULL;
-	mHitZombieIDs[1] = ZombieID::ZOMBIEID_NULL;
+	for (int i = 0; i < 16; ++i)
+		mHitZombieIDs[i] = ZombieID::ZOMBIEID_NULL;
 	mOnHighGround = mBoard->mGridSquareType[aGridX][theRow] == GridSquareType::GRIDSQUARE_HIGH_GROUND;
 	if (mBoard->StageHasRoof() && theX < 480)
 	{
@@ -132,6 +133,15 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 		aFirePeaReanim->mLoopType = ReanimLoopType::REANIM_LOOP;
 		aFirePeaReanim->mAnimRate = RandRangeFloat(50.0f, 80.0f);
 		AttachReanim(mAttachmentID, aFirePeaReanim, -25.0f, -25.0f);
+		break;
+	}
+	case ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA:
+	{
+		Reanimation* aElecReanim = mApp->AddReanimation(0.0f, 0.0f, 0, ReanimationType::REANIM_DLC_ELECTRIC_ORB);
+		aElecReanim->SetPosition(mPosX - 18.0f, mPosY - 18.0f);
+		aElecReanim->mLoopType = ReanimLoopType::REANIM_LOOP;
+		aElecReanim->mAnimRate = 24.0f;
+		AttachReanim(mAttachmentID, aElecReanim, -18.0f, -18.0f);
 		break;
 	}
 	case ProjectileType::PROJECTILE_COBBIG:
@@ -258,13 +268,22 @@ Zombie* Projectile::FindCollisionTarget()
 				continue;
 			}
 
-			if (mProjectileType == ProjectileType::PROJECTILE_SPIKE && mMotionType != ProjectileMotion::MOTION_HOMING)
+			if ((mProjectileType == ProjectileType::PROJECTILE_SPIKE && mMotionType != ProjectileMotion::MOTION_HOMING) ||
+				mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA)
 			{
 				const ZombieID aZid = static_cast<ZombieID>(mBoard->mZombies.DataArrayGetID(aZombie));
-				if (aZid == mHitZombieIDs[0] || aZid == mHitZombieIDs[1])
+				bool aAlreadyHit = false;
+				const int aLim = std::min(mPierceCount, 16);
+				for (int hi = 0; hi < aLim; ++hi)
 				{
-					continue;
+					if (mHitZombieIDs[hi] == aZid)
+					{
+						aAlreadyHit = true;
+						break;
+					}
 				}
+				if (aAlreadyHit)
+					continue;
 			}
 
 			Rect aZombieRect = aZombie->GetZombieRect();
@@ -866,10 +885,31 @@ void Projectile::DoImpact(Zombie* theZombie)
 	else if (theZombie)
 	{
 		unsigned int aDamageFlags = GetDamageFlags(theZombie);
+		if (mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA)
+		{
+			aDamageFlags |= 2U; // bypass screen door / ladder shields
+		}
 		theZombie->TakeDamage(GetProjectileDef().mDamage, aDamageFlags);
 		if (mProjectileType == ProjectileType::PROJECTILE_FIREBALL && mIs95IceFire && !theZombie->IsDeadOrDying())
 		{
 			theZombie->ApplyChill(false);
+		}
+		if (mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA)
+		{
+			int aArcCount = 0;
+			for (Zombie* aArcZ : mBoard->mZombies)
+			{
+				if (aArcCount >= 2)
+					break;
+				if (!aArcZ || aArcZ == theZombie || aArcZ->mDead || aArcZ->IsDeadOrDying() || aArcZ->mMindControlled)
+					continue;
+				if (std::abs(aArcZ->mRow - mRow) <= 1 && std::fabs(aArcZ->mPosX - mPosX) < 120.0f)
+				{
+					aArcZ->TakeDamage(15, 2U);
+					mApp->AddPvzpParticle(aArcZ->mPosX + 40.0f, aArcZ->mPosY + 50.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT);
+					aArcCount++;
+				}
+			}
 		}
 	}
 
@@ -992,6 +1032,13 @@ void Projectile::DoImpact(Zombie* theZombie)
 		}
 	}
 
+	if (mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA && theZombie && mPierceCount < 16)
+	{
+		mHitZombieIDs[mPierceCount] = static_cast<ZombieID>(mBoard->mZombies.DataArrayGetID(theZombie));
+		mPierceCount++;
+		return;
+	}
+
 	if (mProjectileType == ProjectileType::PROJECTILE_SPIKE && mMotionType != ProjectileMotion::MOTION_HOMING &&
 		theZombie && mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel() && mPierceCount < 2)
 	{
@@ -1058,6 +1105,7 @@ void Projectile::Draw(Graphics* g)
 		aImage = IMAGE_PROJECTILESNOWPEA;
 		break;
 	case ProjectileType::PROJECTILE_FIREBALL:
+	case ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA:
 		aImage = nullptr;
 		break;
 	case ProjectileType::PROJECTILE_SPIKE:

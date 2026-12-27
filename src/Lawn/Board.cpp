@@ -751,6 +751,8 @@ void Board::PickZombieWaves()
 				aZombiePoints = (aZombiePoints * 7 + 2) / 4;
 				if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_A))
 					aZombiePoints = (aZombiePoints * 3 + 1) / 2;
+				if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_EX))
+					aZombiePoints = (aZombiePoints * 27 + 10) / 20;
 				if (aWave >= 2 && aZombiePoints < 3)
 					aZombiePoints = 3;
 			}
@@ -934,7 +936,8 @@ void Board::LoadBackgroundImages()
 
 	mCustomBackdropImage.reset();
 	const char* aDlcBgName = nullptr;
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST)
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS)
 		aDlcBgName = "dlc_forest.jpg";
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
 			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE)
@@ -969,11 +972,15 @@ void Board::LoadBackgroundImages()
 			}
 		}
 	}
-	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE)
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS)
 	{
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_FIREPEA);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_ICENUT);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_ALOE);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_ELECTRICPEA);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_ICYFUME);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_CHILLYPEPPER);
 	}
 }
 
@@ -1037,6 +1044,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS:
 	case GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_FOREST:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS:
 		mBackground = BackgroundType::BACKGROUND_1_DAY;
 		break;
 
@@ -1339,6 +1347,16 @@ void Board::InitZombieWavesForLevel(int theForLevel)
 		}
 		if (theForLevel >= 8 || (aRound2 && theForLevel >= 6))
 			mZombieAllowed[ZombieType::ZOMBIE_FOOTBALL] = true;
+	}
+	if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_EX) && !mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() && !mApp->IsMiniBossLevel() && !mApp->IsLittleTroubleLevel())
+	{
+		if (theForLevel >= 4)
+		{
+			mZombieAllowed[ZombieType::ZOMBIE_DOOR] = true;
+			mZombieAllowed[ZombieType::ZOMBIE_FOOTBALL] = true;
+		}
+		if (theForLevel >= 6)
+			mZombieAllowed[ZombieType::ZOMBIE_JACK_IN_THE_BOX] = true;
 	}
 }
 
@@ -1919,7 +1937,8 @@ bool Board::IsRandomExcludedLevel()
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN ||
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL ||
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND ||
-		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE;
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS;
 }
 
 LawnMower* Board::GetBottomLawnMower()
@@ -9104,7 +9123,8 @@ bool Board::HasConveyorBeltSeedBank()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE;
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS;
 }
 
 int Board::GetNumSeedsInBank()

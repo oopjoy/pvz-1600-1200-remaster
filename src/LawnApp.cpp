@@ -3318,6 +3318,7 @@ std::string LawnApp::GetLocalizedChallengeName(const ChallengeDefinition& theDef
 		case GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL:        return "DLC: All-Pool";
 		case GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND:     return "DLC: Night High Ground";
 		case GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE:       return "DLC: New Plants Trial";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS:        return "DLC: Forest Extreme";
 		default: break;
 		}
 	}

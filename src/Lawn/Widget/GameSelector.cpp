@@ -205,7 +205,7 @@ public:
 
 		const int aMode = mOwner->GetCurrentRuleMode();
 		int aHardCount = 0;
-		for (int i = 0; i < 10; ++i)
+		for (int i = 0; i < 14; ++i)
 		{
 			if ((mOwner->mApp->mBetaHardFlags & (1u << i)) != 0)
 				++aHardCount;
@@ -257,10 +257,10 @@ public:
 	Sexy::Rect mDoneRect;
 
 	static constexpr int kModeCount = 4;
-	static constexpr int kHardCount = 10;
-	static constexpr int kLeftRows = 7; // HardA..HardG
-	static constexpr int kHardTopY = 216;
-	static constexpr int kHardRowH = 34;
+	static constexpr int kHardCount = 14;
+	static constexpr int kLeftRows = 8; // HardA..HardH
+	static constexpr int kHardTopY = 214;
+	static constexpr int kHardRowH = 33;
 
 	explicit ModeConsoleOverlay(GameSelector* theOwner) : mOwner(theOwner)
 	{
@@ -301,9 +301,13 @@ public:
 			LawnApp::BETA_HARD_E,
 			LawnApp::BETA_HARD_F,
 			LawnApp::BETA_HARD_G,
+			LawnApp::BETA_HARD_H,
 			LawnApp::BETA_OPT_SUN,
 			LawnApp::BETA_OPT_LAZY,
-			LawnApp::BETA_OPT_FAST
+			LawnApp::BETA_OPT_FAST,
+			LawnApp::BETA_OPT_VALUE,
+			LawnApp::BETA_OPT_EXMODE,
+			LawnApp::BETA_HARD_EX
 		};
 		return (theRow >= 0 && theRow < kHardCount) ? kFlags[theRow] : 0u;
 	}
@@ -313,7 +317,7 @@ public:
 		if (theIdx < kLeftRows)
 			return Rect(mPanelRect.mX + 18, kHardTopY + theIdx * kHardRowH, 298, kHardRowH);
 		int aRightRow = theIdx - kLeftRows;
-		return Rect(mPanelRect.mX + 324, kHardTopY + aRightRow * 44, 294, 42);
+		return Rect(mPanelRect.mX + 324, kHardTopY + aRightRow * 43, 294, 41);
 	}
 
 	int HitTestMode(int x, int y) const
@@ -598,10 +602,10 @@ public:
 		PvzpDrawString(g, aSubTitle, r.mX + r.mWidth / 2, 182, aFont,
 			aBetaActive ? Color(176, 236, 168) : Color(160, 164, 194), DrawStringJustification::DS_ALIGN_CENTER);
 
-		PvzpDrawString(g, mOwner->mIsChineseUi ? "难度词条 (HardA ~ HardG)" : "Difficulty (HardA - HardG)",
-			r.mX + 24, 206, aSmallFont, Color(180, 192, 230), DrawStringJustification::DS_ALIGN_LEFT);
-		PvzpDrawString(g, mOwner->mIsChineseUi ? "辅助指令 (减压 / 便利)" : "Helper Commands",
-			r.mX + 330, 206, aSmallFont, Color(245, 215, 130), DrawStringJustification::DS_ALIGN_LEFT);
+		PvzpDrawString(g, mOwner->mIsChineseUi ? "难度词条 (HardA ~ HardH)" : "Difficulty (HardA - HardH)",
+			r.mX + 24, 204, aSmallFont, Color(180, 192, 230), DrawStringJustification::DS_ALIGN_LEFT);
+		PvzpDrawString(g, mOwner->mIsChineseUi ? "辅助指令 & EX 扩展" : "Helper & EX Modifiers",
+			r.mX + 330, 204, aSmallFont, Color(245, 215, 130), DrawStringJustification::DS_ALIGN_LEFT);
 
 		static const char* kZhHard[kHardCount] = {
 			"HardA  更多僵尸 (出怪 ×1.5)",
@@ -611,9 +615,13 @@ public:
 			"HardE  坟墓模式 (额外墓碑)",
 			"HardF  隐形僵尸 (全员隐身)",
 			"HardG  迷雾模式 (强制浓雾)",
+			"HardH  大睡天 (全图蘑菇沉睡)",
 			"SUN  阳光加强 (25->50, 15->25)",
 			"Lazy  自动收集阳光与金币",
-			"Fast  战斗全局 2× 加速"
+			"Fast  战斗全局 2× 加速",
+			"Value  杀怪 35% 掉落阳光",
+			"EXmode  进阶EX (血速+ / 冷却-)",
+			"HardEX  极限精英 (早混+波点×1.35)"
 		};
 		static const char* kEnHard[kHardCount] = {
 			"HardA  More Zombies (1.5x)",
@@ -623,9 +631,13 @@ public:
 			"HardE  Grave Mode",
 			"HardF  Invisible Zombies",
 			"HardG  Fog Mode",
+			"HardH  Sleepy Day (All Shrooms)",
 			"SUN  Sun 25->50, 15->25",
 			"Lazy  Auto-Collect Sun/Coins",
-			"Fast  2x Combat Speed"
+			"Fast  2x Combat Speed",
+			"Value  Kills Drop Sun (35%)",
+			"EXmode  EX Stats & Faster CD",
+			"HardEX  Elite Mix & 1.35x Waves"
 		};
 
 		const uint32_t aFlags = mOwner->mApp->mBetaHardFlags;

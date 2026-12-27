@@ -74,10 +74,10 @@ public:
 	int32_t                 mCobTargetRow;
 	ZombieID                mTargetZombieID;
 	int32_t                 mLastPortalX;
-	// Transient runtime-only fields for 95-Edition mechanics (not serialized)
+	// Transient runtime-only fields for 95-Edition & DLC mechanics (not serialized)
 	bool                    mIs95IceFire = false;
 	int32_t                 mPierceCount = 0;
-	ZombieID                mHitZombieIDs[2] = { ZombieID::ZOMBIEID_NULL, ZombieID::ZOMBIEID_NULL };
+	ZombieID                mHitZombieIDs[16] = {};
 
 public:
 	Projectile();

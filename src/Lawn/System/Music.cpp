@@ -683,7 +683,8 @@ void Music::StartGameMusic()
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_ZEN_GARDEN);
-	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST)
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_FOREST);
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
 			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE)
