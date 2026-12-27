@@ -28,7 +28,11 @@
 #include "../../PvzpLib/PvzpLog.h"
 #include "../../PvzpLib/PvzpCommon.h"
 #include "sound/MusicInterface.h"
+#include "Common.h"
+#include <SDL3/SDL.h>
 
+#include <filesystem>
+#include <fstream>
 #include <vector>
 
 using namespace Sexy;
@@ -98,6 +102,47 @@ bool Music::PvzpLoadMusic(MusicFile theMusicFile, std::string_view theFileName)
 		return false;
 
 	return mMusicInterface->LoadMusicFromMemory(theMusicFile, aData.data(), aData.size(), anExt);
+}
+
+bool Music::IsDlcOggTune(MusicTune theTune)
+{
+	return theTune == MusicTune::MUSIC_TUNE_DLC_FOREST ||
+		theTune == MusicTune::MUSIC_TUNE_DLC_SNOWY_FOREST ||
+		theTune == MusicTune::MUSIC_TUNE_DLC_HALLOWEEN ||
+		theTune == MusicTune::MUSIC_TUNE_DLC_ALLPOOL ||
+		theTune == MusicTune::MUSIC_TUNE_DLC_HIGHGROUND;
+}
+
+bool Music::LoadDlcOggMusic(MusicFile theMusicFile, const char* theFileName)
+{
+	if (mMusicInterface == nullptr)
+		return false;
+	if (mMusicInterface->IsLoaded(theMusicFile))
+		return true;
+
+	std::filesystem::path aBaseDir;
+	if (const char* aSdlBase = SDL_GetBasePath())
+		aBaseDir = Sexy::PathFromU8(aSdlBase);
+	else
+		aBaseDir = std::filesystem::current_path();
+
+	std::filesystem::path aFullPath = aBaseDir / "hd2x_mods" / "dlc" / "sounds" / theFileName;
+	std::error_code ec;
+	if (!std::filesystem::is_regular_file(aFullPath, ec))
+		return false;
+
+	std::ifstream aIn(aFullPath, std::ios::binary | std::ios::ate);
+	if (!aIn)
+		return false;
+	const std::streamsize aSize = aIn.tellg();
+	if (aSize <= 0)
+		return false;
+	aIn.seekg(0, std::ios::beg);
+	std::vector<uint8_t> aData(static_cast<size_t>(aSize));
+	if (!aIn.read(reinterpret_cast<char*>(aData.data()), aSize))
+		return false;
+
+	return mMusicInterface->LoadMusicFromMemory(theMusicFile, aData.data(), aData.size(), "ogg");
 }
 
 void Music::SetupVolumeForTune(MusicTune theMusicTune, float theDrumsVolume, float theHihatsVolume)
@@ -220,6 +265,11 @@ void Music::PlayFromOffset(MusicFile theMusicFile, int theOffset, double theVolu
 	{
 		const bool aNoLoop = theMusicFile == MusicFile::MUSIC_FILE_CREDITS_ZOMBIES_ON_YOUR_LAWN;
 		mMusicInterface->PlayMusic(theMusicFile, theOffset, aNoLoop);
+	}
+	else if (IsDlcOggTune(mCurMusicTune))
+	{
+		mMusicInterface->PlayMusic(theMusicFile, 0, false);
+		mMusicInterface->SetSongVolume(theMusicFile, theVolume);
 	}
 	else
 	{
@@ -347,6 +397,66 @@ void Music::PlayMusic(MusicTune theMusicTune, int theOffset, int theDrumsOffset)
 		if (theOffset == -1)
 			theOffset = 0;
 		PlayFromOffset(mCurMusicFileMain, theOffset, 1.0);
+		break;
+
+	case MusicTune::MUSIC_TUNE_DLC_FOREST:
+		if (LoadDlcOggMusic(MusicFile::MUSIC_FILE_DLC_FOREST, "WoodyTombstones.ogg"))
+		{
+			mCurMusicFileMain = MusicFile::MUSIC_FILE_DLC_FOREST;
+			PlayFromOffset(mCurMusicFileMain, 0, 1.0);
+		}
+		else
+		{
+			PlayMusic(MusicTune::MUSIC_TUNE_DAY_GRASSWALK, -1, -1);
+		}
+		break;
+
+	case MusicTune::MUSIC_TUNE_DLC_SNOWY_FOREST:
+		if (LoadDlcOggMusic(MusicFile::MUSIC_FILE_DLC_SNOWY_FOREST, "UndeadGlacier.ogg"))
+		{
+			mCurMusicFileMain = MusicFile::MUSIC_FILE_DLC_SNOWY_FOREST;
+			PlayFromOffset(mCurMusicFileMain, 0, 1.0);
+		}
+		else
+		{
+			PlayMusic(MusicTune::MUSIC_TUNE_NIGHT_MOONGRAINS, -1, -1);
+		}
+		break;
+
+	case MusicTune::MUSIC_TUNE_DLC_HALLOWEEN:
+		if (LoadDlcOggMusic(MusicFile::MUSIC_FILE_DLC_HALLOWEEN, "BloomOWeen.ogg"))
+		{
+			mCurMusicFileMain = MusicFile::MUSIC_FILE_DLC_HALLOWEEN;
+			PlayFromOffset(mCurMusicFileMain, 0, 1.0);
+		}
+		else
+		{
+			PlayMusic(MusicTune::MUSIC_TUNE_NIGHT_MOONGRAINS, -1, -1);
+		}
+		break;
+
+	case MusicTune::MUSIC_TUNE_DLC_ALLPOOL:
+		if (LoadDlcOggMusic(MusicFile::MUSIC_FILE_DLC_ALLPOOL, "PoolParty.ogg"))
+		{
+			mCurMusicFileMain = MusicFile::MUSIC_FILE_DLC_ALLPOOL;
+			PlayFromOffset(mCurMusicFileMain, 0, 1.0);
+		}
+		else
+		{
+			PlayMusic(MusicTune::MUSIC_TUNE_POOL_WATERYGRAVES, -1, -1);
+		}
+		break;
+
+	case MusicTune::MUSIC_TUNE_DLC_HIGHGROUND:
+		if (LoadDlcOggMusic(MusicFile::MUSIC_FILE_DLC_HIGHGROUND, "TwilightTerror.ogg"))
+		{
+			mCurMusicFileMain = MusicFile::MUSIC_FILE_DLC_HIGHGROUND;
+			PlayFromOffset(mCurMusicFileMain, 0, 1.0);
+		}
+		else
+		{
+			PlayMusic(MusicTune::MUSIC_TUNE_NIGHT_MOONGRAINS, -1, -1);
+		}
 		break;
 
 	default:
@@ -573,6 +683,16 @@ void Music::StartGameMusic()
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_ZEN_GARDEN);
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST)
+		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_FOREST);
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST)
+		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_SNOWY_FOREST);
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN)
+		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_HALLOWEEN);
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL)
+		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_ALLPOOL);
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND)
+		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_HIGHGROUND);
 	else if (mApp->IsFinalBossLevel())
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_FINAL_BOSS_BRAINIAC_MANIAC);
 	else if (mApp->IsWallnutBowlingLevel() || mApp->IsWhackAZombieLevel() || mApp->IsLittleTroubleLevel() || mApp->IsBungeeBlitzLevel() ||
@@ -608,7 +728,8 @@ void Music::GameMusicPause(bool thePause)
 		if (!mPaused && mCurMusicTune != MusicTune::MUSIC_TUNE_NONE)
 		{
 			if (mCurMusicFileMain != MusicFile::MUSIC_FILE_NONE &&
-				mCurMusicTune != MusicTune::MUSIC_TUNE_CREDITS_ZOMBIES_ON_YOUR_LAWN)
+				mCurMusicTune != MusicTune::MUSIC_TUNE_CREDITS_ZOMBIES_ON_YOUR_LAWN &&
+				!IsDlcOggTune(mCurMusicTune))
 			{
 				mPauseOffset = GetMusicOrder(mCurMusicFileMain);
 			}
@@ -632,7 +753,7 @@ void Music::GameMusicPause(bool thePause)
 		{
 			const bool aIsPlaying = mCurMusicFileMain != MusicFile::MUSIC_FILE_NONE &&
 				mMusicInterface->IsPlaying(mCurMusicFileMain);
-			if (mCurMusicTune == MusicTune::MUSIC_TUNE_CREDITS_ZOMBIES_ON_YOUR_LAWN || aIsPlaying)
+			if (mCurMusicTune == MusicTune::MUSIC_TUNE_CREDITS_ZOMBIES_ON_YOUR_LAWN || IsDlcOggTune(mCurMusicTune) || aIsPlaying)
 			{
 				if (mCurMusicFileMain != MusicFile::MUSIC_FILE_NONE)
 					mMusicInterface->ResumeMusic(mCurMusicFileMain);

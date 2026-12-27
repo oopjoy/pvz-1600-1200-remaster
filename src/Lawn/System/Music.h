@@ -48,6 +48,11 @@ enum MusicTune : int32_t
 	MUSIC_TUNE_CONVEYER,
 	MUSIC_TUNE_FINAL_BOSS_BRAINIAC_MANIAC,
 	MUSIC_TUNE_CREDITS_ZOMBIES_ON_YOUR_LAWN,
+	MUSIC_TUNE_DLC_FOREST,
+	MUSIC_TUNE_DLC_SNOWY_FOREST,
+	MUSIC_TUNE_DLC_HALLOWEEN,
+	MUSIC_TUNE_DLC_ALLPOOL,
+	MUSIC_TUNE_DLC_HIGHGROUND,
 	NUM_MUSIC_TUNES
 };
 
@@ -58,6 +63,11 @@ enum MusicFile : int32_t
 	MUSIC_FILE_DRUMS,
 	MUSIC_FILE_HIHATS,
 	MUSIC_FILE_CREDITS_ZOMBIES_ON_YOUR_LAWN,
+	MUSIC_FILE_DLC_FOREST,
+	MUSIC_FILE_DLC_SNOWY_FOREST,
+	MUSIC_FILE_DLC_HALLOWEEN,
+	MUSIC_FILE_DLC_ALLPOOL,
+	MUSIC_FILE_DLC_HIGHGROUND,
 	NUM_MUSIC_FILES
 };
 
@@ -119,6 +129,8 @@ public:
 	void						GameMusicPause(bool thePause);
 	void						PlayFromOffset(MusicFile theMusicFile, int theOffset, double theVolume);
 	bool						PvzpLoadMusic(MusicFile theMusicFile, std::string_view theFileName);
+	bool						LoadDlcOggMusic(MusicFile theMusicFile, const char* theFileName);
+	static bool					IsDlcOggTune(MusicTune theTune);
 	void						MusicTitleScreenInit();
 	void				MakeSureMusicIsPlaying(MusicTune theMusicTune);
 	void				FadeOut(int theFadeOutDuration);

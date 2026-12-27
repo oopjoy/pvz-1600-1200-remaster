@@ -644,7 +644,9 @@ void Board::PickZombieWaves()
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN)
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND)
 			mNumWaves = 30;
 		else
 			mNumWaves = 40;
@@ -926,6 +928,10 @@ void Board::LoadBackgroundImages()
 		aDlcBgName = "dlc_snowy_forest.jpg";
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN)
 		aDlcBgName = "dlc_halloween.jpg";
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL)
+		aDlcBgName = "dlc_allpool.jpg";
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND)
+		aDlcBgName = "dlc_highground.jpg";
 	if (aDlcBgName)
 	{
 		std::filesystem::path aBaseDir;
@@ -1027,6 +1033,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_LAST_STAND_NIGHT:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND:
 	case GameMode::GAMEMODE_SCARY_POTTER_1:
 	case GameMode::GAMEMODE_SCARY_POTTER_2:
 	case GameMode::GAMEMODE_SCARY_POTTER_3:
@@ -1059,6 +1066,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_SPEED:
 	case GameMode::GAMEMODE_CHALLENGE_LAST_STAND:
 	case GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL:
 	case GameMode::GAMEMODE_UPSELL:
 	case GameMode::GAMEMODE_INTRO:
 		mBackground = BackgroundType::BACKGROUND_3_POOL;
@@ -1149,6 +1157,13 @@ void Board::PickBackground()
 		mPlantRow[3] = PlantRowType::PLANTROW_NORMAL;
 		mPlantRow[4] = PlantRowType::PLANTROW_NORMAL;
 		mPlantRow[5] = PlantRowType::PLANTROW_DIRT;
+		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND)
+		{
+			mPlantRow[0] = PlantRowType::PLANTROW_HIGH_GROUND;
+			mPlantRow[1] = PlantRowType::PLANTROW_HIGH_GROUND;
+			mPlantRow[2] = PlantRowType::PLANTROW_HIGH_GROUND;
+			mPlantRow[3] = PlantRowType::PLANTROW_HIGH_GROUND;
+		}
 	}
 	else if (mBackground == BackgroundType::BACKGROUND_3_POOL || mBackground == BackgroundType::BACKGROUND_ZOMBIQUARIUM || mBackground == BackgroundType::BACKGROUND_4_FOG)
 	{
@@ -1158,6 +1173,11 @@ void Board::PickBackground()
 		mPlantRow[3] = PlantRowType::PLANTROW_POOL;
 		mPlantRow[4] = PlantRowType::PLANTROW_NORMAL;
 		mPlantRow[5] = PlantRowType::PLANTROW_NORMAL;
+		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL)
+		{
+			for (int aRow = 0; aRow < MAX_GRID_SIZE_Y; aRow++)
+				mPlantRow[aRow] = PlantRowType::PLANTROW_POOL;
+		}
 	}
 	else if (mBackground == BackgroundType::BACKGROUND_5_ROOF || mBackground == BackgroundType::BACKGROUND_6_BOSS)
 	{
@@ -1804,7 +1824,9 @@ void Board::StartLevel()
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME ||
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST ||
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN))
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND))
 	{
 		if (!mAdvice->IsBeingDisplayed())
 		{
@@ -2251,6 +2273,8 @@ Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedTyp
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_FOREST &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND &&
 		theSeedType != SeedType::SEED_LILYPAD &&
 		theSeedType != SeedType::SEED_FLOWERPOT &&
 		theSeedType != SeedType::SEED_GRAVEBUSTER &&
@@ -2800,7 +2824,7 @@ bool Board::RowCanHaveZombieType(int theRow, ZombieType theZombieType)
 	}
 	if (mPlantRow[theRow] == PlantRowType::PLANTROW_POOL)
 	{
-		if (aCurrentWave < 5 && !IsZombieTypePoolOnly(theZombieType))
+		if (aCurrentWave < 5 && !IsZombieTypePoolOnly(theZombieType) && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL)
 		{
 			return false;
 		}
@@ -2916,6 +2940,8 @@ Zombie* Board::AddZombieInRow(ZombieType theZombieType, int theRow, int theFromW
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_FOREST &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND &&
 		!(mApp->IsAdventureMode() && mLevel == 1) &&
 		theZombieType != ZombieType::ZOMBIE_FLAG &&
 		theZombieType != ZombieType::ZOMBIE_BOSS &&
@@ -9093,6 +9119,7 @@ bool Board::StageHasGraveStones()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND ||
 		mApp->IsLastStandLevel() ||
 		mApp->IsIZombieLevel() ||
 		mApp->IsScaryPotterLevel())
