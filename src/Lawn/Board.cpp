@@ -426,6 +426,10 @@ bool Board::LoadGame(const std::string& theFileName)
 	if (!LawnLoadGame(this, theFileName))
 		return false;
 
+	if (mSeedBank && (mSeedBank->mY == 0 || mSeedBank->mY == -LawnApp::WIDE_HUD_TOP))
+	{
+		mSeedBank->mY = -GetTopHudLift();
+	}
 	LoadBackgroundImages();
 	mApp->ClearUpdateBacklog();
 	ResetFPSStats();
