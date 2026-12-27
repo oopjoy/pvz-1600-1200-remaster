@@ -259,6 +259,8 @@ public:
 	~Board() override;
 
 	void							DisposeBoard();
+	bool							IsWideHudActive() const;
+	int								GetTopHudLift() const;
 	int								CountSunBeingCollected();
 	void							DrawGameObjects(Graphics* g);
 	void							ClearCursor();

@@ -251,7 +251,7 @@ public:
 	Sexy::Rect mPanelRect;
 	Sexy::Rect mTabRects[2];
 	Sexy::Rect mModeRects[4];
-	Sexy::Rect mQolRects[4];
+	Sexy::Rect mQolRects[5];
 	Sexy::Rect mFontRect;
 	Sexy::Rect mResetRect;
 	Sexy::Rect mDoneRect;
@@ -276,8 +276,9 @@ public:
 			mModeRects[i] = Rect(102 + i * 150, 108, aColW, aRowH);
 		mQolRects[0] = Rect(100, 108, 296, 36);
 		mQolRects[1] = Rect(406, 108, 294, 36);
-		mQolRects[2] = Rect(100, 150, 296, 36);
-		mQolRects[3] = Rect(406, 150, 294, 36);
+		mQolRects[2] = Rect(100, 148, 296, 36);
+		mQolRects[3] = Rect(406, 148, 294, 36);
+		mQolRects[4] = Rect(100, 190, 600, 34);
 		mFontRect = Rect(100, 498, 214, 36);
 		if (mOwner->mIsChineseUi)
 		{
@@ -347,7 +348,7 @@ public:
 		int aIdx = theLevel - 1;
 		int aArea = aIdx / 10; // 0..4
 		int aStage = aIdx % 10; // 0..9
-		return Rect(168 + aStage * 53, 240 + aArea * 46, 48, 36);
+		return Rect(168 + aStage * 53, 266 + aArea * 42, 48, 34);
 	}
 
 	int HitTestTab(int x, int y) const
@@ -362,7 +363,7 @@ public:
 
 	int HitTestQol(int x, int y) const
 	{
-		for (int i = 0; i < 4; ++i)
+		for (int i = 0; i < 5; ++i)
 		{
 			if (mQolRects[i].Contains(x, y))
 				return i;
@@ -453,6 +454,7 @@ public:
 			{
 				mOwner->mApp->mQolFlags = LawnApp::QOL_NONE;
 				mOwner->mApp->mQolSpeedLevel = 1;
+				mOwner->mApp->ApplyWideHudMode(true);
 				mOwner->mApp->WriteToRegistry();
 				mOwner->mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
 				MarkDirty();
@@ -499,8 +501,11 @@ public:
 				else
 				{
 					const uint32_t aFlag = (aQol == 1) ? LawnApp::QOL_AUTO_COLLECT
-						: ((aQol == 2) ? LawnApp::QOL_SEED_TIMER : LawnApp::QOL_ZOMBIE_HP);
+						: ((aQol == 2) ? LawnApp::QOL_SEED_TIMER
+						: ((aQol == 3) ? LawnApp::QOL_ZOMBIE_HP : LawnApp::QOL_WIDE_HUD));
 					mOwner->mApp->mQolFlags = (mOwner->mApp->mQolFlags ^ aFlag) & LawnApp::QOL_MASK;
+					if (aFlag == LawnApp::QOL_WIDE_HUD)
+						mOwner->mApp->ApplyWideHudMode(true);
 				}
 				mOwner->mApp->WriteToRegistry();
 				mOwner->mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
@@ -697,20 +702,22 @@ public:
 			std::string aSpdLbl = mOwner->mIsChineseUi
 				? std::format("战斗倍速：{}× (局内按 Tab 切换)", aSpd)
 				: std::format("Combat Speed: {}x (Tab in-game)", aSpd);
-			std::string aQolLabels[4] = {
+			std::string aQolLabels[5] = {
 				aSpdLbl,
 				mOwner->mIsChineseUi ? "全局自动收集阳光与金币" : "Auto-Collect Sun & Coins",
 				mOwner->mIsChineseUi ? "卡片显示剩余冷却秒数" : "Show Seed Cooldown Timer",
-				mOwner->mIsChineseUi ? "显示僵尸血条与护甲条" : "Show Zombie HP & Armor Bars"
+				mOwner->mIsChineseUi ? "显示僵尸血条与护甲条" : "Show Zombie HP & Armor Bars",
+				mOwner->mIsChineseUi ? "宽屏拓展视野 & 顶部独立卡槽（露台阶/马路，不遮挡第1排）" : "Widescreen + Top HUD Bar (Porch/Street, Unobstructed Row 1)"
 			};
-			const bool aQolOn[4] = {
+			const bool aQolOn[5] = {
 				aSpd > 1,
 				mOwner->mApp->HasQolFlag(LawnApp::QOL_AUTO_COLLECT),
 				mOwner->mApp->HasQolFlag(LawnApp::QOL_SEED_TIMER),
-				mOwner->mApp->HasQolFlag(LawnApp::QOL_ZOMBIE_HP)
+				mOwner->mApp->HasQolFlag(LawnApp::QOL_ZOMBIE_HP),
+				mOwner->mApp->HasQolFlag(LawnApp::QOL_WIDE_HUD)
 			};
 
-			for (int i = 0; i < 4; ++i)
+			for (int i = 0; i < 5; ++i)
 			{
 				const Rect& qr = mQolRects[i];
 				const bool aOn = aQolOn[i];
@@ -740,19 +747,19 @@ public:
 			}
 
 			g->SetColor(Color(88, 92, 128, 190));
-			g->FillRect(r.mX + 16, 198, r.mWidth - 32, 1);
+			g->FillRect(r.mX + 16, 232, r.mWidth - 32, 1);
 
 			const char* aQpTitle = mOwner->mIsChineseUi
 				? "冒险模式任意选关（点击即玩，不覆盖原存档进度）"
 				: "Adventure Quick-Play (Click any level, preserves progress)";
-			PvzpDrawString(g, aQpTitle, r.mX + r.mWidth / 2, 222, aSmallFont, Color(176, 236, 168), DrawStringJustification::DS_ALIGN_CENTER);
+			PvzpDrawString(g, aQpTitle, r.mX + r.mWidth / 2, 254, aSmallFont, Color(176, 236, 168), DrawStringJustification::DS_ALIGN_CENTER);
 
 			static const char* kZhAreas[5] = { "1 白天", "2 黑夜", "3 泳池", "4 浓雾", "5 屋顶" };
 			static const char* kEnAreas[5] = { "1 Day", "2 Night", "3 Pool", "4 Fog", "5 Roof" };
 			for (int a = 0; a < 5; ++a)
 			{
 				PvzpDrawString(g, mOwner->mIsChineseUi ? kZhAreas[a] : kEnAreas[a],
-					102, 240 + a * 46 + 23, aSmallFont, Color(215, 220, 245), DrawStringJustification::DS_ALIGN_LEFT);
+					102, 266 + a * 42 + 22, aSmallFont, Color(215, 220, 245), DrawStringJustification::DS_ALIGN_LEFT);
 				for (int s = 1; s <= 10; ++s)
 				{
 					int aLvl = a * 10 + s;

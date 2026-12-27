@@ -2011,14 +2011,15 @@ void Challenge::Update()
 	{
 		ScaryPotterUpdate();
 	}
-	if ((mApp->IsScaryPotterLevel() || mApp->IsWhackAZombieLevel()) && mBoard->mSeedBank->mY < 0)
+	const int aTargetBankY = -mBoard->GetTopHudLift();
+	if ((mApp->IsScaryPotterLevel() || mApp->IsWhackAZombieLevel()) && mBoard->mSeedBank->mY < aTargetBankY)
 	{
 		if (mBoard->mSunMoney + mBoard->CountSunBeingCollected() > 0 || mBoard->mSeedBank->mY > Sexy::IMAGE_SEEDBANK->mWidth)
 		{
 			mBoard->mSeedBank->mY += 2;
-			if (mBoard->mSeedBank->mY > 0)
+			if (mBoard->mSeedBank->mY > aTargetBankY)
 			{
-				mBoard->mSeedBank->mY = 0;
+				mBoard->mSeedBank->mY = aTargetBankY;
 			}
 		}
 	}
@@ -2220,8 +2221,8 @@ void Challenge::DrawSlotMachine(Graphics* g)
 		gBoardParent.SetColor(GetFlashingColor(mBoard->mMainCounter, 75));
 		gBoardParent.SetColorizeImages(true);
 	}
-	gBoardParent.mTransX = mBoard->mSeedBank->mX - mBoard->mX;
-	gBoardParent.mTransY = mBoard->mSeedBank->mY - mBoard->mY;
+	gBoardParent.mTransX = mBoard->mSeedBank->mX - mBoard->mX - mApp->mScreenBounds.mX;
+	gBoardParent.mTransY = mBoard->mSeedBank->mY - mBoard->mY - mApp->mScreenBounds.mY;
 	mApp->ReanimationGet(mReanimChallenge)->Draw(&gBoardParent);
 }
 

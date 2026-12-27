@@ -1249,6 +1249,8 @@ void LawnApp::Init()
 	if (mShutdown) // MakeWindow() failed
 		return;
 
+	ApplyWideHudMode(true);
+
 	if (mRecordingDemoBuffer || mPlayingDemoBuffer)
 		mAppRandSeed = mRandSeed; // demo sessions derive the app-level seed from the recorded one
 
@@ -3425,6 +3427,31 @@ bool LawnApp::NeedRegister()
 void LawnApp::UpdateRegisterInfo()
 {
 
+}
+
+void LawnApp::ApplyWideHudMode(bool theResizeWindow)
+{
+	if (!mGLInterface)
+		return;
+
+	if (HasQolFlag(QOL_WIDE_HUD))
+	{
+		const int aLogW = BOARD_WIDTH + WIDE_HUD_LEFT + WIDE_HUD_RIGHT;
+		const int aLogH = BOARD_HEIGHT + WIDE_HUD_TOP;
+		mScreenBounds = Rect(-WIDE_HUD_LEFT, -WIDE_HUD_TOP, aLogW, aLogH);
+		mGLInterface->SetLogicalSize(aLogW, aLogH, theResizeWindow);
+	}
+	else
+	{
+		mScreenBounds = Rect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
+		mGLInterface->SetLogicalSize(BOARD_WIDTH, BOARD_HEIGHT, theResizeWindow);
+	}
+
+	if (mWidgetManager)
+	{
+		mWidgetManager->Resize(mScreenBounds, mGLInterface->mPresentationRect);
+		mWidgetManager->MarkAllDirty();
+	}
 }
 
 int LawnApp::GetEffectiveCombatSpeed()

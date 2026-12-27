@@ -208,6 +208,7 @@ public:
 	GLRenderer& operator=(const GLRenderer&) = delete;
 
 	bool Init(int theWidth, int theHeight);
+	void SetOrtho(int theWidth, int theHeight);
 
 	void BeginDraw() { mBatchState = {}; }
 	void SetBlendFunc(GLenum src, GLenum dst) { mBatchState.blendSrc = src; mBatchState.blendDst = dst; }

@@ -665,7 +665,7 @@ bool CutScene::CanGetSecondPacketUpgrade()
 void CutScene::StartLevelIntro()
 {
 	mCutsceneTime = 0;
-	mBoard->mSeedBank->Move(SEED_BANK_OFFSET_X, -IMAGE_SEEDBANK->GetHeight());
+	mBoard->mSeedBank->Move(SEED_BANK_OFFSET_X, -IMAGE_SEEDBANK->GetHeight() - mBoard->GetTopHudLift());
 	mBoard->mMenuButton->mBtnNoDraw = true;
 	mApp->mSeedChooserScreen->mMouseVisible = false;
 	mApp->mSeedChooserScreen->Move(0, SEED_CHOOSER_OFFSET_Y);
@@ -860,7 +860,7 @@ void CutScene::StartLevelIntro()
 
 	if (IsScrolledLeftAtStart())
 	{
-		mBoard->Move(220, 0);
+		mBoard->Move(mBoard->IsWideHudActive() ? (BOARD_OFFSET - LawnApp::WIDE_HUD_LEFT) : 220, 0);
 	}
 	if (IsNonScrollingCutscene() && mCrazyDaveTime == 0)
 	{
@@ -952,7 +952,10 @@ void CutScene::CancelIntro()
 		mCutsceneTime = TimeSeedChoserSlideOnEnd + mCrazyDaveTime - 20;
 		if (!IsNonScrollingCutscene())
 		{
-			mBoard->Move(mApp->mWidth - BOARD_IMAGE_WIDTH_OFFSET, 0);
+			const int aRightPan = mBoard->IsWideHudActive()
+				? (BOARD_IMAGE_WIDTH_OFFSET - (mApp->mWidth + LawnApp::WIDE_HUD_RIGHT))
+				: (BOARD_IMAGE_WIDTH_OFFSET - mApp->mWidth);
+			mBoard->Move(-aRightPan, 0);
 		}
 		if (mBoard->mAdvice->mMessageStyle == MessageStyle::MESSAGE_STYLE_HOUSE_NAME)
 		{
@@ -1001,7 +1004,7 @@ void CutScene::CancelIntro()
 		}
 		if (!mApp->IsChallengeWithoutSeedBank())
 		{
-			mBoard->mSeedBank->Move(SEED_BANK_OFFSET_X_END, 0);
+			mBoard->mSeedBank->Move(SEED_BANK_OFFSET_X_END, -mBoard->GetTopHudLift());
 		}
 
 		mBoard->mEnableGraveStones = true;
@@ -1119,14 +1122,18 @@ void CutScene::AnimateBoard()
 	}
 
 	// Pan the board right
-	int aBoardOffset = IsScrolledLeftAtStart() ? BOARD_OFFSET : 0;
+	const int aMaxLeftPan = mBoard->IsWideHudActive() ? (BOARD_OFFSET - LawnApp::WIDE_HUD_LEFT) : BOARD_OFFSET;
+	const int aMaxRightPan = mBoard->IsWideHudActive()
+		? (BOARD_IMAGE_WIDTH_OFFSET - (mApp->mWidth + LawnApp::WIDE_HUD_RIGHT))
+		: (BOARD_IMAGE_WIDTH_OFFSET - mApp->mWidth);
+	int aBoardOffset = IsScrolledLeftAtStart() ? aMaxLeftPan : 0;
 	if (mCutsceneTime <= aTimePanRightStart)
 	{
 		mBoard->Move(aBoardOffset, 0);
 	}
 	if (mCutsceneTime > aTimePanRightStart && mCutsceneTime <= aTimePanRightEnd)
 	{
-		int aPanOffset = CalcPosition(aTimePanRightStart, aTimePanRightEnd, -aBoardOffset, BOARD_IMAGE_WIDTH_OFFSET - mApp->mWidth);
+		int aPanOffset = CalcPosition(aTimePanRightStart, aTimePanRightEnd, -aBoardOffset, aMaxRightPan);
 		mBoard->Move(-aPanOffset, 0);
 	}
 
@@ -1140,7 +1147,9 @@ void CutScene::AnimateBoard()
 		if (mCutsceneTime > aTimeSeedChoserSlideOnStart && mCutsceneTime <= aTimeSeedChoserSlideOnEnd)
 		{
 			aSeedChoser->Move(0, CalcPosition(aTimeSeedChoserSlideOnStart, aTimeSeedChoserSlideOnEnd, SEED_CHOOSER_OFFSET_Y, 0));
-			aSeedChoser->mMenuButton->mY = CalcPosition(aTimeSeedChoserSlideOnStart, aTimeSeedChoserSlideOnEnd, -50, -10);
+			const int aMenuY0 = mBoard->IsWideHudActive() ? -138 : -50;
+			const int aMenuY1 = mBoard->IsWideHudActive() ? -74 : -10;
+			aSeedChoser->mMenuButton->mY = CalcPosition(aTimeSeedChoserSlideOnStart, aTimeSeedChoserSlideOnEnd, aMenuY0, aMenuY1);
 			aSeedChoser->mMenuButton->mBtnNoDraw = false;
 		}
 		// Seed chooser slides off
@@ -1156,7 +1165,7 @@ void CutScene::AnimateBoard()
 	// Pan the board left
 	if (mCutsceneTime > aTimePanLeftStart)
 	{
-		int aPanOffset = CalcPosition(aTimePanLeftStart, aTimePanLeftEnd, BOARD_IMAGE_WIDTH_OFFSET - mApp->mWidth, 0);
+		int aPanOffset = CalcPosition(aTimePanLeftStart, aTimePanLeftEnd, aMaxRightPan, 0);
 		mBoard->Move(-aPanOffset, 0);
 	}
 
@@ -1170,7 +1179,8 @@ void CutScene::AnimateBoard()
 	int aTimeSeedBankOnEnd = TimeSeedBankOnEnd + aTimePrepareEnd + mCrazyDaveTime;
 	if (!mApp->IsChallengeWithoutSeedBank() && mCutsceneTime > aTimeSeedBankOnStart && mCutsceneTime <= aTimeSeedBankOnEnd)
 	{
-		int aSeedBankY = CalcPosition(aTimeSeedBankOnStart, aTimeSeedBankOnEnd, -IMAGE_SEEDBANK->GetHeight(), 0);
+		const int aHudLift = mBoard->GetTopHudLift();
+		int aSeedBankY = CalcPosition(aTimeSeedBankOnStart, aTimeSeedBankOnEnd, -IMAGE_SEEDBANK->GetHeight() - aHudLift, -aHudLift);
 		mBoard->mSeedBank->Move(SEED_BANK_OFFSET_X, aSeedBankY);
 	}
 	int aTimeSeedBankRightStart = TimeSeedBankRightStart + mCrazyDaveTime;
@@ -1457,7 +1467,8 @@ void CutScene::UpdateZombiesWon()
 {
 	if (mCutsceneTime > LostTimePanRightStart && mCutsceneTime <= LostTimePanRightEnd)
 	{
-		mBoard->Move(CalcPosition(LostTimePanRightStart, LostTimePanRightEnd, 0, BOARD_OFFSET), 0);
+		const int aLostPan = mBoard->IsWideHudActive() ? (BOARD_OFFSET - LawnApp::WIDE_HUD_LEFT) : BOARD_OFFSET;
+		mBoard->Move(CalcPosition(LostTimePanRightStart, LostTimePanRightEnd, 0, aLostPan), 0);
 	}
 
 	if (mCutsceneTime == LostTimeBrainGraphicStart - 400 || mCutsceneTime == LostTimeBrainGraphicStart - 900)

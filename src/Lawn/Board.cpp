@@ -233,7 +233,16 @@ Board::Board(LawnApp* theApp)
 	else
 	{
 		mMenuButton->SetLabel("[MENU_BUTTON]");
-		mMenuButton->Resize(681, -10, 117, 46);
+		if (IsWideHudActive())
+		{
+			mClip = false;
+			mMouseInsets = Insets(-LawnApp::WIDE_HUD_LEFT, -LawnApp::WIDE_HUD_TOP, -LawnApp::WIDE_HUD_RIGHT, 0);
+			mMenuButton->Resize(812, -74, 117, 46);
+		}
+		else
+		{
+			mMenuButton->Resize(681, -10, 117, 46);
+		}
 	}
 
 	if (mApp->IsLastStandLevel())
@@ -257,6 +266,21 @@ Board::Board(LawnApp* theApp)
 }
 
 Board::~Board() = default;
+
+bool Board::IsWideHudActive() const
+{
+	return mApp && mApp->HasQolFlag(LawnApp::QOL_WIDE_HUD) &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
+		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM &&
+		mApp->mGameMode != GameMode::GAMEMODE_UPSELL &&
+		mApp->mGameMode != GameMode::GAMEMODE_INTRO;
+}
+
+int Board::GetTopHudLift() const
+{
+	return IsWideHudActive() ? LawnApp::WIDE_HUD_TOP : 0;
+}
 
 void BoardInitForPlayer()
 {
@@ -1499,7 +1523,7 @@ void Board::InitSurvivalStage()
 
 Rect Board::GetShovelButtonRect()
 {
-	Rect aRect(GetSeedBankExtraWidth() + 456, 0, Sexy::IMAGE_SHOVELBANK->GetWidth(), Sexy::IMAGE_SHOVELBANK->GetHeight());
+	Rect aRect(GetSeedBankExtraWidth() + 456, -GetTopHudLift(), Sexy::IMAGE_SHOVELBANK->GetWidth(), Sexy::IMAGE_SHOVELBANK->GetHeight());
 	if (mApp->IsSlotMachineLevel() || mApp->IsSquirrelLevel())
 	{
 		aRect.mX = 600;
@@ -1597,6 +1621,7 @@ void Board::InitLevel()
 	memset(mHelpDisplayed, 0, sizeof(mHelpDisplayed));
 	mSeedBank->mNumPackets = GetNumSeedsInBank();
 	mSeedBank->UpdateWidth();
+	mSeedBank->mY = -GetTopHudLift();
 	for (int i = 0; i < SEEDBANK_MAX; i++)
 	{
 		SeedPacket* aPacket = &mSeedBank->mSeedPackets[i];
@@ -6363,6 +6388,19 @@ void Board::DrawIce(Graphics* g, int theGridY)
 
 void Board::DrawBackdrop(Graphics* g)
 {
+	if (IsWideHudActive())
+	{
+		const int aBarH = LawnApp::WIDE_HUD_TOP;
+		g->SetColor(Color(34, 25, 18, 255));
+		g->FillRect(-BOARD_OFFSET - 80, -aBarH, 1560, aBarH);
+		g->SetColor(Color(52, 39, 28, 255));
+		g->FillRect(-BOARD_OFFSET - 80, -aBarH, 1560, 4);
+		g->SetColor(Color(76, 58, 40, 255));
+		g->FillRect(-BOARD_OFFSET - 80, -4, 1560, 2);
+		g->SetColor(Color(16, 12, 8, 255));
+		g->FillRect(-BOARD_OFFSET - 80, -2, 1560, 2);
+	}
+
 	if (mCustomBackdropImage)
 	{
 		g->DrawImage(mCustomBackdropImage.get(), Rect(-BOARD_OFFSET, 0, 1400, 600),
@@ -7680,7 +7718,11 @@ void Board::DrawFadeOut(Graphics* g)
 	{
 		g->SetColor(Color(255, 255, 255, anAlpha));
 	}
-	g->FillRect(0, 0, mWidth, mHeight);
+	if (IsWideHudActive())
+		g->FillRect(-LawnApp::WIDE_HUD_LEFT, -LawnApp::WIDE_HUD_TOP,
+			mWidth + LawnApp::WIDE_HUD_LEFT + LawnApp::WIDE_HUD_RIGHT, mHeight + LawnApp::WIDE_HUD_TOP);
+	else
+		g->FillRect(0, 0, mWidth, mHeight);
 }
 
 void Board::DrawTopRightUI(Graphics* g)
@@ -7953,6 +7995,8 @@ void Board::DrawFog(Graphics* g)
 			if (x == MAX_GRID_SIZE_X - 1)
 			{
 				g->DrawImageCel(aImageFog, aPosX + 80, aPosY, aCelCol, 0);
+				if (IsWideHudActive())
+					g->DrawImageCel(aImageFog, aPosX + 160, aPosY, aCelCol, 0);
 			}
 		}
 	}
@@ -7974,7 +8018,11 @@ void Board::DrawUITop(Graphics* g)
 	if (mTimeStopCounter > 0)
 	{
 		g->SetColor(Color(200, 200, 200, 210));
-		g->FillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
+		if (IsWideHudActive())
+			g->FillRect(-LawnApp::WIDE_HUD_LEFT, -LawnApp::WIDE_HUD_TOP,
+				BOARD_WIDTH + LawnApp::WIDE_HUD_LEFT + LawnApp::WIDE_HUD_RIGHT, BOARD_HEIGHT + LawnApp::WIDE_HUD_TOP);
+		else
+			g->FillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
 	}
 
 	if (mApp->mGameScene == GameScenes::SCENE_PLAYING || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
@@ -8067,13 +8115,16 @@ void Board::Draw(Graphics* g)
 		const int aSpeed = mApp->GetEffectiveCombatSpeed();
 		if (aSpeed > 1)
 		{
+			const int aBx = IsWideHudActive() ? 812 : 688;
+			const int aBy = IsWideHudActive() ? -25 : 42;
+			const int aBw = IsWideHudActive() ? 117 : 102;
 			g->SetColor(Color(16, 22, 34, 185));
-			g->FillRect(688, 42, 102, 22);
+			g->FillRect(aBx, aBy, aBw, 22);
 			g->SetColor(Color(145, 220, 130, 220));
-			g->DrawRect(688, 42, 101, 21);
+			g->DrawRect(aBx, aBy, aBw - 1, 21);
 			auto* aFont = Sexy::FONT_BRIANNETOD12 ? Sexy::FONT_BRIANNETOD12 : Sexy::FONT_DWARVENTODCRAFT18;
 			std::string aBadge = std::format("{}x [Tab]", aSpeed);
-			PvzpDrawString(g, aBadge, 739, 58, aFont, Color(255, 240, 120), DrawStringJustification::DS_ALIGN_CENTER);
+			PvzpDrawString(g, aBadge, aBx + aBw / 2, aBy + 16, aFont, Color(255, 240, 120), DrawStringJustification::DS_ALIGN_CENTER);
 		}
 		if (mBetaGlovePlantID != PlantID::PLANTID_NULL)
 		{

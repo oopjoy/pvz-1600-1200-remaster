@@ -611,7 +611,7 @@ void Coin::UpdateCollected()
 	if (IsSun())
 	{
 		aDestX = 15;
-		aDestY = 0;
+		aDestY = mBoard ? -mBoard->GetTopHudLift() : 0;
 	}
 	else if (IsMoney())
 	{

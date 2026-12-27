@@ -74,7 +74,15 @@ SeedChooserScreen::SeedChooserScreen()
 
 	mMenuButton = std::make_unique<GameButton>(SeedChooserScreen::SeedChooserScreen_Menu);
 	mMenuButton->SetLabel("[MENU_BUTTON]");
-	mMenuButton->Resize(681, -10, 117, 46);
+	if (mBoard && mBoard->IsWideHudActive())
+	{
+		mMouseInsets = Insets(-LawnApp::WIDE_HUD_LEFT, -LawnApp::WIDE_HUD_TOP, -LawnApp::WIDE_HUD_RIGHT, 0);
+		mMenuButton->Resize(812, -74, 117, 46);
+	}
+	else
+	{
+		mMenuButton->Resize(681, -10, 117, 46);
+	}
 	mMenuButton->mDrawStoneButton = true;
 
 	mRandomButton = std::make_unique<GameButton>(SeedChooserScreen::SeedChooserScreen_Random);
@@ -224,9 +232,10 @@ SeedChooserScreen::SeedChooserScreen()
 	{
 		ChosenSeed& aStarFruit = mChosenSeeds[SEED_STARFRUIT];
 		int aX = mBoard->GetSeedPacketPositionX(0);
-		aStarFruit.mX = aX, aStarFruit.mY = 8;
-		aStarFruit.mStartX = aX, aStarFruit.mStartY = 8;
-		aStarFruit.mEndX = aX, aStarFruit.mEndY = 8;
+		int aY = 8 - mBoard->GetTopHudLift();
+		aStarFruit.mX = aX, aStarFruit.mY = aY;
+		aStarFruit.mStartX = aX, aStarFruit.mStartY = aY;
+		aStarFruit.mEndX = aX, aStarFruit.mEndY = aY;
 		aStarFruit.mSeedState = SEED_IN_BANK;
 		aStarFruit.mSeedIndexInBank = 0;
 		mSeedsInBank++;
@@ -291,12 +300,13 @@ void SeedChooserScreen::CrazyDavePickSeeds()
 		ChosenSeed& aChosenSeed = mChosenSeeds[aPickedSeed];
 
 		int aPosX = mBoard->GetSeedPacketPositionX(i);
+		int aPosY = 8 - mBoard->GetTopHudLift();
 		aChosenSeed.mX = aPosX;
-		aChosenSeed.mY = 8;
+		aChosenSeed.mY = aPosY;
 		aChosenSeed.mStartX = aPosX;
-		aChosenSeed.mStartY = 8;
+		aChosenSeed.mStartY = aPosY;
 		aChosenSeed.mEndX = aPosX;
-		aChosenSeed.mEndY = 8;
+		aChosenSeed.mEndY = aPosY;
 		aChosenSeed.mSeedState = SEED_IN_BANK;
 		aChosenSeed.mSeedIndexInBank = i;
 		aChosenSeed.mCrazyDavePicked = true;
@@ -508,7 +518,9 @@ void SeedChooserScreen::UpdateViewLawn()
 	if (mViewLawnTime == 100) mBoard->DisplayAdviceAgain("[CLICK_TO_CONTINUE]", MESSAGE_STYLE_HINT_STAY, ADVICE_CLICK_TO_CONTINUE);
 	else if (mViewLawnTime == 251) mViewLawnTime = 250;
 
-	int aBoardX = BOARD_IMAGE_WIDTH_OFFSET - mApp->mWidth;
+	int aBoardX = (mBoard && mBoard->IsWideHudActive())
+		? (BOARD_IMAGE_WIDTH_OFFSET - (mApp->mWidth + LawnApp::WIDE_HUD_RIGHT))
+		: (BOARD_IMAGE_WIDTH_OFFSET - mApp->mWidth);
 	int aSeedChooserY = SEED_CHOOSER_OFFSET_Y - Sexy::IMAGE_SEEDCHOOSER_BACKGROUND->mHeight;
 	if (mViewLawnTime <= 100)
 	{

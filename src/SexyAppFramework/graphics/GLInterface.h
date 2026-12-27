@@ -131,6 +131,7 @@ public:
 
 	GLImage*				GetScreenImage();
 	void					UpdateViewport();
+	void					SetLogicalSize(int theWidth, int theHeight, bool theResizeWindow);
 	bool					Init();
 	bool					Redraw(Rect* theClipRect = nullptr);
 	void					SetVideoOnlyDraw(bool videoOnly);

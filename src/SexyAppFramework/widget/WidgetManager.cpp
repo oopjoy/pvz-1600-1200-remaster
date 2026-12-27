@@ -329,8 +329,8 @@ void WidgetManager::RemoveBaseModal(Widget* theWidget)
 
 void WidgetManager::Resize(const Rect& theMouseDestRect, const Rect& theMouseSourceRect)
 {
-	mWidth = theMouseDestRect.mWidth + 2 * theMouseDestRect.mX;
-	mHeight = theMouseDestRect.mHeight + 2 * theMouseDestRect.mY;
+	mWidth = mApp ? mApp->mWidth : (theMouseDestRect.mWidth + 2 * theMouseDestRect.mX);
+	mHeight = mApp ? mApp->mHeight : (theMouseDestRect.mHeight + 2 * theMouseDestRect.mY);
 	mMouseDestRect = theMouseDestRect;
 	mMouseSourceRect = theMouseSourceRect;
 }

@@ -1073,7 +1073,7 @@ void SeedBank::Draw(Graphics* g)
 	}
 
 	g->ClearClipRect();
-	if (mApp->IsSlotMachineLevel() && mY > -IMAGE_SEEDBANK->GetHeight())
+	if (mApp->IsSlotMachineLevel() && mY > -IMAGE_SEEDBANK->GetHeight() - mBoard->GetTopHudLift())
 	{
 		g->DrawImage(IMAGE_SLOTMACHINE_OVERLAY, 189, -2);
 	}

@@ -1033,15 +1033,17 @@ void GLInterface::UpdateViewport()
 
 	vw = width; vh = height;
 
-	// Letterbox to 4:3
-	if (width * 3 > height * 4)
+	// Letterbox to current logical aspect ratio (mWidth : mHeight)
+	const int64_t aLogW = std::max(mWidth, 1);
+	const int64_t aLogH = std::max(mHeight, 1);
+	if (static_cast<int64_t>(width) * aLogH > static_cast<int64_t>(height) * aLogW)
 	{
-		vw = height * 4 / 3;
+		vw = static_cast<int>((static_cast<int64_t>(height) * aLogW) / aLogH);
 		vx = (width - vw) / 2;
 	}
-	else if (width * 3 < height * 4)
+	else if (static_cast<int64_t>(width) * aLogH < static_cast<int64_t>(height) * aLogW)
 	{
-		vh = width * 3 / 4;
+		vh = static_cast<int>((static_cast<int64_t>(width) * aLogH) / aLogW);
 		vy = (height - vh) / 2;
 	}
 
@@ -1051,6 +1053,53 @@ void GLInterface::UpdateViewport()
 		windowHeight * vy / height,
 		windowWidth * vw / width,
 		windowHeight * vh / height);
+}
+
+void GLInterface::SetLogicalSize(int theWidth, int theHeight, bool theResizeWindow)
+{
+	if (theWidth <= 0 || theHeight <= 0)
+		return;
+	mRenderer->Flush();
+	mWidth = theWidth;
+	mHeight = theHeight;
+	mDisplayWidth = theWidth;
+	mDisplayHeight = theHeight;
+	if (mScreenImage)
+	{
+		mScreenImage->mWidth = theWidth;
+		mScreenImage->mHeight = theHeight;
+	}
+	mRenderer->SetOrtho(theWidth, theHeight);
+
+#ifndef __SWITCH__
+	if (mApp && mApp->mWindow)
+	{
+		const float aAspect = static_cast<float>(theWidth) / static_cast<float>(theHeight);
+		SDL_SetWindowAspectRatio(mApp->mWindow.get(), aAspect, aAspect);
+		if (theResizeWindow && !mApp->IsFullscreen())
+		{
+			int aCurW = 0, aCurH = 0;
+			SDL_GetWindowSize(mApp->mWindow.get(), &aCurW, &aCurH);
+			int aTargetH = (aCurH > 300) ? aCurH : theHeight * 2;
+			int aTargetW = static_cast<int>(aTargetH * aAspect + 0.5f);
+			SDL_Rect usable = {};
+			SDL_DisplayID primary = SDL_GetPrimaryDisplay();
+			if (primary != 0 && SDL_GetDisplayUsableBounds(primary, &usable) && usable.h > 400)
+			{
+				const int maxW = usable.w - 48;
+				const int maxH = usable.h - 48;
+				if (aTargetW > maxW || aTargetH > maxH)
+				{
+					const float s = std::min(maxW / static_cast<float>(theWidth), maxH / static_cast<float>(theHeight));
+					aTargetW = static_cast<int>(theWidth * s);
+					aTargetH = static_cast<int>(theHeight * s);
+				}
+			}
+			SDL_SetWindowSize(mApp->mWindow.get(), aTargetW, aTargetH);
+		}
+	}
+#endif
+	UpdateViewport();
 }
 
 bool GLInterface::Init()

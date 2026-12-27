@@ -174,9 +174,14 @@ public:
 		QOL_AUTO_COLLECT = 1u << 0, // Global auto-collect sun & coins
 		QOL_SEED_TIMER   = 1u << 1, // Show remaining cooldown seconds on seed packets
 		QOL_ZOMBIE_HP    = 1u << 2, // Show sleek mini HP/armor bar above zombies
-		QOL_MASK         = 0x07u
+		QOL_WIDE_HUD     = 1u << 3, // Widescreen (porch+street) + dedicated top HUD bar (unobstructed row 1)
+		QOL_MASK         = 0x0Fu
 	};
+	static constexpr int			WIDE_HUD_LEFT  = 140;
+	static constexpr int			WIDE_HUD_RIGHT = 140;
+	static constexpr int			WIDE_HUD_TOP   = 88;
 	bool							HasQolFlag(uint32_t theFlag) const { return (mQolFlags & theFlag) != 0; }
+	void							ApplyWideHudMode(bool theResizeWindow);
 	int								GetEffectiveCombatSpeed();
 	void							StartQuickPlayAdventure(int theLevel);
 	bool							mDanceMode;

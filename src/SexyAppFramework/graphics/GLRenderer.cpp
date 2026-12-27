@@ -263,6 +263,17 @@ bool GLRenderer::Init(int theWidth, int theHeight)
 	return true;
 }
 
+void GLRenderer::SetOrtho(int theWidth, int theHeight)
+{
+	if (!mProgram || mUfViewProjMtx < 0 || theWidth <= 0 || theHeight <= 0)
+		return;
+	Flush();
+	glUseProgram(mProgram.Get());
+	float ortho[16];
+	MakeOrthoMatrix(0, static_cast<float>(theWidth), static_cast<float>(theHeight), 0, -10, 10, ortho);
+	glUniformMatrix4fv(mUfViewProjMtx, 1, GL_FALSE, ortho);
+}
+
 void GLRenderer::SelectUnit(int unit)
 {
 	if (mActiveTexUnit != unit)
