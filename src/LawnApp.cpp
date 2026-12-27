@@ -26,6 +26,7 @@
 #include <SDL3/SDL.h>
 #include "LawnApp.h"
 #include "graphics/GLInterface.h"
+#include "graphics/ImageFont.h"
 #include "FileSystem.h"
 #include "Resources.h"
 #include "Lawn/LawnCommon.h"
@@ -346,8 +347,21 @@ void LawnApp::WriteToRegistry()
 	RegistryWriteInteger("BetaHardFlags", static_cast<int>(mBetaHardFlags & BETA_HARD_MASK));
 	RegistryWriteInteger("QolFlags", static_cast<int>(mQolFlags & QOL_MASK));
 	RegistryWriteInteger("QolSpeedLevel", std::clamp(mQolSpeedLevel, 1, 3));
+	RegistryWriteInteger("ChineseFontIndex", std::clamp(mChineseFontIndex, 0, 3));
 
 	SexyAppBase::WriteToRegistry();
+}
+
+void LawnApp::ApplyChineseFontSelection()
+{
+	static constexpr const char* kZhFonts[4] = {
+		"ZCOOLKuaiLe-Regular.ttf",
+		"LXGWMarkerGothic-Regular.ttf",
+		"ChillRound-Bold.otf",
+		"fusion-pixel-12px-zh_hans.ttf"
+	};
+	mChineseFontIndex = std::clamp(mChineseFontIndex, 0, 3);
+	Sexy::SetChineseTtfFontFile(kZhFonts[mChineseFontIndex]);
 }
 
 void LawnApp::ReadFromRegistry()
@@ -371,6 +385,12 @@ void LawnApp::ReadFromRegistry()
 	{
 		mQolSpeedLevel = std::clamp(aQolSpeed, 1, 3);
 	}
+	int aZhFont = 0;
+	if (RegistryReadInteger("ChineseFontIndex", &aZhFont))
+	{
+		mChineseFontIndex = std::clamp(aZhFont, 0, 3);
+	}
+	ApplyChineseFontSelection();
 	// Enforce strict 4-way mutual exclusivity (Classic / 95 / Random / Beta)
 	if (mIs95Mode) { mIsRandomMode = false; mIsBetaMode = false; }
 	else if (mIsRandomMode) { mIsBetaMode = false; }

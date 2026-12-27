@@ -159,6 +159,8 @@ public:
 	int								mQolSpeedLevel;        // 1 = 1x, 2 = 2x, 3 = 3x
 	int								mQuickPlayLevel;       // 0 = inactive, 1..50 = Adventure Quick-Play
 	int								mSavedAdventureLevel;  // preserves real player Adventure level during Quick-Play
+	int								mChineseFontIndex = 0; // 0=ZCOOL KuaiLe, 1=LXGW Marker, 2=ChillRound, 3=Fusion Pixel
+	void							ApplyChineseFontSelection();
 	enum QolFlags : uint32_t
 	{
 		QOL_NONE         = 0,

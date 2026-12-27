@@ -59,7 +59,7 @@ struct TtfGlyphEntry
 
 struct TtfFallbackFont
 {
-	const char* mFontFileName = "fzse_gbk.ttf";
+	std::string mFontFileName = "ZCOOLKuaiLe-Regular.ttf";
 	bool mTriedInit = false;
 	bool mLoaded = false;
 	std::vector<unsigned char> mFontBuf;
@@ -67,9 +67,21 @@ struct TtfFallbackFont
 	std::unordered_map<uint64_t, TtfGlyphEntry> mCache;
 	std::mutex mMutex;
 
-	explicit TtfFallbackFont(const char* fontFileName = "fzse_gbk.ttf")
-		: mFontFileName(fontFileName)
+	explicit TtfFallbackFont(const char* fontFileName = "ZCOOLKuaiLe-Regular.ttf")
+		: mFontFileName(fontFileName ? fontFileName : "ZCOOLKuaiLe-Regular.ttf")
 	{
+	}
+
+	void SetFontFile(const std::string& theFilename)
+	{
+		std::scoped_lock lock(mMutex);
+		if (mFontFileName == theFilename && mTriedInit)
+			return;
+		mFontFileName = theFilename;
+		mTriedInit = false;
+		mLoaded = false;
+		mFontBuf.clear();
+		mCache.clear();
 	}
 
 	bool EnsureInit()
@@ -83,9 +95,11 @@ struct TtfFallbackFont
 		else
 			baseDir = std::filesystem::current_path();
 
-		const std::array<std::filesystem::path, 2> candidates = {
+		const std::array<std::filesystem::path, 4> candidates = {
 			baseDir / "fonts" / mFontFileName,
 			baseDir / mFontFileName,
+			baseDir / "fonts" / "ZCOOLKuaiLe-Regular.ttf",
+			baseDir / "fonts" / "fzse_gbk.ttf",
 		};
 		for (const auto& p : candidates)
 		{
@@ -110,7 +124,7 @@ struct TtfFallbackFont
 		return mLoaded;
 	}
 
-	const TtfGlyphEntry* GetGlyph(char32_t cp, int pixelHeight2x)
+	const TtfGlyphEntry* GetGlyph(char32_t cp, int pixelHeight2x, int outlinePx2x = 0)
 	{
 		if (!gSexyAppBase || !gSexyAppBase->mGLInterface)
 			return nullptr;
@@ -118,8 +132,13 @@ struct TtfFallbackFont
 		if (!EnsureInit()) return nullptr;
 		if (pixelHeight2x < 12) pixelHeight2x = 12;
 		if (pixelHeight2x > 160) pixelHeight2x = 160;
+		if (outlinePx2x < 0) outlinePx2x = 0;
+		if (outlinePx2x > 6) outlinePx2x = 6;
 
-		const uint64_t key = (static_cast<uint64_t>(cp) << 16) | static_cast<uint64_t>(pixelHeight2x & 0xFFFF);
+		const uint64_t key =
+			(static_cast<uint64_t>(cp) << 24) |
+			(static_cast<uint64_t>(pixelHeight2x & 0xFFFF) << 8) |
+			static_cast<uint64_t>(outlinePx2x & 0xFF);
 		auto it = mCache.find(key);
 		if (it != mCache.end())
 			return it->second.mAdvance2x < 0 ? nullptr : &it->second;
@@ -142,24 +161,69 @@ struct TtfFallbackFont
 
 		TtfGlyphEntry entry;
 		entry.mAdvance2x = static_cast<int>(adv * scale + 0.5f);
-		entry.mOffsetX2x = xoff;
-		entry.mOffsetY2x = yoff;
-		entry.mW = w;
-		entry.mH = h;
 
 		if (bitmap && w > 0 && h > 0)
 		{
-			auto img = std::make_unique<MemoryImage>();
-			img->Create(w, h);
-			uint32_t* bits = img->GetBits();
-			for (int i = 0; i < w * h; ++i)
+			if (outlinePx2x > 0)
 			{
-				const uint32_t a = bitmap[i];
-				bits[i] = (a << 24) | 0x00FFFFFFu;
+				const int r = outlinePx2x;
+				const int ow = w + 2 * r;
+				const int oh = h + 2 * r;
+				const int r2 = r * r + 1;
+				std::vector<unsigned char> dilated(static_cast<size_t>(ow) * static_cast<size_t>(oh), 0);
+				for (int y = 0; y < h; ++y)
+				{
+					for (int x = 0; x < w; ++x)
+					{
+						const unsigned char a = bitmap[y * w + x];
+						if (a == 0) continue;
+						for (int dy = -r; dy <= r; ++dy)
+						{
+							const int ny = y + r + dy;
+							for (int dx = -r; dx <= r; ++dx)
+							{
+								if (dx * dx + dy * dy > r2) continue;
+								const int nx = x + r + dx;
+								unsigned char& dst = dilated[static_cast<size_t>(ny) * static_cast<size_t>(ow) + static_cast<size_t>(nx)];
+								if (a > dst) dst = a;
+							}
+						}
+					}
+				}
+				entry.mOffsetX2x = xoff - r;
+				entry.mOffsetY2x = yoff - r;
+				entry.mW = ow;
+				entry.mH = oh;
+				auto img = std::make_unique<MemoryImage>();
+				img->Create(ow, oh);
+				uint32_t* bits = img->GetBits();
+				for (int i = 0; i < ow * oh; ++i)
+				{
+					const uint32_t a = dilated[static_cast<size_t>(i)];
+					bits[i] = (a << 24) | 0x00FFFFFFu;
+				}
+				img->mHasAlpha = true;
+				img->BitsChanged();
+				entry.mImage = std::move(img);
 			}
-			img->mHasAlpha = true;
-			img->BitsChanged();
-			entry.mImage = std::move(img);
+			else
+			{
+				entry.mOffsetX2x = xoff;
+				entry.mOffsetY2x = yoff;
+				entry.mW = w;
+				entry.mH = h;
+				auto img = std::make_unique<MemoryImage>();
+				img->Create(w, h);
+				uint32_t* bits = img->GetBits();
+				for (int i = 0; i < w * h; ++i)
+				{
+					const uint32_t a = bitmap[i];
+					bits[i] = (a << 24) | 0x00FFFFFFu;
+				}
+				img->mHasAlpha = true;
+				img->BitsChanged();
+				entry.mImage = std::move(img);
+			}
 		}
 		if (bitmap)
 			stbtt_FreeBitmap(bitmap, nullptr);
@@ -169,9 +233,75 @@ struct TtfFallbackFont
 	}
 };
 
-TtfFallbackFont gTtfFallback("fzse_gbk.ttf");
+TtfFallbackFont gTtfFallback("ZCOOLKuaiLe-Regular.ttf");
 TtfFallbackFont gPicoNumFallback("pico_num.ttf");
 TtfFallbackFont gUiNumFallback("ui_num.ttf");
+
+struct ChineseTtfStyle
+{
+	bool mIsOutlineOnlyLayer = false;
+	int mOutlinePx2x = 0;
+	Color mOutlineColor = Color(14, 14, 14, 255);
+	bool mOverrideFillColor = false;
+	Color mFillTint = Color::White;
+	int mMinPx2x = 16;
+};
+
+static ChineseTtfStyle GetChineseTtfStyle(const std::string& theSourceFile, const std::string& theLayerName, size_t theLayerCount)
+{
+	ChineseTtfStyle st;
+	if (theLayerName == "Outline" || theSourceFile.find("Outline") != std::string::npos)
+	{
+		st.mIsOutlineOnlyLayer = true;
+		st.mOutlinePx2x = 4;
+		st.mOutlineColor = Color(14, 14, 14, 255);
+		return st;
+	}
+	if (theSourceFile.find("BrightGreenInset") != std::string::npos)
+	{
+		st.mOutlinePx2x = 4;
+		st.mOutlineColor = Color(12, 26, 12, 255);
+		st.mOverrideFillColor = true;
+		st.mFillTint = Color(72, 255, 62, 255);
+		if (theSourceFile.find("18") != std::string::npos)
+			st.mMinPx2x = 30;
+		return st;
+	}
+	if (theSourceFile.find("GreenInset") != std::string::npos)
+	{
+		st.mOutlinePx2x = 4;
+		st.mOutlineColor = Color(12, 22, 12, 255);
+		st.mOverrideFillColor = true;
+		st.mFillTint = Color(12, 212, 24, 255);
+		if (theSourceFile.find("18") != std::string::npos)
+			st.mMinPx2x = 30;
+		return st;
+	}
+	if (theSourceFile.find("Yellow") != std::string::npos)
+	{
+		st.mOutlinePx2x = 4;
+		st.mOutlineColor = Color(20, 14, 6, 255);
+		st.mOverrideFillColor = true;
+		st.mFillTint = Color(255, 225, 45, 255);
+		return st;
+	}
+	if (theSourceFile.find("BrianneTod32Black") != std::string::npos)
+	{
+		st.mOverrideFillColor = true;
+		st.mFillTint = Color(18, 18, 18, 255);
+		return st;
+	}
+	if (theLayerCount <= 1 &&
+		(theSourceFile.find("HouseofTerror") != std::string::npos ||
+		 theSourceFile.find("DwarvenTodcraft") != std::string::npos))
+	{
+		st.mOutlinePx2x = (theSourceFile.find("24") != std::string::npos ||
+			theSourceFile.find("28") != std::string::npos ||
+			theSourceFile.find("36") != std::string::npos) ? 4 : 3;
+		st.mOutlineColor = Color(14, 14, 14, 255);
+	}
+	return st;
+}
 
 static bool IsUiNumericChar(char32_t cp)
 {
@@ -218,6 +348,11 @@ void Sexy::ClearTtfFallbackCache()
 		std::scoped_lock lock(gUiNumFallback.mMutex);
 		gUiNumFallback.mCache.clear();
 	}
+}
+
+void Sexy::SetChineseTtfFontFile(const std::string& theFilename)
+{
+	gTtfFallback.SetFontFile(theFilename);
 }
 
 DataElement::DataElement() :
@@ -1563,8 +1698,8 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 		const bool isPicoFont = anActiveFontLayer->mBaseFontLayer->mFontData &&
 			anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
 
-		const bool forceTtf = (theChar >= 32) &&
-			(isPicoFont || (isBrianneBody && IsChineseTtfModeActive()));
+		const bool isZhTtf = IsChineseTtfModeActive();
+		const bool forceTtf = (theChar >= 32) && (isPicoFont || isZhTtf);
 
 		const bool forceTtfCjk = (theChar > 127) && anActiveFontLayer->mBaseFontLayer->mFontData &&
 			(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pix118Bold") != std::string::npos);
@@ -1572,13 +1707,17 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 		if (forceTtf || forceTtfCjk || (theChar > 127 && anActiveFontLayer->mBaseFontLayer->mCharDataMap.find(theChar) == anActiveFontLayer->mBaseFontLayer->mCharDataMap.end()))
 		{
 			const double effScale = (aLayerPointSize == 0) ? mScale : (mScale * static_cast<double>(mPointSize) / static_cast<double>(aLayerPointSize));
+			const std::string& aSrcFile = anActiveFontLayer->mBaseFontLayer->mFontData ? anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile : std::string();
+			const ChineseTtfStyle aStyle = (isZhTtf && !isPicoFont)
+				? GetChineseTtfStyle(aSrcFile, anActiveFontLayer->mBaseFontLayer->mLayerName, mActiveLayerList.size())
+				: ChineseTtfStyle{};
 			const int targetPx2x = isPicoFont
 				? std::max(16, static_cast<int>(21.0 * effScale))
-				: std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * effScale));
+				: std::max(aStyle.mMinPx2x, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * effScale));
 			const TtfGlyphEntry* gEntry = nullptr;
 			if (isPicoFont && theChar < 128)
 				gEntry = gPicoNumFallback.GetGlyph(theChar, targetPx2x);
-			else if (isBrianneBody && IsChineseTtfModeActive() && IsUiNumericChar(theChar))
+			else if (isBrianneBody && isZhTtf && IsUiNumericChar(theChar))
 				gEntry = gUiNumFallback.GetGlyph(theChar, targetPx2x);
 			if (!gEntry)
 				gEntry = gTtfFallback.GetGlyph(theChar, targetPx2x);
@@ -1676,6 +1815,7 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 
 	int aCurXPos = theX;
 	int aCurPoolIdx = 0;
+	std::vector<TtfDrawCmd> aTtfOutlineCmds;
 	std::vector<TtfDrawCmd> aTtfCmds;
 
 	size_t aDecodeOffset = 0;
@@ -1719,24 +1859,32 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 			const bool isPicoFontDraw = anActiveFontLayer->mBaseFontLayer->mFontData &&
 				anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
 
-			const bool forceTtfDraw = (aChar >= 32) &&
-				(isPicoFontDraw || (isBrianneBodyDraw && IsChineseTtfModeActive()));
+			const bool isZhTtfDraw = IsChineseTtfModeActive();
+			const bool forceTtfDraw = (aChar >= 32) && (isPicoFontDraw || isZhTtfDraw);
 
 			const bool forceTtfCjkDraw = (aChar > 127) && anActiveFontLayer->mBaseFontLayer->mFontData &&
 				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pix118Bold") != std::string::npos);
 
 			if (forceTtfDraw || forceTtfCjkDraw || (aChar > 127 && anActiveFontLayer->mBaseFontLayer->mCharDataMap.find(aChar) == anActiveFontLayer->mBaseFontLayer->mCharDataMap.end()))
 			{
+				const std::string& aSrcFile = anActiveFontLayer->mBaseFontLayer->mFontData ? anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile : std::string();
+				const ChineseTtfStyle aStyle = (isZhTtfDraw && !isPicoFontDraw)
+					? GetChineseTtfStyle(aSrcFile, anActiveFontLayer->mBaseFontLayer->mLayerName, mActiveLayerList.size())
+					: ChineseTtfStyle{};
 				const int targetPx2x = isPicoFontDraw
 					? std::max(16, static_cast<int>(21.0 * aScale))
-					: std::max(16, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * aScale));
+					: std::max(aStyle.mMinPx2x, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * aScale));
+
+				const bool aUsePico = (isPicoFontDraw && aChar < 128);
+				const bool aUseUiNum = (!aUsePico && isBrianneBodyDraw && isZhTtfDraw && IsUiNumericChar(aChar));
+				const int aPrimaryOutline = aStyle.mIsOutlineOnlyLayer ? aStyle.mOutlinePx2x : 0;
 				const TtfGlyphEntry* gEntry = nullptr;
-				if (isPicoFontDraw && aChar < 128)
+				if (aUsePico)
 					gEntry = gPicoNumFallback.GetGlyph(aChar, targetPx2x);
-				else if (isBrianneBodyDraw && IsChineseTtfModeActive() && IsUiNumericChar(aChar))
+				else if (aUseUiNum)
 					gEntry = gUiNumFallback.GetGlyph(aChar, targetPx2x);
 				if (!gEntry)
-					gEntry = gTtfFallback.GetGlyph(aChar, targetPx2x);
+					gEntry = gTtfFallback.GetGlyph(aChar, targetPx2x, aPrimaryOutline);
 				if (gEntry)
 				{
 					Color aColor;
@@ -1745,13 +1893,44 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 					aColor.mBlue = std::min((theColor.mBlue * anActiveFontLayer->mBaseFontLayer->mColorMult.mBlue / 255) + anActiveFontLayer->mBaseFontLayer->mColorAdd.mBlue, 255);
 					aColor.mAlpha = std::min((theColor.mAlpha * anActiveFontLayer->mBaseFontLayer->mColorMult.mAlpha / 255) + anActiveFontLayer->mBaseFontLayer->mColorAdd.mAlpha, 255);
 
+					if (aStyle.mIsOutlineOnlyLayer)
+					{
+						aColor = Color(aStyle.mOutlineColor.mRed, aStyle.mOutlineColor.mGreen, aStyle.mOutlineColor.mBlue, aColor.mAlpha);
+					}
+					else if (aStyle.mOverrideFillColor)
+					{
+						aColor.mRed = (aColor.mRed * aStyle.mFillTint.mRed) / 255;
+						aColor.mGreen = (aColor.mGreen * aStyle.mFillTint.mGreen) / 255;
+						aColor.mBlue = (aColor.mBlue * aStyle.mFillTint.mBlue) / 255;
+					}
+
+					const int baseOffX = aLayerXPos + static_cast<int>(anActiveFontLayer->mBaseFontLayer->mOffset.mX * aScale);
+					const int baseOffY = theY + static_cast<int>(anActiveFontLayer->mBaseFontLayer->mOffset.mY * aScale);
+
+					if (!aStyle.mIsOutlineOnlyLayer && aStyle.mOutlinePx2x > 0 && !aUsePico && !aUseUiNum)
+					{
+						if (const TtfGlyphEntry* gOut = gTtfFallback.GetGlyph(aChar, targetPx2x, aStyle.mOutlinePx2x))
+						{
+							if (gOut->mImage && gOut->mW > 0 && gOut->mH > 0)
+							{
+								const int ow = std::max(1, (gOut->mW + 1) / 2);
+								const int oh = std::max(1, (gOut->mH + 1) / 2);
+								Color aOutCol(aStyle.mOutlineColor.mRed, aStyle.mOutlineColor.mGreen, aStyle.mOutlineColor.mBlue, aColor.mAlpha);
+								aTtfOutlineCmds.push_back(TtfDrawCmd{ gOut->mImage.get(), baseOffX + gOut->mOffsetX2x / 2, baseOffY + gOut->mOffsetY2x / 2, ow, oh, gOut->mW, gOut->mH, aOutCol });
+							}
+						}
+					}
+
 					const int drawW = std::max(1, (gEntry->mW + 1) / 2);
 					const int drawH = std::max(1, (gEntry->mH + 1) / 2);
-					const int dstX = aLayerXPos + static_cast<int>(anActiveFontLayer->mBaseFontLayer->mOffset.mX * aScale) + gEntry->mOffsetX2x / 2;
-					const int dstY = theY + static_cast<int>(anActiveFontLayer->mBaseFontLayer->mOffset.mY * aScale) + gEntry->mOffsetY2x / 2;
+					const int dstX = baseOffX + gEntry->mOffsetX2x / 2;
+					const int dstY = baseOffY + gEntry->mOffsetY2x / 2;
 					if (gEntry->mImage && gEntry->mW > 0 && gEntry->mH > 0)
 					{
-						aTtfCmds.push_back(TtfDrawCmd{ gEntry->mImage.get(), dstX, dstY, drawW, drawH, gEntry->mW, gEntry->mH, aColor });
+						if (aStyle.mIsOutlineOnlyLayer)
+							aTtfOutlineCmds.push_back(TtfDrawCmd{ gEntry->mImage.get(), dstX, dstY, drawW, drawH, gEntry->mW, gEntry->mH, aColor });
+						else
+							aTtfCmds.push_back(TtfDrawCmd{ gEntry->mImage.get(), dstX, dstY, drawW, drawH, gEntry->mW, gEntry->mH, aColor });
 					}
 					if (theDrawnAreas != nullptr)
 						theDrawnAreas->push_back(Rect(dstX, dstY, drawW, drawH));
@@ -1881,6 +2060,11 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 		}
 	}
 
+	for (const auto& cmd : aTtfOutlineCmds)
+	{
+		g->SetColor(cmd.mColor);
+		g->DrawImage(cmd.mImg, Rect(cmd.mDstX, cmd.mDstY, cmd.mDstW, cmd.mDstH), Rect(0, 0, cmd.mSrcW, cmd.mSrcH));
+	}
 	for (const auto& cmd : aTtfCmds)
 	{
 		g->SetColor(cmd.mColor);

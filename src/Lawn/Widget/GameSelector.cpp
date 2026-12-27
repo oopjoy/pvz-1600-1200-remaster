@@ -252,6 +252,7 @@ public:
 	Sexy::Rect mTabRects[2];
 	Sexy::Rect mModeRects[4];
 	Sexy::Rect mQolRects[4];
+	Sexy::Rect mFontRect;
 	Sexy::Rect mResetRect;
 	Sexy::Rect mDoneRect;
 
@@ -277,8 +278,9 @@ public:
 		mQolRects[1] = Rect(406, 108, 294, 36);
 		mQolRects[2] = Rect(100, 150, 296, 36);
 		mQolRects[3] = Rect(406, 150, 294, 36);
-		mResetRect = Rect(215, 498, 165, 36);
-		mDoneRect = Rect(420, 498, 165, 36);
+		mFontRect = Rect(100, 498, 214, 36);
+		mResetRect = Rect(332, 498, 175, 36);
+		mDoneRect = Rect(525, 498, 175, 36);
 	}
 
 	static uint32_t FlagForRow(int theRow)
@@ -371,7 +373,8 @@ public:
 		int aHard = (mActiveTab == 0) ? HitTestHard(x, y) : -1;
 		int aQol = (mActiveTab == 1) ? HitTestQol(x, y) : -1;
 		int aQuick = (mActiveTab == 1) ? HitTestQuickLevel(x, y) : -1;
-		int aBtn = mResetRect.Contains(x, y) ? 1 : (mDoneRect.Contains(x, y) ? 2 : 0);
+		int aBtn = (mOwner->mIsChineseUi && mFontRect.Contains(x, y)) ? 3
+			: (mResetRect.Contains(x, y) ? 1 : (mDoneRect.Contains(x, y) ? 2 : 0));
 		mDoFinger = (aTab >= 0 || aMode >= 0 || aHard >= 0 || aQol >= 0 || aQuick > 0 || aBtn != 0);
 		if (aTab != mHoverTab || aMode != mHoverMode || aHard != mHoverHard ||
 			aQol != mHoverQol || aQuick != mHoverQuickLvl || aBtn != mHoverBtn)
@@ -414,6 +417,15 @@ public:
 				mOwner->mApp->PlaySample(Sexy::SOUND_TAP);
 				MarkDirty();
 			}
+			return;
+		}
+		if (mOwner->mIsChineseUi && mFontRect.Contains(x, y))
+		{
+			mOwner->mApp->mChineseFontIndex = (mOwner->mApp->mChineseFontIndex + 1) % 4;
+			mOwner->mApp->ApplyChineseFontSelection();
+			mOwner->mApp->WriteToRegistry();
+			mOwner->mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
+			MarkDirty();
 			return;
 		}
 		if (mResetRect.Contains(x, y))
@@ -744,6 +756,22 @@ public:
 			g->DrawRect(br.mX, br.mY, br.mWidth - 1, br.mHeight - 1);
 			PvzpDrawString(g, label, br.mX + br.mWidth / 2, br.mY + br.mHeight / 2 + 6, aFont, Color::White, DrawStringJustification::DS_ALIGN_CENTER);
 		};
+		if (mOwner->mIsChineseUi)
+		{
+			static const char* kFontNames[4] = {
+				"字体：站酷快乐体",
+				"字体：霞鹜漫黑",
+				"字体：寒蝉圆体",
+				"字体：缝合像素"
+			};
+			int aFIdx = std::clamp(mOwner->mApp->mChineseFontIndex, 0, 3);
+			g->SetColor(mHoverBtn == 3 ? Color(74, 86, 128, 255) : Color(52, 60, 92, 255));
+			g->FillRect(mFontRect.mX, mFontRect.mY, mFontRect.mWidth, mFontRect.mHeight);
+			g->SetColor(mHoverBtn == 3 ? Color(220, 235, 255, 255) : Color(138, 150, 192, 255));
+			g->DrawRect(mFontRect.mX, mFontRect.mY, mFontRect.mWidth - 1, mFontRect.mHeight - 1);
+			PvzpDrawString(g, kFontNames[aFIdx], mFontRect.mX + mFontRect.mWidth / 2, mFontRect.mY + mFontRect.mHeight / 2 + 5,
+				aSmallFont, Color(255, 240, 150), DrawStringJustification::DS_ALIGN_CENTER);
+		}
 		const char* aResetLbl = (mActiveTab == 0)
 			? (mOwner->mIsChineseUi ? "重置词条" : "Reset Hard")
 			: (mOwner->mIsChineseUi ? "重置 QoL" : "Reset QoL");
