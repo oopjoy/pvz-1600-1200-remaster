@@ -926,7 +926,11 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		mBodyHealth = 700;
 		mHelmType = HelmType::HELMTYPE_TRAFFIC_CONE;
 		mHelmHealth = 550;
-		if (!IsOnBoard())
+		mShieldType = ShieldType::SHIELDTYPE_DOOR;
+		mShieldHealth = 600;
+		if (IsOnBoard())
+			StartWalkAnim(0);
+		else
 			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
 		break;
 	case ZombieType::ZOMBIE_DLC_SKELETON:
@@ -1358,7 +1362,9 @@ void Zombie::PickRandomSpeed()
 	}
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
 	{
-		mVelX = RandRangeFloat(0.28f, 0.38f);
+		mVelX = (mShieldType != ShieldType::SHIELDTYPE_NONE)
+			? RandRangeFloat(0.24f, 0.30f)
+			: RandRangeFloat(0.42f, 0.52f);
 	}
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_SKELETON)
 	{
@@ -7018,7 +7024,7 @@ void Zombie::StartEating()
 			PlayZombieReanim("anim_eat", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
 		}
 
-		if (mShieldType == ShieldType::SHIELDTYPE_DOOR)
+		if (mShieldType == ShieldType::SHIELDTYPE_DOOR && mZombieType != ZombieType::ZOMBIE_DLC_LUMBERJACK)
 		{
 			ShowDoorArms(false);
 		}
@@ -7043,6 +7049,11 @@ void Zombie::StartWalkAnim(int theBlendTime)
 	else if (mInPool && mZombieHeight != ZombieHeight::HEIGHT_IN_TO_POOL && mZombieHeight != ZombieHeight::HEIGHT_OUT_OF_POOL && aBodyReanim->TrackExists("anim_swim"))
 	{
 		PlayZombieReanim("anim_swim", ReanimLoopType::REANIM_LOOP, theBlendTime, 0.0f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+	{
+		PlayZombieReanim(mShieldType != ShieldType::SHIELDTYPE_NONE ? "anim_logwalk" : "anim_axewalk",
+			ReanimLoopType::REANIM_LOOP, theBlendTime, 0.0f);
 	}
 	else if ((mZombieType == ZombieType::ZOMBIE_NORMAL || mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE || mZombieType == ZombieType::ZOMBIE_PAIL) && mBoard->mDanceMode)
 	{
@@ -7087,7 +7098,7 @@ void Zombie::StopEating()
 		StartWalkAnim(20);
 	}
 
-	if (mShieldType == ShieldType::SHIELDTYPE_DOOR)
+	if (mShieldType == ShieldType::SHIELDTYPE_DOOR && mZombieType != ZombieType::ZOMBIE_DLC_LUMBERJACK)
 	{
 		ShowDoorArms(true);
 	}
@@ -7938,6 +7949,19 @@ void Zombie::DropShield(unsigned int theDamageFlags)
 	//GetDrawPos(aDrawPos);
 	if (mShieldType == ShieldType::SHIELDTYPE_DOOR)
 	{
+		if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+		{
+			ReanimShowPrefix("Zombie_lumberjack_log", RENDER_GROUP_HIDDEN);
+			mShieldType = ShieldType::SHIELDTYPE_NONE;
+			if (!TestBit(theDamageFlags, static_cast<int>(DamageFlags::DAMAGE_DOESNT_LEAVE_BODY)))
+				mApp->PlayFoley(FoleyType::FOLEY_BONK);
+			if (!mIsEating && !IsDeadOrDying())
+			{
+				StartWalkAnim(20);
+				UpdateAnimSpeed();
+			}
+			return;
+		}
 		DetachShield();
 		if (!TestBit(theDamageFlags, static_cast<int>(DamageFlags::DAMAGE_DOESNT_LEAVE_BODY)))
 		{
@@ -8001,7 +8025,11 @@ int Zombie::TakeShieldDamage(int theDamage, unsigned int theDamageFlags)
 	if (!TestBit(theDamageFlags, static_cast<int>(DamageFlags::DAMAGE_DOESNT_CAUSE_FLASH)) && !TestBit(theDamageFlags, static_cast<int>(DamageFlags::DAMAGE_HITS_SHIELD_AND_BODY)))
 	{
 		mShieldRecoilCounter = 12;
-		if (mShieldType == ShieldType::SHIELDTYPE_DOOR || mShieldType == ShieldType::SHIELDTYPE_LADDER)
+		if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+		{
+			mApp->PlayFoley(FoleyType::FOLEY_BONK);
+		}
+		else if (mShieldType == ShieldType::SHIELDTYPE_DOOR || mShieldType == ShieldType::SHIELDTYPE_LADDER)
 		{
 			mApp->PlayFoley(FoleyType::FOLEY_SHIELD_HIT);
 		}
@@ -8021,12 +8049,12 @@ int Zombie::TakeShieldDamage(int theDamage, unsigned int theDamageFlags)
 	if (aDamageIndexAfterDamage != aDamageIndexBeforeDamage)
 	{
 		Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
-		if (mShieldType == ShieldType::SHIELDTYPE_DOOR && aDamageIndexAfterDamage == 1)
+		if (mShieldType == ShieldType::SHIELDTYPE_DOOR && mZombieType != ZombieType::ZOMBIE_DLC_LUMBERJACK && aDamageIndexAfterDamage == 1)
 		{
 			PVZP_ASSERT(aBodyReanim);
 			aBodyReanim->SetImageOverride("anim_screendoor", IMAGE_REANIM_ZOMBIE_SCREENDOOR2);
 		}
-		else if (mShieldType == ShieldType::SHIELDTYPE_DOOR && aDamageIndexAfterDamage == 2)
+		else if (mShieldType == ShieldType::SHIELDTYPE_DOOR && mZombieType != ZombieType::ZOMBIE_DLC_LUMBERJACK && aDamageIndexAfterDamage == 2)
 		{
 			PVZP_ASSERT(aBodyReanim);
 			aBodyReanim->SetImageOverride("anim_screendoor", IMAGE_REANIM_ZOMBIE_SCREENDOOR3);
@@ -9274,7 +9302,7 @@ void Zombie::DetachShield()
 	Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
 	if (aBodyReanim)
 	{
-		if (mShieldType == ShieldType::SHIELDTYPE_DOOR)
+		if (mShieldType == ShieldType::SHIELDTYPE_DOOR && mZombieType != ZombieType::ZOMBIE_DLC_LUMBERJACK)
 		{
 			ShowDoorArms(false);
 		}
@@ -9440,7 +9468,9 @@ void Zombie::PlayDeathAnim(unsigned int theDamageFlags)
 		aDeathAnimRate = RandRangeFloat(24.0f, 30.0f);
 	}
 
-	const char* aDeathTrackName = aUseCrumble ? "anim_crumble" : "anim_death";
+	const char* aDeathTrackName = aUseCrumble
+		? "anim_crumble"
+		: ((mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK && aBodyReanim->TrackExists("anim_axedeath")) ? "anim_axedeath" : "anim_death");
 	int aDeathAnimHit = Rand(100);
 	bool aCanDoSuperLongDeath = mApp->HasFinishedAdventure() || mBoard->mLevel > 5;
 	if (mInPool && aBodyReanim->TrackExists(aUseCrumble ? "anim_watercrumble" : "anim_waterdeath"))

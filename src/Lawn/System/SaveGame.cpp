@@ -697,6 +697,18 @@ static void SyncSeedBankTailPortable(PortableSaveContext& theContext, SeedBank& 
 	theContext.SyncInt32(theSeedBank.mConveyorBeltCounter);
 }
 
+static void SanitizeLoadedSeedType(SeedType& ioSeed)
+{
+	const int aVal = static_cast<int>(ioSeed);
+	if (aVal == static_cast<int>(SeedType::SEED_NONE))
+		return;
+	const bool aInNormal = (aVal >= 0 && aVal < static_cast<int>(SeedType::NUM_SEED_TYPES));
+	const bool aInSpecial = (aVal >= static_cast<int>(SeedType::SEED_BEGHOULED_BUTTON_SHUFFLE) &&
+							 aVal <= static_cast<int>(SeedType::SEED_ZOMBIE_IMP));
+	if (!aInNormal && !aInSpecial)
+		ioSeed = SeedType::SEED_NONE;
+}
+
 static void SyncSeedPacketTailPortable(PortableSaveContext& theContext, SeedPacket& thePacket)
 {
 	theContext.SyncInt32(thePacket.mRefreshCounter);
@@ -707,6 +719,12 @@ static void SyncSeedPacketTailPortable(PortableSaveContext& theContext, SeedPack
 	SyncEnum32(theContext, thePacket.mImitaterType);
 	theContext.SyncInt32(thePacket.mSlotMachineCountDown);
 	SyncEnum32(theContext, thePacket.mSlotMachiningNextSeed);
+	if (theContext.mReading)
+	{
+		SanitizeLoadedSeedType(thePacket.mPacketType);
+		SanitizeLoadedSeedType(thePacket.mImitaterType);
+		SanitizeLoadedSeedType(thePacket.mSlotMachiningNextSeed);
+	}
 	theContext.SyncFloat(thePacket.mSlotMachiningPosition);
 	theContext.SyncBool(thePacket.mActive);
 	theContext.SyncBool(thePacket.mRefreshing);

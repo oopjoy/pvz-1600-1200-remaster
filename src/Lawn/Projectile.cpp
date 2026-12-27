@@ -20,6 +20,7 @@
  */
 
 #include "Board.h"
+#include "../PvzpLib/PvzpParticle.h"
 #include "Plant.h"
 #include "Zombie.h"
 #include "Cutscene.h"
@@ -906,7 +907,8 @@ void Projectile::DoImpact(Zombie* theZombie)
 				if (std::abs(aArcZ->mRow - mRow) <= 1 && std::fabs(aArcZ->mPosX - mPosX) < 120.0f)
 				{
 					aArcZ->TakeDamage(15, 2U);
-					mApp->AddPvzpParticle(aArcZ->mPosX + 40.0f, aArcZ->mPosY + 50.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT);
+					if (PvzpParticleSystem* aArcFx = mApp->AddPvzpParticle(aArcZ->mPosX + 40.0f, aArcZ->mPosY + 50.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT))
+						aArcFx->OverrideColor(nullptr, Color(255, 240, 110));
 					aArcCount++;
 				}
 			}

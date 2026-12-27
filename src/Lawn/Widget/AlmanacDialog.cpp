@@ -712,8 +712,8 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 		else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_LUMBERJACK)
 		{
 			aDescription = aIsZhZ
-				? "手持重斧的森林壮汉，血厚甲实，挥斧砍伐植物造成双倍啃咬伤害。\n\n{KEYWORD}韧性：{STAT}高（550 护具 + 700 本体）\n{KEYWORD}特性：{STAT}双倍重斧伤害"
-				: "A sturdy forest brute wielding a heavy axe that chops plants for double damage.\n\n{KEYWORD}Toughness: {STAT}High (550 Armor + 700)\n{KEYWORD}Trait: {STAT}2x axe bite damage";
+				? "出场手扛原木抵挡直线火力，原木破碎后提斧高速冲锋，挥斧造成双倍啃咬伤害。\n\n{KEYWORD}韧性：{STAT}高（600 原木盾 + 550 护具 + 700 本体）\n{KEYWORD}特性：{STAT}破木持斧提速 + 双倍重斧伤害"
+				: "Carries a wooden log shield to block straight shots; once broken, charges fast with double axe damage.\n\n{KEYWORD}Toughness: {STAT}High (600 Log + 550 Armor + 700)\n{KEYWORD}Trait: {STAT}Axe charge + 2x axe damage";
 		}
 		else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_SKELETON)
 		{

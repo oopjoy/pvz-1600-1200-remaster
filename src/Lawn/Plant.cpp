@@ -2223,7 +2223,7 @@ void Plant::UpdateMagnetShroom()
 			}
 			else if (!(aZombie->mHelmType == HelmType::HELMTYPE_PAIL ||
 				(!(mApp->mIs95Mode && !mApp->IsIZombieLevel()) && aZombie->mHelmType == HelmType::HELMTYPE_FOOTBALL) ||
-				aZombie->mShieldType == ShieldType::SHIELDTYPE_DOOR ||
+				(aZombie->mShieldType == ShieldType::SHIELDTYPE_DOOR && aZombie->mZombieType != ZombieType::ZOMBIE_DLC_LUMBERJACK) ||
 				aZombie->mShieldType == ShieldType::SHIELDTYPE_LADDER ||
 				aZombie->mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_RUNNING))
 				continue;
