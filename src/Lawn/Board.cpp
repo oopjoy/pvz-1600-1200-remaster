@@ -263,9 +263,15 @@ Board::Board(LawnApp* theApp)
 		mStoreButton->mBtnNoDraw = true;
 		mStoreButton->SetLabel("[GET_FULL_VERSION_BUTTON]");
 	}
+
+	mApp->SyncWideHudViewport(IsWideHudActive());
 }
 
-Board::~Board() = default;
+Board::~Board()
+{
+	if (mApp)
+		mApp->SyncWideHudViewport(mApp->mBoard && mApp->mBoard != this && mApp->mBoard->IsWideHudActive());
+}
 
 bool Board::IsWideHudActive() const
 {
@@ -3694,6 +3700,12 @@ void Board::UpdateToolTip(const HitResult* theHitResult)
 		}
 
 		std::string aZombieName = std::format("[{}]", GetZombieDefinition(aZombie->mZombieType).mZombieName);
+		if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_KNIGHT)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "骑士僵尸" : "Knight Zombie";
+		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_VAMPIRE)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "吸血鬼僵尸" : "Vampire Zombie";
+		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "伐木工僵尸" : "Lumberjack Zombie";
 		mToolTip->SetTitle(aZombieName);
 		if (mApp->CanShowAlmanac() && aZombie->mZombieType != ZombieType::ZOMBIE_REDEYE_GARGANTUAR)
 		{
@@ -4295,6 +4307,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 		{
 			aNormalPlant->Die();
 		}
+		mSkipNextRandomMorph = true;
 	}
 
 	if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE)
@@ -4868,10 +4881,17 @@ void Board::MouseDown(int x, int y, int theClickCount)
 		{
 			const int aGridX = PixelToGridX(x, y);
 			const int aGridY = PixelToGridY(x, y);
+			PlantsOnLawn aDstLawn;
+			if (aGridX >= 0 && aGridX < MAX_GRID_SIZE_X && aGridY >= 0 && aGridY < MAX_GRID_SIZE_Y)
+				GetPlantsOnLawn(aGridX, aGridY, &aDstLawn);
+			const SeedType aTerrainCheckSeed = Plant::IsUpgrade(aMovePlant->mSeedType)
+				? (aMovePlant->mSeedType == SeedType::SEED_CATTAIL ? SeedType::SEED_LILYPAD : SeedType::SEED_PEASHOOTER)
+				: aMovePlant->mSeedType;
 			if (aGridX >= 0 && aGridX < MAX_GRID_SIZE_X && aGridY >= 0 && aGridY < MAX_GRID_SIZE_Y &&
 				(aGridX != aMovePlant->mPlantCol || aGridY != aMovePlant->mRow) &&
-				GetTopPlantAt(aGridX, aGridY, PlantPriority::TOPPLANT_ONLY_NORMAL_POSITION) == nullptr &&
-				CanPlantAt(aGridX, aGridY, aMovePlant->mSeedType) == PlantingReason::PLANTING_OK)
+				aDstLawn.mNormalPlant == nullptr &&
+				(aMovePlant->mSeedType != SeedType::SEED_CATTAIL || aDstLawn.mUnderPlant == nullptr) &&
+				CanPlantAt(aGridX, aGridY, aTerrainCheckSeed) == PlantingReason::PLANTING_OK)
 			{
 				aMovePlant->mPlantCol = aGridX;
 				aMovePlant->mRow = aGridY;
@@ -6411,6 +6431,9 @@ void Board::DrawBackdrop(Graphics* g)
 	{
 		g->DrawImage(mCustomBackdropImage.get(), Rect(-BOARD_OFFSET, 0, 1400, 600),
 			Rect(0, 0, mCustomBackdropImage->mWidth, mCustomBackdropImage->mHeight));
+		if (mApp->mGameScene == GameScenes::SCENE_ZOMBIES_WON)
+			DrawHouseDoorBottom(g);
+		mChallenge->DrawBackdrop(g);
 		return;
 	}
 
@@ -7487,7 +7510,7 @@ void Board::DrawShovel(Graphics* g)
 					g->SetColorizeImages(true);
 					g->SetColor(GetFlashingColor(mMainCounter, 75));
 				}
-				g->DrawImage(Sexy::IMAGE_SHOVEL, aShovelRect.mX - 7, aShovelRect.mY - 3);
+				g->DrawImage(Sexy::IMAGE_SHOVEL, aShovelRect.mX - 7, IsWideHudActive() ? (aShovelRect.mY + 1) : (aShovelRect.mY - 3));
 				g->SetColorizeImages(false);
 			}
 		}
@@ -8002,7 +8025,10 @@ void Board::DrawFog(Graphics* g)
 			{
 				g->DrawImageCel(aImageFog, aPosX + 80, aPosY, aCelCol, 0);
 				if (IsWideHudActive())
+				{
 					g->DrawImageCel(aImageFog, aPosX + 160, aPosY, aCelCol, 0);
+					g->DrawImageCel(aImageFog, aPosX + 240, aPosY, aCelCol, 0);
+				}
 			}
 		}
 	}

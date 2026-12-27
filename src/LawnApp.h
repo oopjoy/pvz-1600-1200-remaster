@@ -182,6 +182,7 @@ public:
 	static constexpr int			WIDE_HUD_TOP   = 88;
 	bool							HasQolFlag(uint32_t theFlag) const { return (mQolFlags & theFlag) != 0; }
 	void							ApplyWideHudMode(bool theResizeWindow);
+	void							SyncWideHudViewport(bool theUseCombatTopBar);
 	int								GetEffectiveCombatSpeed();
 	void							StartQuickPlayAdventure(int theLevel);
 	bool							mDanceMode;

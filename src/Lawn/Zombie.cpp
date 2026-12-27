@@ -1332,6 +1332,19 @@ void Zombie::PickRandomSpeed()
 		}
 	}
 
+	if (mZombieType == ZombieType::ZOMBIE_DLC_VAMPIRE)
+	{
+		mVelX = RandRangeFloat(0.42f, 0.56f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_KNIGHT)
+	{
+		mVelX = RandRangeFloat(0.24f, 0.32f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+	{
+		mVelX = RandRangeFloat(0.28f, 0.38f);
+	}
+
 	if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel())
 	{
 		if (mZombieType == ZombieType::ZOMBIE_FLAG)
@@ -1350,19 +1363,6 @@ void Zombie::PickRandomSpeed()
 		if (mApp->HasBetaHardFlag(LawnApp::BETA_OPT_EXMODE) &&
 			!mApp->IsScaryPotterLevel() && !mApp->IsWallnutBowlingLevel() && !mApp->IsLittleTroubleLevel())
 			mVelX *= 1.15f;
-	}
-
-	if (mZombieType == ZombieType::ZOMBIE_DLC_VAMPIRE)
-	{
-		mVelX = RandRangeFloat(0.42f, 0.56f);
-	}
-	else if (mZombieType == ZombieType::ZOMBIE_DLC_KNIGHT)
-	{
-		mVelX = RandRangeFloat(0.24f, 0.32f);
-	}
-	else if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
-	{
-		mVelX = RandRangeFloat(0.28f, 0.38f);
 	}
 
 	UpdateAnimSpeed();
@@ -3986,9 +3986,12 @@ void Zombie::SetupReanimForLostArm(unsigned int theDamageFlags)
 			aBodyReanim->SetImageOverride("Zombie_yeti_outerarm_upper", IMAGE_REANIM_ZOMBIE_YETI_OUTERARM_UPPER2);
 			break;
 		case ZombieType::ZOMBIE_DLC_KNIGHT:
+			ReanimShowPrefix("Zombie_knight_outerarm_lower", RENDER_GROUP_HIDDEN);
+			ReanimShowPrefix("Zombie_knight_outerarm_hand", RENDER_GROUP_HIDDEN);
+			break;
 		case ZombieType::ZOMBIE_DLC_LUMBERJACK:
-			ReanimShowPrefix("outerarm_lower", RENDER_GROUP_HIDDEN);
-			ReanimShowPrefix("outerarm_hand", RENDER_GROUP_HIDDEN);
+			ReanimShowPrefix("Zombie_lumberjack_outerarm_lower", RENDER_GROUP_HIDDEN);
+			ReanimShowPrefix("Zombie_lumberjack_outerarm_hand", RENDER_GROUP_HIDDEN);
 			break;
 		default:
 			GetTrackPosition("Zombie_outerarm_lower", aPosX, aPosY);
@@ -8031,11 +8034,14 @@ void Zombie::DropHelm(unsigned int theDamageFlags)
 	Reanimation* aHelmReanim = mApp->ReanimationTryToGet(mBodyReanimID);
 	if (mZombieType == ZombieType::ZOMBIE_DLC_KNIGHT)
 	{
+		ReanimShowPrefix("Zombie_knight_helmet", RENDER_GROUP_HIDDEN);
 		ReanimShowPrefix("Zombie_knight_visor", RENDER_GROUP_HIDDEN);
 		aEffect = ParticleEffect::PARTICLE_ZOMBIE_PAIL;
 	}
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
 	{
+		ReanimShowPrefix("Zombie_lumberjack_hat", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("Zombie_lumberjack_hood", RENDER_GROUP_HIDDEN);
 		aEffect = ParticleEffect::PARTICLE_ZOMBIE_TRAFFIC_CONE;
 	}
 	else if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE)

@@ -3438,7 +3438,9 @@ void LawnApp::ApplyWideHudMode(bool theResizeWindow)
 	{
 		const int aLogW = BOARD_WIDTH + WIDE_HUD_LEFT + WIDE_HUD_RIGHT;
 		const int aLogH = BOARD_HEIGHT + WIDE_HUD_TOP;
-		mScreenBounds = Rect(-WIDE_HUD_LEFT, -WIDE_HUD_TOP, aLogW, aLogH);
+		const bool aInWideCombat = (mBoard && mBoard->IsWideHudActive());
+		const int aTopOffset = aInWideCombat ? -WIDE_HUD_TOP : -(WIDE_HUD_TOP / 2);
+		mScreenBounds = Rect(-WIDE_HUD_LEFT, aTopOffset, aLogW, aLogH);
 		mGLInterface->SetLogicalSize(aLogW, aLogH, theResizeWindow);
 	}
 	else
@@ -3447,6 +3449,25 @@ void LawnApp::ApplyWideHudMode(bool theResizeWindow)
 		mGLInterface->SetLogicalSize(BOARD_WIDTH, BOARD_HEIGHT, theResizeWindow);
 	}
 
+	if (mWidgetManager)
+	{
+		mWidgetManager->Resize(mScreenBounds, mGLInterface->mPresentationRect);
+		mWidgetManager->MarkAllDirty();
+	}
+}
+
+void LawnApp::SyncWideHudViewport(bool theUseCombatTopBar)
+{
+	if (!mGLInterface || !HasQolFlag(QOL_WIDE_HUD))
+		return;
+	const int aLogW = BOARD_WIDTH + WIDE_HUD_LEFT + WIDE_HUD_RIGHT;
+	const int aLogH = BOARD_HEIGHT + WIDE_HUD_TOP;
+	const int aTopOffset = theUseCombatTopBar ? -WIDE_HUD_TOP : -(WIDE_HUD_TOP / 2);
+	Rect aTarget(-WIDE_HUD_LEFT, aTopOffset, aLogW, aLogH);
+	if (mScreenBounds.mX == aTarget.mX && mScreenBounds.mY == aTarget.mY &&
+		mScreenBounds.mWidth == aTarget.mWidth && mScreenBounds.mHeight == aTarget.mHeight)
+		return;
+	mScreenBounds = aTarget;
 	if (mWidgetManager)
 	{
 		mWidgetManager->Resize(mScreenBounds, mGLInterface->mPresentationRect);
