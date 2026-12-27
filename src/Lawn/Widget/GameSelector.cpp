@@ -1320,16 +1320,47 @@ void GameSelector::Draw(Graphics* g)
 	if (mApp->mPlayerInfo && mApp->mPlayerInfo->mName.size() &&
 		mSelectorState != SelectorAnimState::SELECTOR_OPEN && mSelectorState != SelectorAnimState::SELECTOR_NEW_USER)
 	{
+		auto* aSignFont = Sexy::FONT_BRIANNETOD16 ? Sexy::FONT_BRIANNETOD16 : Sexy::FONT_DWARVENTODCRAFT18;
+
+		// WoodSign1: "欢迎回来，" + player name (live TTF, unified with all 4 planks)
+		int aSign1Idx = aSelectorReanim->FindTrackIndex("woodsign1");
+		SexyTransform2D aSign1Mat;
+		aSelectorReanim->GetAttachmentOverlayMatrix(aSign1Idx, aSign1Mat);
+		const int aWelcomeX = static_cast<int>(aSign1Mat.m02 + 170.5f);
+		const int aWelcomeY = static_cast<int>(aSign1Mat.m12 + 78.0f);
+		const char* aWelcomeHdr = mIsChineseUi ? "欢迎回来，" : "Welcome back,";
+		PvzpDrawString(g, aWelcomeHdr, aWelcomeX + 1, aWelcomeY + 1, aSignFont, Color(18, 32, 14, 220), DrawStringJustification::DS_ALIGN_CENTER);
+		PvzpDrawString(g, aWelcomeHdr, aWelcomeX, aWelcomeY, aSignFont, Color(102, 240, 88), DrawStringJustification::DS_ALIGN_CENTER);
+
 		std::string aWelcomeStr = mApp->mPlayerInfo->mName + '!';
+		const int aUserX = static_cast<int>(aSign1Mat.m02 + 170.5f);
+		const int aUserY = static_cast<int>(aSign1Mat.m12 + 102.5f);
+		PvzpDrawString(g, aWelcomeStr, aUserX + 1, aUserY + 1, aSignFont, Color(34, 24, 16, 210), DrawStringJustification::DS_ALIGN_CENTER);
+		PvzpDrawString(g, aWelcomeStr, aUserX, aUserY, aSignFont, Color(255, 245, 200), DrawStringJustification::DS_ALIGN_CENTER);
 
-		int aSignIdx = aSelectorReanim->FindTrackIndex("woodsign1");
-		SexyTransform2D aOverlayMatrix;
-		aSelectorReanim->GetAttachmentOverlayMatrix(aSignIdx, aOverlayMatrix);
-		const int aUserX = static_cast<int>(aOverlayMatrix.m02 + 170.5f);
-		const int aUserY = static_cast<int>(aOverlayMatrix.m12 + 102.5f);
-		PvzpDrawString(g, aWelcomeStr, aUserX + 1, aUserY + 1, Sexy::FONT_BRIANNETOD16, Color(34, 24, 16, 210), DrawStringJustification::DS_ALIGN_CENTER);
-		PvzpDrawString(g, aWelcomeStr, aUserX, aUserY, Sexy::FONT_BRIANNETOD16, Color(255, 245, 200), DrawStringJustification::DS_ALIGN_CENTER);
+		// WoodSign2: "点击这里，更改用户" (live TTF + bright-green hover & press sink)
+		if (mChangeUserButton && mChangeUserButton->mVisible)
+		{
+			const bool aHot2 = mChangeUserButton->mIsOver || mChangeUserButton->mIsDown;
+			const int aSink2 = mChangeUserButton->mIsDown ? 1 : 0;
+			const int aX2 = mChangeUserButton->mX + mChangeUserButton->mWidth / 2;
+			const int aY2 = mChangeUserButton->mY + mChangeUserButton->mHeight / 2 + 7 + aSink2;
+			const char* aLbl2 = mIsChineseUi ? "点击这里，更改用户" : "Click here to change user";
+			PvzpDrawString(g, aLbl2, aX2 + 1, aY2 + 1, aSignFont, Color(20, 14, 8, 220), DrawStringJustification::DS_ALIGN_CENTER);
+			PvzpDrawString(g, aLbl2, aX2, aY2, aSignFont, aHot2 ? Color(112, 248, 102) : Color(246, 238, 214), DrawStringJustification::DS_ALIGN_CENTER);
+		}
 
+		// WoodSign3: "附加关卡" (live TTF + bright-green hover & press sink)
+		if (mZombatarButton && mZombatarButton->mVisible)
+		{
+			const bool aHot3 = mZombatarButton->mIsOver || mZombatarButton->mIsDown;
+			const int aSink3 = mZombatarButton->mIsDown ? 1 : 0;
+			const int aX3 = mZombatarButton->mX + mZombatarButton->mWidth / 2;
+			const int aY3 = mZombatarButton->mY + mZombatarButton->mHeight / 2 + 5 + aSink3;
+			const char* aLbl3 = mIsChineseUi ? "附加关卡" : "Extra Levels";
+			PvzpDrawString(g, aLbl3, aX3 + 1, aY3 + 1, aSignFont, Color(20, 14, 8, 220), DrawStringJustification::DS_ALIGN_CENTER);
+			PvzpDrawString(g, aLbl3, aX3, aY3, aSignFont, aHot3 ? Color(112, 248, 102) : Color(246, 238, 214), DrawStringJustification::DS_ALIGN_CENTER);
+		}
 	}
 }
 
