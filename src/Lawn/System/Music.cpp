@@ -685,7 +685,8 @@ void Music::StartGameMusic()
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_ZEN_GARDEN);
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_FOREST);
-	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST)
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_SNOWY_FOREST);
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_HALLOWEEN);

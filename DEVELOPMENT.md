@@ -150,5 +150,5 @@ Copy-Item -Force "D:\离线游戏\PvZ-Portable-HD-build\pvz-portable.exe" "D:\�
 4. **本地备份文件清理（非阻断）**：`fonts/pico_num_sharp_backup.ttf` 仅作本地备份保留，对外打包时可剔除（`fonts/ui_num.ttf` 为中文 TTF 数字回退字体，**请勿删除**）。
 5. **后续可选方向**：
    - 将其他高频小 UI（如主界面花瓶、图鉴底板）按 `vtracer` 方案 B 进一步矢量化统一画风；
-   - 已基于 `hd2x_mods/dlc/` 独立隔离架构完成 5 张 DLC 地图（森林露营、雪夜森林、万圣节之夜、全泳池大作战、夜间高台）与 5 首独立 OGG 原声配乐（`hd2x_mods/dlc/sounds/`，按需懒加载且缺失时自动回退原版曲目）；后续可按需扩展 DLC 专属植物/僵尸；
+   - 已基于 `hd2x_mods/dlc/` 独立隔离架构完成 5 张 DLC 地图（森林露营、雪夜森林、万圣节之夜、全泳池大作战、夜间高台）、5 首独立 OGG 原声配乐（`hd2x_mods/dlc/sounds/`，按需懒加载且缺失时自动回退原版曲目）与首批 3 种 DLC 专属植物（火焰豌豆射手 / 寒冰坚果 / 回血芦荟，反编译 `.reanim` + 1× 部件全量隔离在 `hd2x_mods/dlc/reanim/`，通过 Limbo 第 2 页「DLC: 新植物试炼」传送带关游玩，不影响原版 49 格选卡与存档结构）；后续可零代码原地替换为 2× 超分部件；
    - 补齐 `hd2x/images` 中英双语贴图切换。

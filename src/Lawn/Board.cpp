@@ -646,7 +646,8 @@ void Board::PickZombieWaves()
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND)
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE)
 			mNumWaves = 30;
 		else
 			mNumWaves = 40;
@@ -924,7 +925,8 @@ void Board::LoadBackgroundImages()
 	const char* aDlcBgName = nullptr;
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST)
 		aDlcBgName = "dlc_forest.jpg";
-	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST)
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE)
 		aDlcBgName = "dlc_snowy_forest.jpg";
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN)
 		aDlcBgName = "dlc_halloween.jpg";
@@ -1034,6 +1036,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE:
 	case GameMode::GAMEMODE_SCARY_POTTER_1:
 	case GameMode::GAMEMODE_SCARY_POTTER_2:
 	case GameMode::GAMEMODE_SCARY_POTTER_3:
@@ -9036,7 +9039,8 @@ bool Board::HasConveyorBeltSeedBank()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR;
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE;
 }
 
 int Board::GetNumSeedsInBank()
@@ -9120,6 +9124,7 @@ bool Board::StageHasGraveStones()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
 		mApp->IsLastStandLevel() ||
 		mApp->IsIZombieLevel() ||
 		mApp->IsScaryPotterLevel())

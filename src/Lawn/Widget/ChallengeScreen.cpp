@@ -128,7 +128,8 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST, .mChallengeIconIndex = 34, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 5, .mCol = 4, .mChallengeName = "DLC: 雪夜森林" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN, .mChallengeIconIndex = 35, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 6, .mCol = 0, .mChallengeName = "DLC: 万圣节之夜" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL, .mChallengeIconIndex = 36, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 6, .mCol = 1, .mChallengeName = "DLC: 全泳池大作战" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND, .mChallengeIconIndex = 37, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 6, .mCol = 2, .mChallengeName = "DLC: 夜间高台" }
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND, .mChallengeIconIndex = 37, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 6, .mCol = 2, .mChallengeName = "DLC: 夜间高台" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE, .mChallengeIconIndex = 38, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 6, .mCol = 3, .mChallengeName = "DLC: 新植物试炼" }
 };
 
 ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)

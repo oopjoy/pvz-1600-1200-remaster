@@ -99,7 +99,10 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_EXPLODE_O_NUT,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 0,   .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "EXPLODE_O_NUT" },
 	{ .mSeedType = SeedType::SEED_GIANT_WALLNUT,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_WALLNUT,       .mPacketIndex = 2,  .mSeedCost = 0,   .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "GIANT_WALLNUT" },
 	{ .mSeedType = SeedType::SEED_SPROUT,            .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_ZENGARDEN_SPROUT, .mPacketIndex = 33, .mSeedCost = 0,   .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "SPROUT" },
-	{ .mSeedType = SeedType::SEED_LEFTPEATER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_REPEATER,      .mPacketIndex = 5,  .mSeedCost = 200, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "REPEATER" }
+	{ .mSeedType = SeedType::SEED_LEFTPEATER,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_REPEATER,      .mPacketIndex = 5,  .mSeedCost = 200, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "REPEATER" },
+	{ .mSeedType = SeedType::SEED_DLC_FIREPEA,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_FIREPEA,   .mPacketIndex = 4,  .mSeedCost = 175, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "DLC_FIREPEA" },
+	{ .mSeedType = SeedType::SEED_DLC_ICENUT,        .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_ICENUT,    .mPacketIndex = 2,  .mSeedCost = 100, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_ICENUT" },
+	{ .mSeedType = SeedType::SEED_DLC_ALOE,          .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_ALOE,      .mPacketIndex = 8,  .mSeedCost = 75,  .mRefreshTime = 1500,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_ALOE" }
 };
 
 Plant::Plant()
@@ -234,6 +237,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	case SeedType::SEED_REPEATER:
 	case SeedType::SEED_LEFTPEATER:
 	case SeedType::SEED_GATLINGPEA:
+	case SeedType::SEED_DLC_FIREPEA:
 		if (aBodyReanim)
 		{
 			aBodyReanim->mAnimRate = RandRangeFloat(15.0f, 20.0f);
@@ -299,8 +303,13 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		break;
 	}
 	case SeedType::SEED_WALLNUT:
+	case SeedType::SEED_DLC_ICENUT:
 		mPlantHealth = 4000;
 		mBlinkCountdown = 1000 + Sexy::Rand(1000);
+		break;
+	case SeedType::SEED_DLC_ALOE:
+		mPlantHealth = 300;
+		mStateCountdown = 400;
 		break;
 	case SeedType::SEED_EXPLODE_O_NUT:
 		mPlantHealth = 4000;
@@ -2628,6 +2637,42 @@ void Plant::UpdateAbilities()
 	else if (mSeedType == SeedType::SEED_LILYPAD)                                               UpdateLilypad();
 	else if (mSeedType == SeedType::SEED_IMITATER)                                              UpdateImitater();
 	else if (mSeedType == SeedType::SEED_INSTANT_COFFEE)                                        UpdateCoffeeBean();
+	else if (mSeedType == SeedType::SEED_DLC_ALOE)
+	{
+		Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
+		if (mState == PlantState::STATE_READY && aBodyReanim && aBodyReanim->mLoopCount > 0)
+		{
+			mState = PlantState::STATE_NOTREADY;
+			PlayIdleAnim(RandRangeFloat(10.0f, 15.0f));
+		}
+		if (mStateCountdown <= 0)
+		{
+			if (mBoard && mPlantCol + 1 < MAX_GRID_SIZE_X)
+			{
+				Plant* aTarget = mBoard->GetTopPlantAt(mPlantCol + 1, mRow, PlantPriority::TOPPLANT_EATING_ORDER);
+				if (aTarget && aTarget != this && aTarget->mPlantHealth < aTarget->mPlantMaxHealth)
+				{
+					aTarget->mPlantHealth = std::min(aTarget->mPlantMaxHealth, aTarget->mPlantHealth + 800);
+					aTarget->mEatenFlashCountdown = 25;
+					mApp->PlayFoley(FoleyType::FOLEY_PLANT);
+					if (aBodyReanim && aBodyReanim->TrackExists("anim_heal"))
+					{
+						aBodyReanim->PlayReanim("anim_heal", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 10, 14.0f);
+						mState = PlantState::STATE_READY;
+					}
+					mStateCountdown = 800;
+				}
+				else
+				{
+					mStateCountdown = 100;
+				}
+			}
+			else
+			{
+				mStateCountdown = 200;
+			}
+		}
+	}
 	else if (mSeedType == SeedType::SEED_UMBRELLA)                                              UpdateUmbrella();
 	else if (mSeedType == SeedType::SEED_COBCANNON)                                             UpdateCobCannon();
 	else if (mSeedType == SeedType::SEED_CACTUS)                                                UpdateCactus();
@@ -3029,7 +3074,7 @@ Reanimation* Plant::AttachBlinkAnim(Reanimation* theReanimBody)
 			aTrackToAttach = "anim_face2";
 		}
 	}
-	else if (mSeedType == SeedType::SEED_PEASHOOTER || mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_REPEATER || mSeedType == SeedType::SEED_LEFTPEATER || mSeedType == SeedType::SEED_GATLINGPEA)
+	else if (mSeedType == SeedType::SEED_PEASHOOTER || mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_REPEATER || mSeedType == SeedType::SEED_LEFTPEATER || mSeedType == SeedType::SEED_GATLINGPEA || mSeedType == SeedType::SEED_DLC_FIREPEA)
 	{
 		if (theReanimBody->TrackExists("anim_stem"))
 		{
@@ -3583,6 +3628,8 @@ float PlantFlowerPotHeightOffset(SeedType theSeedType, float theFlowerPotScale)
 	case SeedType::SEED_REPEATER:
 	case SeedType::SEED_LEFTPEATER:
 	case SeedType::SEED_SNOWPEA:
+	case SeedType::SEED_DLC_FIREPEA:
+	case SeedType::SEED_DLC_ALOE:
 	case SeedType::SEED_THREEPEATER:
 	case SeedType::SEED_SUNFLOWER:
 	case SeedType::SEED_MARIGOLD:
@@ -4660,6 +4707,9 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 	case SeedType::SEED_SNOWPEA:
 		aProjectileType = ProjectileType::PROJECTILE_SNOWPEA;
 		break;
+	case SeedType::SEED_DLC_FIREPEA:
+		aProjectileType = ProjectileType::PROJECTILE_FIREBALL;
+		break;
 	case SeedType::SEED_PUFFSHROOM:
 	case SeedType::SEED_SCAREDYSHROOM:
 	case SeedType::SEED_SEASHROOM:
@@ -4697,6 +4747,10 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 	if (mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_WINTERMELON)
 	{
 		mApp->PlayFoley(FoleyType::FOLEY_SNOW_PEA_SPARKLES);
+	}
+	else if (mSeedType == SeedType::SEED_DLC_FIREPEA)
+	{
+		mApp->PlayFoley(FoleyType::FOLEY_IGNITE);
 	}
 	else if (mSeedType == SeedType::SEED_PUFFSHROOM || mSeedType == SeedType::SEED_SCAREDYSHROOM || mSeedType == SeedType::SEED_SEASHROOM)
 	{
@@ -4739,7 +4793,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aOriginX = mX + 12;
 		aOriginY = mY - 56;
 	}
-	else if (mSeedType == SeedType::SEED_PEASHOOTER || mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_REPEATER)
+	else if (mSeedType == SeedType::SEED_PEASHOOTER || mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_REPEATER || mSeedType == SeedType::SEED_DLC_FIREPEA)
 	{
 		int aOffsetX, aOffsetY;
 		GetPeaHeadOffset(aOffsetX, aOffsetY);
@@ -5258,6 +5312,11 @@ int Plant::GetCost(SeedType theSeedType, SeedType theImitaterType)
 
 std::string Plant::GetNameString(SeedType theSeedType, SeedType theImitaterType)
 {
+	const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+	if (theSeedType == SeedType::SEED_DLC_FIREPEA) return aIsZh ? "火焰豌豆射手" : "Fire Peashooter";
+	if (theSeedType == SeedType::SEED_DLC_ICENUT)  return aIsZh ? "寒冰坚果" : "Ice-nut";
+	if (theSeedType == SeedType::SEED_DLC_ALOE)    return aIsZh ? "回血芦荟" : "Aloe Vera";
+
 	const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
 	std::string aName = std::format("[{}]", aPlantDef.mPlantName);
 	std::string aTranslatedName(PvzpStringTranslate(aName));
@@ -5275,6 +5334,11 @@ std::string Plant::GetNameString(SeedType theSeedType, SeedType theImitaterType)
 
 std::string Plant::GetToolTip(SeedType theSeedType)
 {
+	const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+	if (theSeedType == SeedType::SEED_DLC_FIREPEA) return aIsZh ? "发射造成溅射伤害的火焰豌豆" : "Shoots fiery peas that deal splash damage";
+	if (theSeedType == SeedType::SEED_DLC_ICENUT)  return aIsZh ? "被啃咬时减速并冰刺反伤僵尸" : "Chills and damages zombies that bite it";
+	if (theSeedType == SeedType::SEED_DLC_ALOE)    return aIsZh ? "周期性为右侧植物恢复大量生命值" : "Periodically heals the plant directly to its right";
+
 	const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
 	std::string aToolTip = std::format("[{}_TOOLTIP]", aPlantDef.mPlantName);
 	return std::string(PvzpStringTranslate(aToolTip));
@@ -5427,7 +5491,7 @@ void Plant::PreloadPlantResources(SeedType theSeedType)
 	{
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_JALAPENO_FIRE, true);
 	}
-	else if (theSeedType == SeedType::SEED_TORCHWOOD)
+	else if (theSeedType == SeedType::SEED_TORCHWOOD || theSeedType == SeedType::SEED_DLC_FIREPEA)
 	{
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_FIRE_PEA, true);
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_JALAPENO_FIRE, true);

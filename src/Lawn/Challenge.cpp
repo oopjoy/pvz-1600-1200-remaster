@@ -1660,6 +1660,22 @@ void Challenge::UpdateConveyorBelt()
 		aSeedPickArray[5].mItem = SEED_ICESHROOM;
 		aSeedPickArray[5].mWeight = 10;
 	}
+	else if (mApp->mGameMode == GAMEMODE_CHALLENGE_DLC_SHOWCASE)
+	{
+		aSeedPickCount = 6;
+		aSeedPickArray[0].mItem = SEED_DLC_FIREPEA;
+		aSeedPickArray[0].mWeight = 32;
+		aSeedPickArray[1].mItem = SEED_DLC_ICENUT;
+		aSeedPickArray[1].mWeight = 22;
+		aSeedPickArray[2].mItem = SEED_DLC_ALOE;
+		aSeedPickArray[2].mWeight = 18;
+		aSeedPickArray[3].mItem = SEED_CHERRYBOMB;
+		aSeedPickArray[3].mWeight = 10;
+		aSeedPickArray[4].mItem = SEED_POTATOMINE;
+		aSeedPickArray[4].mWeight = 10;
+		aSeedPickArray[5].mItem = SEED_JALAPENO;
+		aSeedPickArray[5].mWeight = 8;
+	}
 	else
 	{
 		PVZP_ASSERT(false);
@@ -2513,7 +2529,7 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_POGO] = true;
 		aList[ZOMBIE_GARGANTUAR] = true;
 	}
-	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST)
+	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST || aGameMode == GAMEMODE_CHALLENGE_DLC_SHOWCASE)
 	{
 		aList[ZOMBIE_NORMAL] = true;
 		aList[ZOMBIE_TRAFFIC_CONE] = true;

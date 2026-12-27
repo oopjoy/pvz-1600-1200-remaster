@@ -7264,6 +7264,11 @@ void Zombie::EatPlant(Plant* thePlant)
 
 	thePlant->mPlantHealth -= aEatDamage;
 	thePlant->mRecentlyEatenCountdown = 50;
+	if (thePlant->mSeedType == SeedType::SEED_DLC_ICENUT && !IsDeadOrDying())
+	{
+		ApplyChill(false);
+		TakeDamage(5, 0U);
+	}
 	if (mApp->mIsBetaMode && !mApp->IsIZombieLevel() && !IsDeadOrDying())
 	{
 		if (thePlant->mSeedType == SeedType::SEED_WALLNUT)
@@ -7284,6 +7289,7 @@ void Zombie::EatPlant(Plant* thePlant)
 		mApp->PlaySample(SOUND_GULP);
 		const bool aTallNutRevenge = mApp->mIs95Mode && thePlant->mSeedType == SeedType::SEED_TALLNUT && !mApp->IsIZombieLevel();
 		const bool aBetaWallNutExplode = mApp->mIsBetaMode && thePlant->mSeedType == SeedType::SEED_WALLNUT && !mApp->IsIZombieLevel();
+		const bool aIceNutBurst = (thePlant->mSeedType == SeedType::SEED_DLC_ICENUT);
 		const int aNutCol = thePlant->mPlantCol;
 		const int aNutRow = thePlant->mRow;
 		const int aNutCenterX = thePlant->mX + 40;
@@ -7292,6 +7298,18 @@ void Zombie::EatPlant(Plant* thePlant)
 		mBoard->mPlantsEaten++;
 		thePlant->Die();
 		mBoard->mChallenge->ZombieAtePlant(thePlant);
+		if (aIceNutBurst)
+		{
+			mApp->PlayFoley(FoleyType::FOLEY_FROZEN);
+			for (Zombie* aZ : mBoard->mZombies)
+			{
+				if (!aZ->mDead && !aZ->IsDeadOrDying() && std::abs(aZ->mRow - aNutRow) <= 1 && std::abs(static_cast<int>(aZ->mPosX) - aNutCenterX) < 130)
+				{
+					aZ->ApplyChill(false);
+					aZ->TakeDamage(60, 0U);
+				}
+			}
+		}
 		if (aTallNutRevenge)
 		{
 			mBoard->NewPlant(aNutCol, aNutRow, SeedType::SEED_SQUASH, SeedType::SEED_NONE);
