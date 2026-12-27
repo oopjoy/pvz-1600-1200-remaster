@@ -99,7 +99,7 @@
 
 ### 3. 改版模式与创意关卡实现
 涉及核心文件：`src/ConstEnums.h`、`src/LawnApp.h/.cpp`、`src/Lawn/Board.cpp`、`Challenge.cpp`、`Coin.cpp`、`CutScene.cpp`、`Plant.cpp`、`Projectile.cpp`、`Zombie.cpp`。
-- **模式与 QoL 状态持久化**：`LawnApp` 维护互斥模式开关与 `mBetaHardFlags`（`0x3FFFu`，14 位）、`mQolFlags`（`0x07u`）、`mQolSpeedLevel`（`1..3`），持久化键为 `Rule95Mode` / `RuleRandomMode` / `RuleBetaMode` / `BetaHardFlags` / `QolFlags` / `QolSpeedLevel`。
+- **模式与 QoL 状态持久化**：`LawnApp` 维护互斥模式开关与 `mBetaHardFlags`（`0xFFFFu`，16 位）、`mQolFlags`（`0x07u`）、`mQolSpeedLevel`（`1..3`），持久化键为 `Rule95Mode` / `RuleRandomMode` / `RuleBetaMode` / `BetaHardFlags` / `QolFlags` / `QolSpeedLevel`。
 - **95 版（完整实装 + 独立 QA 通过）**：
   - 经济与掉落：阳光值 `25/50/75`（`Coin.cpp`，已隔离 IZ），非特殊关僵尸 `30%` 掉阳光（掉落中有 `25%` 概率小+中+大三连爆，综合概率 `7.5%`，`Zombie.cpp`）；
   - 植物重构（`Plant.cpp` / `Projectile.h/.cpp`）：土豆雷 `50` 阳光 `10s` 出土 `3×3` 爆、高坚果 `175`（防冰车碾压 + 抗巨人 3 锤且兼容南瓜头套壳 + 被啃死变窝瓜）、墓碑吞噬者 `50`、火炬树桩寒冰豌豆升级冰火弹（`mIs95IceFire` 溅射 + 全命中/溅射目标施加减速）、仙人掌 `200`（直飞尖刺 `mHitZombieIDs[2]` 最多穿透 3 只不同僵尸，隔离香蒲追踪弹）、玉米黄油定身附带减速、三叶草 `200`（吹飞气球/跳起撑杆/海豚/抛投小鬼 + 剥路障 + 20 伤减速）、大嘴花 2 格范围 `20s` 咀嚼（有头盔护甲的橄榄球改为 200 重咬）、窝瓜判定矩形加宽、魅惑菇 `100`（满血加速 + 缓慢回血）、机枪 `450` 六连发、阳光菇 `60s` 长大、大喷整行穿透、寒冰菇（额外伤害 + 450cs 刷怪冻结计时）/火爆辣椒重做（1200 伤害 + 减速 + 清梯）；
@@ -112,7 +112,7 @@
 - **Beta 版（对照原版 `游玩前必读.txt` & `betainstall.ini` 对齐 + 独立 QA 通过）**：
   - 僵尸侧：二爷/小丑（`≤35%` 血量提前自爆）/橄榄球/冰车（平衡至 `1750 < 1800`）/梯子（`750`）/投石车（`1200` / 30 球）/矿工（`400`）/舞王（`50cs` 召唤）/伴舞全面重构；
   - 植物侧：坚果墙啃死原地 `300` 伤爆炸（`Zombie.cpp::EatPlant`）+ 被啃反伤 `12`（高坚果 `25`）、三线射手发射寒冰豌豆、火炬树桩寒冰豌豆变冰火溅射弹、火爆辣椒十字爆炸（整行 + 整列，交点双伤）、大喷菇 `125` 阳光整行穿透、大嘴花（`15s` / `120` 伤）、土豆雷（`7s` 出土 + `3×3` 半径 `125` 广域爆）、磁力菇（`9s` 冷却，同步覆盖地上已放梯子）、寒冰射手 `15%` / 冰瓜 `20%` 触发 `1.8s` 冻结、地刺/地刺王（`30` 伤）、窝瓜二连跳（保持 `mPlantCol` 不变并在第二跳标记滞空防撞梯子）；
-  - `BetaHardFlags`（`0x3FFFu`，14 位持久化至 `registry.regemu`，控制台双栏展示）：`HardA`（在 Beta 基础 `×1.75` 出怪之上再 `×1.5`）、`HardB`（Flag 数目 +1 / 冒险>2 波数 +10）、`HardC`（强力输出/紫卡 `+25/+50` 阳光，基础植物不涨价）、`HardD`（无限制出怪：波次冷却压缩与加速刷新）、`HardE`（坟墓模式）、`HardF`（隐形僵尸，保留选卡预览）、`HardG`（强制迷雾模式，`Board::LoadBackgroundImages` 自动加载 `DelayLoad_Background4` 防空指针崩溃）、`HardH`（大睡天：全图蘑菇系默认沉睡）、`SUN`（`25→50 / 15→25 / 50→50`）、`Lazy`（自动收集阳光/金币）、`Fast`（常规战斗 `2×` 加速）、`Value`（杀怪 `35%` 掉落阳光）、`EXmode`（进阶 EX：僵尸血甲 `+25%` / 移速 `+15%` / 旗帜带铁桶 / 慢冷植物冷却 `-25%`）、`HardEX`（极限精英：波点再 `×1.35` 且早期混出铁门/橄榄/小丑）；另 8 种植物（双发/机枪/寒冰/大喷/三线/杨桃/裂荚/仙人掌）攻速提升至 `mLaunchRate = 125`；图鉴双语实时展示 Beta 改动说明（已用 `{NORMAL}\n` 复位 `{FLAVOR}` 换行吞并）。
+  - `BetaHardFlags`（`0xFFFFu`，16 位对称 8×2 控制台持久化至 `registry.regemu`）：左栏 `HardA`–`HardH` 8 项危机词条（更多僵尸/波数+10/强力植物涨价/无限制出怪/坟墓/隐形/强制迷雾/大睡天全图蘑菇沉睡）；右栏 `SUN`（`25→50 / 15→25`）、`Lazy`（自动收集）、`Fast`（战斗 `2×`）、`Value`（杀怪 `35%` 掉阳光）、`Worth`（阳光铲返 `50%` 阳光）、`Glove`（悬停按 `G` 键移植物，5s 冷却）、`EXmode`（僵尸血甲 `+25%`/移速 `+15%`/旗帜铁桶/慢冷植物冷却 `-25%`）、`HardEX`（波点 `×1.35` + 早混铁门/橄榄/小丑）；另 8 种植物攻速提升至 `mLaunchRate = 125`；图鉴双语实时展示 Beta 改动说明（已用 `{NORMAL}\n` 复位 `{FLAVOR}` 换行吞并）。
 - **现代 QoL 体验套件**：全局 `1×/2×/3×` 变速（局内 `Tab` 键循环 + 右上角标）、全局自动收阳光/金币（`Coin.cpp`）、卡片冷却秒数（`SeedPacket.cpp`）、僵尸血条与护甲条（`Zombie.cpp`）、冒险模式 `1-1`~`5-10` Quick-Play 任意选关（`LawnApp.cpp`，不破坏原冒险进度与中途存档）。
 - **新增独立附加关卡与扩展关卡包（独立素材隔离于 `hd2x_mods/expansion/thumbs/`）**：
   - Page 1 创意关：`GAMEMODE_CHALLENGE_BOWLING_ENDLESS`（坚果保龄球极限 40 波，`23_bowling_endless.png`）、`GAMEMODE_CHALLENGE_RANDOM_CONVEYOR`（随机传送带，允许紫卡升级植物直接种植，`24_random_conveyor.png`）；

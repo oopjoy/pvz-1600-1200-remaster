@@ -4447,6 +4447,20 @@ void Board::MouseDownWithTool(int x, int y, int theClickCount, CursorType theCur
 	{
 		mApp->PlayFoley(FoleyType::FOLEY_USE_SHOVEL);
 		mPlantsShoveled++;
+		if (mApp->HasBetaHardFlag(LawnApp::BETA_OPT_WORTH) &&
+			!HasConveyorBeltSeedBank() && !mApp->IsIZombieLevel() &&
+			!mApp->IsScaryPotterLevel() && !mApp->IsWallnutBowlingLevel() &&
+			!mApp->IsWhackAZombieLevel() && !mApp->IsSquirrelLevel() &&
+			!mApp->IsLastStandLevel() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN)
+		{
+			const int aCost = Plant::GetCost(aPlant->mSeedType, aPlant->mImitaterType);
+			const int aRefund = ((aCost / 2) / 5) * 5;
+			if (aRefund > 0)
+			{
+				AddSunMoney(aRefund);
+				mApp->PlaySample(Sexy::SOUND_POINTS);
+			}
+		}
 		aPlant->Die();
 
 		if (aPlant->mSeedType == SeedType::SEED_CATTAIL && GetTopPlantAt(aPlant->mPlantCol, aPlant->mRow, PlantPriority::TOPPLANT_ONLY_PUMPKIN))
@@ -4806,6 +4820,45 @@ void Board::MouseDown(int x, int y, int theClickCount)
 	mIgnoreMouseUp = !CanInteractWithBoardButtons();
 	if (mTimeStopCounter > 0)
 		return;
+
+	if (mBetaGlovePlantID != PlantID::PLANTID_NULL)
+	{
+		if (theClickCount < 0)
+		{
+			mBetaGlovePlantID = PlantID::PLANTID_NULL;
+			mApp->PlaySample(Sexy::SOUND_TAP);
+			return;
+		}
+		Plant* aMovePlant = mPlants.DataArrayTryToGet(mBetaGlovePlantID);
+		if (!aMovePlant || aMovePlant->mDead || aMovePlant->mSquished)
+		{
+			mBetaGlovePlantID = PlantID::PLANTID_NULL;
+		}
+		else if (mApp->mGameScene == GameScenes::SCENE_PLAYING && !mPaused)
+		{
+			const int aGridX = PixelToGridX(x, y);
+			const int aGridY = PixelToGridY(x, y);
+			if (aGridX >= 0 && aGridX < MAX_GRID_SIZE_X && aGridY >= 0 && aGridY < MAX_GRID_SIZE_Y &&
+				(aGridX != aMovePlant->mPlantCol || aGridY != aMovePlant->mRow) &&
+				CanPlantAt(aGridX, aGridY, aMovePlant->mSeedType) == PlantingReason::PLANTING_OK)
+			{
+				aMovePlant->mPlantCol = aGridX;
+				aMovePlant->mRow = aGridY;
+				aMovePlant->mX = GridToPixelX(aGridX, aGridY);
+				aMovePlant->mY = GridToPixelY(aGridX, aGridY);
+				aMovePlant->mRenderOrder = aMovePlant->CalcRenderOrder();
+				mBetaGlovePlantID = PlantID::PLANTID_NULL;
+				mBetaGloveCooldown = 500;
+				mApp->PlayFoley(FoleyType::FOLEY_PLANT);
+				return;
+			}
+			else
+			{
+				mApp->PlaySample(Sexy::SOUND_BUZZER);
+				return;
+			}
+		}
+	}
 
 	HitResult aHitResult;
 	MouseHitTest(x, y, &aHitResult);
@@ -6108,6 +6161,8 @@ void Board::UpdateGame()
 		return;
 
 	mMainCounter++;
+	if (mBetaGloveCooldown > 0 && !mPaused)
+		mBetaGloveCooldown--;
 	UpdateSunSpawning();
 	UpdateZombieSpawning();
 	UpdateIce();
@@ -8017,6 +8072,28 @@ void Board::Draw(Graphics* g)
 			std::string aBadge = std::format("{}x [Tab]", aSpeed);
 			PvzpDrawString(g, aBadge, 739, 58, aFont, Color(255, 240, 120), DrawStringJustification::DS_ALIGN_CENTER);
 		}
+		if (mBetaGlovePlantID != PlantID::PLANTID_NULL)
+		{
+			Plant* aMovePlant = mPlants.DataArrayTryToGet(mBetaGlovePlantID);
+			if (aMovePlant && !aMovePlant->mDead)
+			{
+				g->SetColor(Color(110, 255, 140, 230));
+				g->DrawRect(aMovePlant->mX + 4, aMovePlant->mY + 4, 72, 72);
+				g->DrawRect(aMovePlant->mX + 5, aMovePlant->mY + 5, 70, 70);
+				auto* aFont = Sexy::FONT_BRIANNETOD12 ? Sexy::FONT_BRIANNETOD12 : Sexy::FONT_DWARVENTODCRAFT18;
+				const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+				const char* aHint = aIsZh ? "手套模式：点击合法空地移动植物（右键 / G 取消）" : "Glove: Click valid tile to move (Right-click / G cancel)";
+				g->SetColor(Color(16, 26, 22, 200));
+				g->FillRect(180, 566, 440, 24);
+				g->SetColor(Color(110, 245, 140, 220));
+				g->DrawRect(180, 566, 439, 23);
+				PvzpDrawString(g, aHint, 400, 583, aFont, Color(190, 255, 195), DrawStringJustification::DS_ALIGN_CENTER);
+			}
+			else
+			{
+				mBetaGlovePlantID = PlantID::PLANTID_NULL;
+			}
+		}
 	}
 }
 
@@ -8213,9 +8290,58 @@ void Board::KeyDown(KeyCode theKey)
 		mApp->PlaySample(Sexy::SOUND_TAP);
 		mApp->WriteToRegistry();
 	}
+	else if (theKey == static_cast<KeyCode>('G') && mApp->mGameScene == GameScenes::SCENE_PLAYING && !mPaused &&
+		mApp->HasBetaHardFlag(LawnApp::BETA_OPT_GLOVE) &&
+		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
+		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
+		!mApp->IsSquirrelLevel() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN)
+	{
+		if (mBetaGlovePlantID != PlantID::PLANTID_NULL)
+		{
+			mBetaGlovePlantID = PlantID::PLANTID_NULL;
+			mApp->PlaySample(Sexy::SOUND_TAP);
+		}
+		else if (mBetaGloveCooldown > 0)
+		{
+			mApp->PlaySample(Sexy::SOUND_BUZZER);
+		}
+		else
+		{
+			const int aMx = mApp->mWidgetManager->mLastMouseX - mX;
+			const int aMy = mApp->mWidgetManager->mLastMouseY - mY;
+			Plant* aHover = ToolHitTest(aMx, aMy);
+			if (aHover && !aHover->mDead && !aHover->mSquished && !aHover->NotOnGround() &&
+				aHover->mOnBungeeState == PlantOnBungeeState::NOT_ON_BUNGEE &&
+				aHover->mSeedType != SeedType::SEED_LILYPAD &&
+				aHover->mSeedType != SeedType::SEED_FLOWERPOT &&
+				aHover->mSeedType != SeedType::SEED_PUMPKINSHELL &&
+				aHover->mSeedType != SeedType::SEED_COBCANNON &&
+				aHover->mSeedType != SeedType::SEED_GRAVEBUSTER &&
+				aHover->mSeedType != SeedType::SEED_INSTANT_COFFEE &&
+				aHover->mSeedType != SeedType::SEED_CHERRYBOMB &&
+				aHover->mSeedType != SeedType::SEED_JALAPENO &&
+				aHover->mSeedType != SeedType::SEED_DOOMSHROOM &&
+				aHover->mSeedType != SeedType::SEED_ICESHROOM &&
+				aHover->mSeedType != SeedType::SEED_DLC_CHILLYPEPPER)
+			{
+				ClearCursor();
+				mBetaGlovePlantID = static_cast<PlantID>(mPlants.DataArrayGetID(aHover));
+				mApp->PlayFoley(FoleyType::FOLEY_PLANT);
+			}
+			else
+			{
+				mApp->PlaySample(Sexy::SOUND_BUZZER);
+			}
+		}
+	}
 	else if (theKey == KeyCode::KEYCODE_ESCAPE)
 	{
-		if (mCursorObject->mCursorType != CursorType::CURSOR_TYPE_NORMAL)
+		if (mBetaGlovePlantID != PlantID::PLANTID_NULL)
+		{
+			mBetaGlovePlantID = PlantID::PLANTID_NULL;
+			mApp->PlaySample(Sexy::SOUND_TAP);
+		}
+		else if (mCursorObject->mCursorType != CursorType::CURSOR_TYPE_NORMAL)
 		{
 			RefreshSeedPacketFromCursor();
 		}

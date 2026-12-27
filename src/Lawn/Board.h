@@ -250,6 +250,9 @@ public:
 	uint32_t						mDiamondsCollected;										//+0x57CC
 	uint32_t						mPottedPlantsCollected;
 	uint32_t						mChocolateCollected;
+	// Transient runtime-only fields for Beta Glove mode (not serialized)
+	PlantID							mBetaGlovePlantID = PlantID::PLANTID_NULL;
+	int32_t							mBetaGloveCooldown = 0;
 
 public:
 	Board(LawnApp* theApp);

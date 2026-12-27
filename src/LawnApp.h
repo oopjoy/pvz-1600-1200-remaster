@@ -153,7 +153,9 @@ public:
 		BETA_OPT_VALUE = 1u << 11, // valuemode: killed zombies have 35% chance to drop sun
 		BETA_OPT_EXMODE = 1u << 12, // EXmode: +25% zombie HP/armor, +15% speed, bucket flag, -25% slow plant CD
 		BETA_HARD_EX   = 1u << 13, // HardEX: +35% wave points & early elite zombie mix (Door/Football/Jack)
-		BETA_HARD_MASK = 0x3FFFu
+		BETA_OPT_WORTH = 1u << 14, // worth: shoveling a plant refunds 50% sun cost
+		BETA_OPT_GLOVE = 1u << 15, // glove: press G over a plant to relocate it to an empty valid tile (5s CD)
+		BETA_HARD_MASK = 0xFFFFu
 	};
 
 	bool							HasBetaHardFlag(uint32_t theFlag) const { return mIsBetaMode && (mBetaHardFlags & theFlag) != 0; }

@@ -205,7 +205,7 @@ public:
 
 		const int aMode = mOwner->GetCurrentRuleMode();
 		int aHardCount = 0;
-		for (int i = 0; i < 14; ++i)
+		for (int i = 0; i < 16; ++i)
 		{
 			if ((mOwner->mApp->mBetaHardFlags & (1u << i)) != 0)
 				++aHardCount;
@@ -257,7 +257,7 @@ public:
 	Sexy::Rect mDoneRect;
 
 	static constexpr int kModeCount = 4;
-	static constexpr int kHardCount = 14;
+	static constexpr int kHardCount = 16;
 	static constexpr int kLeftRows = 8; // HardA..HardH
 	static constexpr int kHardTopY = 214;
 	static constexpr int kHardRowH = 33;
@@ -306,6 +306,8 @@ public:
 			LawnApp::BETA_OPT_LAZY,
 			LawnApp::BETA_OPT_FAST,
 			LawnApp::BETA_OPT_VALUE,
+			LawnApp::BETA_OPT_WORTH,
+			LawnApp::BETA_OPT_GLOVE,
 			LawnApp::BETA_OPT_EXMODE,
 			LawnApp::BETA_HARD_EX
 		};
@@ -317,7 +319,7 @@ public:
 		if (theIdx < kLeftRows)
 			return Rect(mPanelRect.mX + 18, kHardTopY + theIdx * kHardRowH, 298, kHardRowH);
 		int aRightRow = theIdx - kLeftRows;
-		return Rect(mPanelRect.mX + 324, kHardTopY + aRightRow * 43, 294, 41);
+		return Rect(mPanelRect.mX + 324, kHardTopY + aRightRow * kHardRowH, 294, kHardRowH);
 	}
 
 	int HitTestMode(int x, int y) const
@@ -620,6 +622,8 @@ public:
 			"Lazy  自动收集阳光与金币",
 			"Fast  战斗全局 2× 加速",
 			"Value  杀怪 35% 掉落阳光",
+			"Worth  阳光铲 (铲除返 50%)",
+			"Glove  手套移位 (悬停按 G 键)",
 			"EXmode  进阶EX (血速+ / 冷却-)",
 			"HardEX  极限精英 (早混+波点×1.35)"
 		};
@@ -636,6 +640,8 @@ public:
 			"Lazy  Auto-Collect Sun/Coins",
 			"Fast  2x Combat Speed",
 			"Value  Kills Drop Sun (35%)",
+			"Worth  Sun Shovel (50% Refund)",
+			"Glove  Move Plant (Hover + G)",
 			"EXmode  EX Stats & Faster CD",
 			"HardEX  Elite Mix & 1.35x Waves"
 		};
