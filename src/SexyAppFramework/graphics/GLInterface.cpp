@@ -312,6 +312,33 @@ static std::unique_ptr<ImageLib::Image> TryLoadHd2xImage(const MemoryImage* theI
 		}
 	}
 
+	// 1b) Isolated DLC 2x reanim override (hd2x_mods/dlc/reanim/<file> -> hd2x_mods/dlc/reanim_2x/<file>)
+	{
+		constexpr std::string_view kDlcReanimPrefix = "hd2x_mods/dlc/reanim/";
+		const auto& dlcIndex = GetHd2xModIndex(baseDir, "dlc");
+		if (!dlcIndex.empty())
+		{
+			for (const auto& relCand : relCandidates)
+			{
+				const std::string lowerRel = ToLowerAscii(relCand);
+				if (lowerRel.rfind(kDlcReanimPrefix, 0) == 0)
+				{
+					const std::string key2x = "reanim_2x/" + lowerRel.substr(kDlcReanimPrefix.size());
+					auto it = dlcIndex.find(key2x);
+					if (it == dlcIndex.end())
+						continue;
+					const std::string candU8 = Sexy::PathToU8(it->second);
+					std::unique_ptr<ImageLib::Image> img(ImageLib::GetImage(candU8, false));
+					if (img && img->GetWidth() == expectedW && img->GetHeight() == expectedH && img->GetBits() != nullptr)
+					{
+						Sexy::LogInfoLn("[hd2x_mods/dlc/reanim_2x] loaded {} ({}x{} -> {}x{})", rel, theImage->mWidth, theImage->mHeight, expectedW, expectedH);
+						return img;
+					}
+				}
+			}
+		}
+	}
+
 	// 2) Fall back to pure base hd2x/ directory
 	for (const auto& relCand : relCandidates)
 	{

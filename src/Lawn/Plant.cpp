@@ -2650,6 +2650,13 @@ void Plant::UpdateAbilities()
 			if (mBoard && mPlantCol + 1 < MAX_GRID_SIZE_X)
 			{
 				Plant* aTarget = mBoard->GetTopPlantAt(mPlantCol + 1, mRow, PlantPriority::TOPPLANT_EATING_ORDER);
+				if (aTarget && aTarget != this && aTarget->mPlantHealth >= aTarget->mPlantMaxHealth)
+				{
+					// If outer Pumpkin is full HP, pierce through to heal the damaged plant inside it
+					Plant* aInner = mBoard->GetTopPlantAt(mPlantCol + 1, mRow, PlantPriority::TOPPLANT_ONLY_NORMAL_POSITION);
+					if (aInner && aInner != this && aInner->mPlantHealth < aInner->mPlantMaxHealth)
+						aTarget = aInner;
+				}
 				if (aTarget && aTarget != this && aTarget->mPlantHealth < aTarget->mPlantMaxHealth)
 				{
 					aTarget->mPlantHealth = std::min(aTarget->mPlantMaxHealth, aTarget->mPlantHealth + 800);
@@ -3009,7 +3016,8 @@ Reanimation* Plant::AttachBlinkAnim(Reanimation* theReanimBody)
 	const char* aTrackToAttach = nullptr;
 
 	if (mSeedType == SeedType::SEED_WALLNUT || mSeedType == SeedType::SEED_TALLNUT ||
-		mSeedType == SeedType::SEED_EXPLODE_O_NUT || mSeedType == SeedType::SEED_GIANT_WALLNUT)
+		mSeedType == SeedType::SEED_EXPLODE_O_NUT || mSeedType == SeedType::SEED_GIANT_WALLNUT ||
+		mSeedType == SeedType::SEED_DLC_ICENUT)
 	{
 		int aHit = Rand(10);
 		if (aHit < 1 && theReanimBody->TrackExists("anim_blink_twitch"))
@@ -3148,7 +3156,8 @@ void Plant::DoBlink()
 		return;
 
 	if (mSeedType == SeedType::SEED_WALLNUT || mSeedType == SeedType::SEED_TALLNUT ||
-		mSeedType == SeedType::SEED_EXPLODE_O_NUT || mSeedType == SeedType::SEED_GIANT_WALLNUT)
+		mSeedType == SeedType::SEED_EXPLODE_O_NUT || mSeedType == SeedType::SEED_GIANT_WALLNUT ||
+		mSeedType == SeedType::SEED_DLC_ICENUT)
 	{
 		mBlinkCountdown = 1000 + Rand(1000);
 	}
@@ -3220,6 +3229,28 @@ void Plant::AnimateNuts()
 		aCracked1 = IMAGE_REANIM_TALLNUT_CRACKED1;
 		aCracked2 = IMAGE_REANIM_TALLNUT_CRACKED2;
 		aTrackToOverride = "anim_idle";
+	}
+	else if (mSeedType == SeedType::SEED_DLC_ICENUT)
+	{
+		aCracked1 = (Image*)mApp->mResourceManager->LoadImage("IMAGE_REANIM_ICENUT_CRACKED1");
+		if (!aCracked1)
+		{
+			SharedImageRef aRef1 = mApp->GetSharedImage("hd2x_mods/dlc/reanim/Icenut_cracked1");
+			aCracked1 = (Image*)aRef1;
+			if (aCracked1)
+				PvzpAddImageToMap(&aRef1, "IMAGE_REANIM_ICENUT_CRACKED1");
+		}
+		aCracked2 = (Image*)mApp->mResourceManager->LoadImage("IMAGE_REANIM_ICENUT_CRACKED2");
+		if (!aCracked2)
+		{
+			SharedImageRef aRef2 = mApp->GetSharedImage("hd2x_mods/dlc/reanim/Icenut_cracked2");
+			aCracked2 = (Image*)aRef2;
+			if (aCracked2)
+				PvzpAddImageToMap(&aRef2, "IMAGE_REANIM_ICENUT_CRACKED2");
+		}
+		if (!aCracked1 || !aCracked2)
+			return;
+		aTrackToOverride = "anim_face";
 	}
 	else return;
 
@@ -3564,7 +3595,7 @@ void Plant::Animate()
 		return;
 	}
 
-	if (mSeedType == SeedType::SEED_WALLNUT || mSeedType == SeedType::SEED_TALLNUT)
+	if (mSeedType == SeedType::SEED_WALLNUT || mSeedType == SeedType::SEED_TALLNUT || mSeedType == SeedType::SEED_DLC_ICENUT)
 	{
 		AnimateNuts();
 	}

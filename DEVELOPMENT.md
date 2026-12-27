@@ -43,7 +43,7 @@
 | `hd2x/data/` | `17` | `37.56 MiB` | `2×` 矢量重绘艺术字图集（切英文时改名暂存至 `hd2x/data_zh/`） |
 | `hd2x_mods/beta/` | `15` | `0.65 MiB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载） |
 | `hd2x_mods/expansion/` | `8` | `0.36 MiB` | **扩展关卡包缩略图隔离层**（`thumbs/25..32`） |
-| `hd2x_mods/dlc/` | `61` | `12.6 MiB` | **DLC 独立隔离层**（5 张 `2800×1200` 背景、6 张缩略图 `33..38`、5 首独立 OGG 配乐、3 种新植物 `.reanim` 与 `1×` 部件） |
+| `hd2x_mods/dlc/` | `103` | `13.4 MiB` | **DLC 独立隔离层**（5 张 `2800×1200` 背景、6 张缩略图 `33..38`、5 首独立 OGG 配乐、3 种新植物 `.reanim` + `1×` 部件与 `reanim_2x/` 42 张 `2×` 超分覆写） |
 | `fonts/` | `6` | `16.4 MiB` | 4 套开源 OFL 中文字体（`ZCOOLKuaiLe-Regular.ttf` 默认、`LXGWMarkerGothic-Regular.ttf` 缺字兜底、`ChillRound-Bold.otf` 同时作为金币/价签数字体、`fusion-pixel-12px-zh_hans.ttf`）+ `pico_num.ttf`（卡片与阳光框像素数字） |
 | `lang/en/` & `lang/zh/` | `44` / `2` | `0.86` / `0.14 MiB` | **零重复双语差异包**（`lang/zh/` 仅存 2 个文本文件，不重复拷贝 `data/`） |
 
@@ -125,7 +125,7 @@
     - `GAMEMODE_CHALLENGE_BOBSLED_EXTREME`（冰河雪橇极限，40 波，泳池 4 路永久冰道 + 冰车/雪橇/海豚/巨人，`31_bobsled_extreme.png`）；
     - `GAMEMODE_CHALLENGE_AIR_RAID_EXTREME`（气球大空袭强化，30 波，浓雾 + 气球/蹦极/梯子/小丑，`32_air_raid_extreme.png`）；
     - `GAMEMODE_CHALLENGE_DLC_FOREST` / `DLC_SNOWY_FOREST` / `DLC_HALLOWEEN` / `DLC_ALLPOOL` / `DLC_HIGHGROUND`（5 张隔离于 `hd2x_mods/dlc/` 的 `2800×1200` 2× 地图关，各 30 波，配 5 首独立 OGG 配乐，缩略图 `33..37`；全泳池预放 3 睡莲 + 6 泳池清洁车，夜间高台原生 `GRIDSQUARE_HIGH_GROUND` + 开局提示）；
-    - `GAMEMODE_CHALLENGE_DLC_SHOWCASE`（新植物试炼，30 波传送带，首发 3 种 DLC 植物：火焰豌豆射手 / 寒冰坚果 / 回血芦荟，反编译 `.reanim` + 1× 部件隔离于 `hd2x_mods/dlc/reanim/`，缩略图 `38_dlc_showcase.png`）。
+    - `GAMEMODE_CHALLENGE_DLC_SHOWCASE`（新植物试炼，30 波传送带，首发 3 种 DLC 植物：火焰豌豆射手 / 寒冰坚果含裂纹与眨眼 / 回血芦荟可穿透满血南瓜壳治疗内部植物，反编译 `.reanim` + `1×` 部件与 `reanim_2x/` 42 张 `2×` 超分覆写全量隔离于 `hd2x_mods/dlc/`，缩略图 `38_dlc_showcase.png`）。
 
 ---
 
@@ -154,5 +154,5 @@ Copy-Item -Force "D:\离线游戏\PvZ-Portable-HD-build\pvz-portable.exe" "D:\�
 4. **本地备份文件清理（非阻断）**：`fonts/pico_num_sharp_backup.ttf` 与已退役的 `fonts/ui_num.ttf`（现已由 `ChillRound-Bold.otf` 接管 `gUiNumFallback`）仅作本地备份保留，对外打包时可剔除。
 5. **后续可选方向**：
    - 将其他高频小 UI（如主界面花瓶、图鉴底板）按 `vtracer` 方案 B 进一步矢量化统一画风；
-   - 为 `hd2x_mods/dlc/reanim/` 的 3 种 DLC 新植物补齐 `hd2x` 2× 超分覆写部件、冰坚果裂纹状态与眨眼轨道，或继续扩充其余 DLC 专属植物/僵尸；
+   - 视需要基于 `hd2x_mods/dlc/` 独立隔离架构继续扩充其余 DLC 专属植物/僵尸；
    - 补齐 `hd2x/images` 中英双语贴图切换。
