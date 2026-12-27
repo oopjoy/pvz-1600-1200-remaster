@@ -1919,11 +1919,11 @@ void Board::StartLevel()
 
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL)
 	{
-		// Pre-place 3 starter Lily Pads so players are never softlocked even without bringing Lily Pad
-		for (int aRow = 1; aRow <= 3; aRow++)
+		// Pre-place 6 starter Lily Pads (column 0, all 6 lanes) so players have a foothold on every lane
+		for (int aRow = 0; aRow < 6; aRow++)
 		{
-			if (!GetTopPlantAt(1, aRow, PlantPriority::TOPPLANT_ANY))
-				NewPlant(1, aRow, SeedType::SEED_LILYPAD, SeedType::SEED_NONE);
+			if (!GetTopPlantAt(0, aRow, PlantPriority::TOPPLANT_ANY))
+				NewPlant(0, aRow, SeedType::SEED_LILYPAD, SeedType::SEED_NONE);
 		}
 	}
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND)
@@ -4321,12 +4321,13 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 		if (aPlantOnLawn.mUnderPlant)
 		{
 			aPlantOnLawn.mUnderPlant->Die();
+			mSkipNextRandomMorph = true;
 		}
 		if (aNormalPlant)
 		{
 			aNormalPlant->Die();
+			mSkipNextRandomMorph = true;
 		}
-		mSkipNextRandomMorph = true;
 	}
 
 	if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE)
@@ -4900,15 +4901,21 @@ void Board::MouseDown(int x, int y, int theClickCount)
 		{
 			const int aGridX = PixelToGridX(x, y);
 			const int aGridY = PixelToGridY(x, y);
-			PlantsOnLawn aDstLawn;
-			if (aGridX >= 0 && aGridX < MAX_GRID_SIZE_X && aGridY >= 0 && aGridY < MAX_GRID_SIZE_Y)
+			const bool aInGrid = (aGridX >= 0 && aGridX < MAX_GRID_SIZE_X && aGridY >= 0 && aGridY < MAX_GRID_SIZE_Y);
+			PlantsOnLawn aDstLawn{};
+			if (aInGrid)
 				GetPlantsOnLawn(aGridX, aGridY, &aDstLawn);
 			const SeedType aTerrainCheckSeed = Plant::IsUpgrade(aMovePlant->mSeedType)
 				? (aMovePlant->mSeedType == SeedType::SEED_CATTAIL ? SeedType::SEED_LILYPAD : SeedType::SEED_PEASHOOTER)
 				: aMovePlant->mSeedType;
-			if (aGridX >= 0 && aGridX < MAX_GRID_SIZE_X && aGridY >= 0 && aGridY < MAX_GRID_SIZE_Y &&
+			const bool aSpikerockBlocked = aInGrid && (aMovePlant->mSeedType == SeedType::SEED_SPIKEROCK) &&
+				(aDstLawn.mUnderPlant != nullptr ||
+				 mGridSquareType[aGridX][aGridY] == GridSquareType::GRIDSQUARE_POOL ||
+				 StageHasRoof());
+			if (aInGrid &&
 				(aGridX != aMovePlant->mPlantCol || aGridY != aMovePlant->mRow) &&
 				aDstLawn.mNormalPlant == nullptr &&
+				!aSpikerockBlocked &&
 				(aMovePlant->mSeedType != SeedType::SEED_CATTAIL || aDstLawn.mUnderPlant == nullptr) &&
 				CanPlantAt(aGridX, aGridY, aTerrainCheckSeed) == PlantingReason::PLANTING_OK)
 			{
@@ -9499,6 +9506,7 @@ bool Board::StageHasFog()
 		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
 		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
 		!mApp->IsSquirrelLevel() && !mApp->IsArtChallenge() &&
+		!(mApp->mGameMode >= GameMode::GAMEMODE_CHALLENGE_DLC_FOREST && mApp->mGameMode <= GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET) &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
 		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM)

@@ -503,7 +503,7 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 		{
 		case SeedType::SEED_DLC_FIREPEA:
 			aDescriptionName = aZhDlc
-				? "发射灼热的火焰豌豆，命中目标造成双倍伤害并对周围僵尸产生溅射。\n\n{KEYWORD}伤害：{STAT}中等（40 + 溅射）\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				? "发射灼热的火焰豌豆，命中目标造成双倍伤害并对周围僵尸产生溅射。\n\n{KEYWORD}伤害：{STAT}重（40 + 溅射）\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
 				: "Shoots flaming peas dealing double damage with splash around the target.\n\n{KEYWORD}Damage: {STAT}Heavy (40 + splash)\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
 			break;
 		case SeedType::SEED_DLC_ICENUT:
@@ -524,12 +524,12 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 		case SeedType::SEED_DLC_ICYFUME:
 			aDescriptionName = aZhDlc
 				? "全天候无需咖啡豆，喷射穿透护盾的极寒冻雾，对前方大片僵尸造成伤害并减速。\n\n{KEYWORD}伤害：{STAT}穿透 25 + 群体减速\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
-				: "Awake day and night, spraying piercing frost fumes that chill and damage all zombies ahead.\n\n{KEYWORD}Damage: {STAT}25 Pierce + Chill\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+				: "Awake day and night, spraying piercing frost fumes that chill and damage all zombies within range ahead.\n\n{KEYWORD}Damage: {STAT}25 Pierce + Chill\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
 			break;
 		case SeedType::SEED_DLC_CHILLYPEPPER:
 			aDescriptionName = aZhDlc
 				? "瞬间引爆整行极寒冲击波，重创整行僵尸并清除梯子，冻结幸存目标同时减速上下邻行。\n\n{KEYWORD}伤害：{STAT}1200 + 整行冻结 + 邻行减速\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
-				: "Unleashes an instant lane-wide frost blast dealing 1200 dmg, freezing survivors and chilling adjacent rows.\n\n{KEYWORD}Damage: {STAT}1200 + Freeze + Adj. Chill\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+				: "Unleashes an instant lane-wide frost blast dealing 1200 dmg, clearing ladders, freezing survivors and chilling adjacent rows.\n\n{KEYWORD}Damage: {STAT}1200 + Freeze + Adj. Chill\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
 			break;
 		case SeedType::SEED_DLC_BONKCHOY:
 			aDescriptionName = aZhDlc
@@ -561,7 +561,7 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 		std::string aRechargeStr = PvzpReplaceString(
 			"{KEYWORD}{WAIT_TIME}: {STAT}{WAIT_TIME_LENGTH}",
 			"{WAIT_TIME_LENGTH}",
-			aPlantDef.mRefreshTime <= 1500 ? "[WAIT_TIME_SHORT]" : aPlantDef.mRefreshTime == 3000 ? "[WAIT_TIME_LONG]" : "[WAIT_TIME_VERY_LONG]"
+			aPlantDef.mRefreshTime < 1500 ? "[WAIT_TIME_SHORT]" : aPlantDef.mRefreshTime <= 3000 ? "[WAIT_TIME_LONG]" : "[WAIT_TIME_VERY_LONG]"
 		);
 		aRechargeStr = PvzpReplaceString(aRechargeStr, "{WAIT_TIME}", "[WAIT_TIME]");
 		PvzpDrawStringWrapped(g, aRechargeStr, Rect(600, 520, 139, 50), Sexy::FONT_BRIANNETOD12, Color(40, 50, 90), DS_ALIGN_RIGHT);
@@ -713,7 +713,7 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 		{
 			aDescription = aIsZhZ
 				? "手持重斧的森林壮汉，血厚甲实，挥斧砍伐植物造成双倍啃咬伤害。\n\n{KEYWORD}韧性：{STAT}高（550 护具 + 700 本体）\n{KEYWORD}特性：{STAT}双倍重斧伤害"
-				: "A sturdy forest brute wielding a heavy axe that chops plants at double speed.\n\n{KEYWORD}Toughness: {STAT}High (550 Hat + 700)\n{KEYWORD}Trait: {STAT}2x axe bite damage";
+				: "A sturdy forest brute wielding a heavy axe that chops plants for double damage.\n\n{KEYWORD}Toughness: {STAT}High (550 Armor + 700)\n{KEYWORD}Trait: {STAT}2x axe bite damage";
 		}
 		else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_SKELETON)
 		{

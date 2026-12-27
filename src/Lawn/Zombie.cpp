@@ -115,7 +115,7 @@ constinit const ZombieDefinition gZombieDefs[NUM_ZOMBIE_TYPES] = {
 	{ .mZombieType = ZOMBIE_TALLNUT_HEAD, .mReanimationType = REANIM_ZOMBIE, .mZombieValue = 4, .mStartingLevel = 99, .mFirstAllowedWave = 10, .mPickWeight = 2000, .mZombieName = "ZOMBIE" },
 	{ .mZombieType = ZOMBIE_REDEYE_GARGANTUAR, .mReanimationType = REANIM_GARGANTUAR, .mZombieValue = 10, .mStartingLevel = 48, .mFirstAllowedWave = 15, .mPickWeight = 6000, .mZombieName = "REDEYED_GARGANTUAR" },
 	{ .mZombieType = ZOMBIE_DLC_KNIGHT, .mReanimationType = REANIM_DLC_ZOMBIE_KNIGHT, .mZombieValue = 6, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1800, .mZombieName = "DLC_KNIGHT_ZOMBIE" },
-	{ .mZombieType = ZOMBIE_DLC_VAMPIRE, .mReanimationType = REANIM_DLC_ZOMBIE_VAMPIRE, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 4, .mPickWeight = 1800, .mZombieName = "DLC_VAMPIRE_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_VAMPIRE, .mReanimationType = REANIM_DLC_ZOMBIE_VAMPIRE, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 6, .mPickWeight = 1800, .mZombieName = "DLC_VAMPIRE_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_LUMBERJACK, .mReanimationType = REANIM_DLC_ZOMBIE_LUMBERJACK, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 4, .mPickWeight = 2000, .mZombieName = "DLC_LUMBERJACK_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_SKELETON, .mReanimationType = REANIM_DLC_ZOMBIE_SKELETON, .mZombieValue = 2, .mStartingLevel = 1, .mFirstAllowedWave = 2, .mPickWeight = 2600, .mZombieName = "DLC_SKELETON_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_GIGAFOOTBALL, .mReanimationType = REANIM_DLC_ZOMBIE_GIGAFOOTBALL, .mZombieValue = 9, .mStartingLevel = 1, .mFirstAllowedWave = 8, .mPickWeight = 1200, .mZombieName = "DLC_GIGAFOOTBALL_ZOMBIE" },
@@ -3701,6 +3701,7 @@ void Zombie::SetupReanimForLostHead()
 	{
 		ReanimShowPrefix("Zombie_knight_helmet", RENDER_GROUP_HIDDEN);
 		ReanimShowPrefix("Zombie_knight_visor", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("Zombie_knight_visor_open", RENDER_GROUP_HIDDEN);
 	}
 }
 
@@ -3736,7 +3737,11 @@ void Zombie::DropHead(unsigned int theDamageFlags)
 	float aPosY = mPosY + aDrawPos.mImageOffsetY + aDrawPos.mHeadY + aDrawPos.mBodyY + 21.0f;
 	if (mBodyReanimID != ReanimationID::REANIMATIONID_NULL)
 	{
-		GetTrackPosition("anim_head1", aPosX, aPosY);
+		Reanimation* aHeadReanim = mApp->ReanimationTryToGet(mBodyReanimID);
+		if (aHeadReanim && aHeadReanim->TrackExists("anim_head1"))
+			GetTrackPosition("anim_head1", aPosX, aPosY);
+		else if (aHeadReanim && aHeadReanim->TrackExists("Zombie_knight_helmet"))
+			GetTrackPosition("Zombie_knight_helmet", aPosX, aPosY);
 	}
 
 	ParticleEffect aEffect = ParticleEffect::PARTICLE_ZOMBIE_HEAD;
@@ -6467,7 +6472,11 @@ void Zombie::DrawButter(Graphics* g, const ZombieDrawPosition& theDrawPos)
 	}
 	else if (mBodyReanimID != ReanimationID::REANIMATIONID_NULL)
 	{
-		GetTrackPosition("anim_head1", aOffsetX, aOffsetY);
+		Reanimation* aButterReanim = mApp->ReanimationTryToGet(mBodyReanimID);
+		if (aButterReanim && aButterReanim->TrackExists("anim_head1"))
+			GetTrackPosition("anim_head1", aOffsetX, aOffsetY);
+		else if (aButterReanim && aButterReanim->TrackExists("Zombie_knight_helmet"))
+			GetTrackPosition("Zombie_knight_helmet", aOffsetX, aOffsetY);
 	}
 	aOffsetX -= mPosX + 29.0f;
 	aOffsetY -= mPosY + 36.0f;
@@ -7372,7 +7381,7 @@ void Zombie::EatPlant(Plant* thePlant)
 	}
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_VAMPIRE && !IsDeadOrDying())
 	{
-		mBodyHealth = std::min(mBodyMaxHealth, mBodyHealth + 6);
+		mBodyHealth = std::min(mBodyMaxHealth, mBodyHealth + 4);
 	}
 	if (mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD && !mApp->IsIZombieLevel())
 	{
@@ -8060,15 +8069,34 @@ void Zombie::DropHelm(unsigned int theDamageFlags)
 	Reanimation* aHelmReanim = mApp->ReanimationTryToGet(mBodyReanimID);
 	if (mZombieType == ZombieType::ZOMBIE_DLC_KNIGHT)
 	{
+		if (aHelmReanim && aHelmReanim->TrackExists("Zombie_knight_helmet"))
+			GetTrackPosition("Zombie_knight_helmet", aPosX, aPosY);
 		ReanimShowPrefix("Zombie_knight_helmet", RENDER_GROUP_HIDDEN);
 		ReanimShowPrefix("Zombie_knight_visor", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("Zombie_knight_visor_open", RENDER_GROUP_HIDDEN);
 		aEffect = ParticleEffect::PARTICLE_ZOMBIE_PAIL;
 	}
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
 	{
-		ReanimShowPrefix("Zombie_lumberjack_hat", RENDER_GROUP_HIDDEN);
+		if (aHelmReanim && aHelmReanim->mDefinition)
+		{
+			int aHeadTrackSeen = 0;
+			for (int aTrackIdx = 0; aTrackIdx < aHelmReanim->mDefinition->mTracks.count; ++aTrackIdx)
+			{
+				const char* aTrackName = aHelmReanim->mDefinition->mTracks.tracks[aTrackIdx].mName;
+				if (aTrackName && Sexy::StrEqualsIgnoreCase(aTrackName, "anim_head1"))
+				{
+					++aHeadTrackSeen;
+					if (aHeadTrackSeen == 2)
+					{
+						aHelmReanim->mTrackInstances[aTrackIdx].mRenderGroup = RENDER_GROUP_HIDDEN;
+						break;
+					}
+				}
+			}
+		}
 		ReanimShowPrefix("Zombie_lumberjack_hood", RENDER_GROUP_HIDDEN);
-		aEffect = ParticleEffect::PARTICLE_ZOMBIE_TRAFFIC_CONE;
+		aEffect = ParticleEffect::PARTICLE_NONE;
 	}
 	else if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE)
 	{

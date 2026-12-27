@@ -93,7 +93,7 @@ SeedChooserScreen::SeedChooserScreen()
 	mRandomButton->SetFont(Sexy::FONT_BRIANNETOD12);
 	mRandomButton->SetLabelColor(Color(255, 240, 0));
 	mRandomButton->SetLabelHiliteColor(Color(200, 200, 255));
-	mRandomButton->Resize(332, 546, 100, 30);
+	mRandomButton->Resize(332, 526, 100, 26);
 	if (!mApp->mCheatKeys)
 	{
 		mRandomButton->mBtnNoDraw = true;

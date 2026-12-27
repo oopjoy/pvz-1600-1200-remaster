@@ -323,7 +323,15 @@ void LawnMower::Draw(Graphics* g)
 
 	Graphics aMowerGraphics(*g);
 	aMowerGraphics.mTransX += mPosX + 6.0f;
-	aMowerGraphics.mTransY += mPosY - mAltitude;
+	float aHighGroundLift = 0.0f;
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND && mPosX >= 0.0f)
+	{
+		int aMowerCol = mBoard->PixelToGridXKeepOnBoard(static_cast<int>(mPosX) + 25, static_cast<int>(mPosY) + 40);
+		if (aMowerCol >= 0 && aMowerCol < MAX_GRID_SIZE_X && mRow >= 0 && mRow < MAX_GRID_SIZE_Y &&
+			mBoard->mGridSquareType[aMowerCol][mRow] == GridSquareType::GRIDSQUARE_HIGH_GROUND)
+			aHighGroundLift = static_cast<float>(HIGH_GROUND_HEIGHT);
+	}
+	aMowerGraphics.mTransY += mPosY - mAltitude - aHighGroundLift;
 	if (mMowerType == LawnMowerType::LAWNMOWER_POOL)
 	{
 		if (mMowerState == LawnMowerState::MOWER_TRIGGERED)

@@ -928,6 +928,22 @@ bool Plant::FindStarFruitTarget()
 		if (aZombie->mDead)
 			continue;
 		Rect aZombieRect = aZombie->GetZombieRect();
+		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND && !IsOnHighGround() &&
+			!aZombie->IsFlying() &&
+			mSeedType != SeedType::SEED_CABBAGEPULT && mSeedType != SeedType::SEED_KERNELPULT &&
+			mSeedType != SeedType::SEED_MELONPULT && mSeedType != SeedType::SEED_WINTERMELON &&
+			mSeedType != SeedType::SEED_CATTAIL && mSeedType != SeedType::SEED_GLOOMSHROOM &&
+			mSeedType != SeedType::SEED_CHOMPER && mSeedType != SeedType::SEED_SQUASH &&
+			mSeedType != SeedType::SEED_POTATOMINE && mSeedType != SeedType::SEED_TANGLEKELP &&
+			mSeedType != SeedType::SEED_DLC_BONKCHOY)
+		{
+			int aZombieCol = mBoard->PixelToGridXKeepOnBoard(static_cast<int>(aZombie->mPosX) + 40, static_cast<int>(aZombie->mPosY) + 40);
+			if (aZombieCol >= 0 && aZombieCol < MAX_GRID_SIZE_X &&
+				aZombie->mRow >= 0 && aZombie->mRow < MAX_GRID_SIZE_Y &&
+				mBoard->mGridSquareType[aZombieCol][aZombie->mRow] == GridSquareType::GRIDSQUARE_HIGH_GROUND)
+				continue;
+		}
+
 		if (aZombie->EffectedByDamage(aDamageRangeFlags))
 		{
 			if (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS && mPlantCol >= 5)
@@ -1976,9 +1992,19 @@ void Plant::MagnetShroomAttactItem(Zombie* theZombie)
 
 		theZombie->mHelmHealth = 0;
 		theZombie->mHelmType = HelmType::HELMTYPE_NONE;
-		theZombie->GetTrackPosition("anim_bucket", aMagnetItem->mPosX, aMagnetItem->mPosY);
-		theZombie->ReanimShowPrefix("anim_bucket", RENDER_GROUP_HIDDEN);
-		theZombie->ReanimShowPrefix("anim_hair", RENDER_GROUP_NORMAL);
+		if (theZombie->mZombieType == ZombieType::ZOMBIE_DLC_KNIGHT)
+		{
+			theZombie->GetTrackPosition("Zombie_knight_helmet", aMagnetItem->mPosX, aMagnetItem->mPosY);
+			theZombie->ReanimShowPrefix("Zombie_knight_helmet", RENDER_GROUP_HIDDEN);
+			theZombie->ReanimShowPrefix("Zombie_knight_visor", RENDER_GROUP_HIDDEN);
+			theZombie->ReanimShowPrefix("Zombie_knight_visor_open", RENDER_GROUP_HIDDEN);
+		}
+		else
+		{
+			theZombie->GetTrackPosition("anim_bucket", aMagnetItem->mPosX, aMagnetItem->mPosY);
+			theZombie->ReanimShowPrefix("anim_bucket", RENDER_GROUP_HIDDEN);
+			theZombie->ReanimShowPrefix("anim_hair", RENDER_GROUP_NORMAL);
+		}
 
 		aMagnetItem->mPosX -= IMAGE_REANIM_ZOMBIE_BUCKET1->GetWidth() / 2;
 		aMagnetItem->mPosY -= IMAGE_REANIM_ZOMBIE_BUCKET1->GetHeight() / 2;
@@ -5278,6 +5304,22 @@ Zombie* Plant::FindTargetZombie(int theRow, PlantWeapon thePlantWeapon)
 			{
 				continue;
 			}
+		}
+
+		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND && !IsOnHighGround() &&
+			!aZombie->IsFlying() &&
+			mSeedType != SeedType::SEED_CABBAGEPULT && mSeedType != SeedType::SEED_KERNELPULT &&
+			mSeedType != SeedType::SEED_MELONPULT && mSeedType != SeedType::SEED_WINTERMELON &&
+			mSeedType != SeedType::SEED_CATTAIL && mSeedType != SeedType::SEED_GLOOMSHROOM &&
+			mSeedType != SeedType::SEED_CHOMPER && mSeedType != SeedType::SEED_SQUASH &&
+			mSeedType != SeedType::SEED_POTATOMINE && mSeedType != SeedType::SEED_TANGLEKELP &&
+			mSeedType != SeedType::SEED_DLC_BONKCHOY)
+		{
+			int aZombieCol = mBoard->PixelToGridXKeepOnBoard(static_cast<int>(aZombie->mPosX) + 40, static_cast<int>(aZombie->mPosY) + 40);
+			if (aZombieCol >= 0 && aZombieCol < MAX_GRID_SIZE_X &&
+				aZombie->mRow >= 0 && aZombie->mRow < MAX_GRID_SIZE_Y &&
+				mBoard->mGridSquareType[aZombieCol][aZombie->mRow] == GridSquareType::GRIDSQUARE_HIGH_GROUND)
+				continue;
 		}
 
 		if (aZombie->EffectedByDamage(aDamageRangeFlags))
