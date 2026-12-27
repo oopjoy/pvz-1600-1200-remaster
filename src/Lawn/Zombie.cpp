@@ -7281,7 +7281,7 @@ void Zombie::EatPlant(Plant* thePlant)
 
 	thePlant->mPlantHealth -= aEatDamage;
 	thePlant->mRecentlyEatenCountdown = 50;
-	if (thePlant->mSeedType == SeedType::SEED_DLC_ICENUT && !IsDeadOrDying())
+	if (thePlant->mSeedType == SeedType::SEED_DLC_ICENUT && !mApp->IsIZombieLevel() && !IsDeadOrDying())
 	{
 		ApplyChill(false);
 		TakeDamage(5, 0U);

@@ -44,7 +44,7 @@
 | `hd2x_mods/beta/` | `15` | `0.65 MiB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载） |
 | `hd2x_mods/expansion/` | `8` | `0.36 MiB` | **扩展关卡包缩略图隔离层**（`thumbs/25..32`） |
 | `hd2x_mods/dlc/` | `103` | `13.4 MiB` | **DLC 独立隔离层**（5 张 `2800×1200` 背景、6 张缩略图 `33..38`、5 首独立 OGG 配乐、3 种新植物 `.reanim` + `1×` 部件与 `reanim_2x/` 42 张 `2×` 超分覆写） |
-| `fonts/` | `6` | `16.4 MiB` | 4 套开源 OFL 中文字体（`ZCOOLKuaiLe-Regular.ttf` 默认、`LXGWMarkerGothic-Regular.ttf` 缺字兜底、`ChillRound-Bold.otf` 同时作为金币/价签数字体、`fusion-pixel-12px-zh_hans.ttf`）+ `pico_num.ttf`（卡片与阳光框像素数字） |
+| `fonts/` | `5` | `16.43 MiB` | 4 套开源 OFL 中文字体（`ZCOOLKuaiLe-Regular.ttf` 默认、`LXGWMarkerGothic-Regular.ttf` 缺字兜底、`ChillRound-Bold.otf` 同时作为金币/价签数字体、`fusion-pixel-12px-zh_hans.ttf`）+ `pico_num.ttf`（卡片与阳光框像素数字） |
 | `lang/en/` & `lang/zh/` | `44` / `2` | `0.86` / `0.14 MiB` | **零重复双语差异包**（`lang/zh/` 仅存 2 个文本文件，不重复拷贝 `data/`） |
 
 ---
@@ -151,8 +151,7 @@ Copy-Item -Force "D:\离线游戏\PvZ-Portable-HD-build\pvz-portable.exe" "D:\�
 1. **英文模式下的少量中文化贴图未分离**：切换至英文模式后，文本、XML 与字体均已正确切回英文，但少量直接替换在 `hd2x/images/` 的中文按钮贴图（如主界面墓碑、禅境花园商店按钮、`FlagMeterLevelProgress.png`、`Achievements_pedestal*.png`）目前仍显示中文；后续可像 `hd2x/data` 一样建立 `hd2x/images_zh` / `images_en` 差分切换。
 2. **仅剩 9 张未超分的 `images/` 活跃图**：8 张手写信黑色文字遮罩（`ZombieNoteBlack1~4` 等，原样比 AI 超分更清晰）+ 1 张基本不使用的 `selector_morewaystoplay_background.png`；其余 233 张为未启用的 `zombatar_*` / `quickplay_*`。
 3. **Beta 版与社区原版差异**：当前 Beta 版实现了核心数值/机制体系、10 项双栏控制台（`HardA`–`HardG` + `SUN/Lazy/Fast`）与 15 张标志性换皮贴图，但尚未引入社区完整版中的所有专属新植物/新僵尸与特殊地图机制；后续可基于 `hd2x_mods/` 隔离架构继续扩充。
-4. **本地备份文件清理（非阻断）**：`fonts/pico_num_sharp_backup.ttf` 与已退役的 `fonts/ui_num.ttf`（现已由 `ChillRound-Bold.otf` 接管 `gUiNumFallback`）仅作本地备份保留，对外打包时可剔除。
-5. **后续可选方向**：
+4. **后续可选方向**：
    - 将其他高频小 UI（如主界面花瓶、图鉴底板）按 `vtracer` 方案 B 进一步矢量化统一画风；
    - 视需要基于 `hd2x_mods/dlc/` 独立隔离架构继续扩充其余 DLC 专属植物/僵尸；
    - 补齐 `hd2x/images` 中英双语贴图切换。

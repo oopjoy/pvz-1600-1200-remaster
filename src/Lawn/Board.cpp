@@ -1403,7 +1403,7 @@ void Board::InitZombieWaves()
 	{
 		mZombieCountDown = ZOMBIE_COUNTDOWN_FIRST_WAVE;
 		if (mApp->mIs95Mode &&
-			((mApp->IsAdventureMode() && mLevel > 1) || mApp->IsSurvivalMode()) &&
+			((mApp->IsAdventureMode() && (mLevel > 2 || (!mApp->IsFirstTimeAdventureMode() && mLevel > 1))) || mApp->IsSurvivalMode()) &&
 			!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
 			!mApp->IsScaryPotterLevel() && !mApp->IsIZombieLevel() && !mApp->IsSquirrelLevel())
 		{
