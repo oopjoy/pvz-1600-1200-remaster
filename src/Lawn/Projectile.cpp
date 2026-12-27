@@ -874,6 +874,8 @@ void Projectile::DoImpact(Zombie* theZombie)
 		if (mProjectileType == ProjectileType::PROJECTILE_FIREBALL && theZombie && !mIs95IceFire)
 		{
 			theZombie->RemoveColdEffects();
+			if (theZombie->mZombieType == ZombieType::ZOMBIE_DLC_ICEBLOCK && theZombie->mHelmHealth > 0)
+				theZombie->TakeDamage(40, 0U);
 		}
 
 		DoSplashDamage(theZombie);

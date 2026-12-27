@@ -132,7 +132,10 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE, .mChallengeIconIndex = 38, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 6, .mCol = 3, .mChallengeName = "DLC: 新植物试炼" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS, .mChallengeIconIndex = 39, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 6, .mCol = 4, .mChallengeName = "DLC: 森林极限试炼" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC, .mChallengeIconIndex = 40, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 0, .mChallengeName = "DLC: 万圣狂欢夜" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET, .mChallengeIconIndex = 41, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 1, .mChallengeName = "DLC: 暗黑橄榄球试炼" }
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET, .mChallengeIconIndex = 41, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 1, .mChallengeName = "DLC: 暗黑橄榄球试炼" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_FROST_FORTRESS, .mChallengeIconIndex = 42, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 2, .mChallengeName = "DLC: 冰封堡垒" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT, .mChallengeIconIndex = 43, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 3, .mChallengeName = "DLC: 幽灵惊魂夜" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_ALL_STARS, .mChallengeIconIndex = 44, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 4, .mChallengeName = "DLC: 全明星大决战" }
 };
 
 ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)

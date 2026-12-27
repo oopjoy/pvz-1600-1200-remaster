@@ -683,7 +683,9 @@ void Board::PickZombieWaves()
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET)
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FROST_FORTRESS ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT)
 			mNumWaves = 30;
 		else
 			mNumWaves = 40;
@@ -969,14 +971,17 @@ void Board::LoadBackgroundImages()
 	mCustomBackdropImage.reset();
 	const char* aDlcBgName = nullptr;
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS)
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALL_STARS)
 		aDlcBgName = "dlc_forest.jpg";
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
 			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
-			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET)
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FROST_FORTRESS)
 		aDlcBgName = "dlc_snowy_forest.jpg";
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN ||
-			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC)
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT)
 		aDlcBgName = "dlc_halloween.jpg";
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL)
 		aDlcBgName = "dlc_allpool.jpg";
@@ -1010,11 +1015,14 @@ void Board::LoadBackgroundImages()
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_LUMBERJACK, true);
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_SKELETON, true);
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_GIGAFOOTBALL, true);
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_ICEBLOCK, true);
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_PHANTOM, true);
 	}
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET)
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT)
 	{
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_FIREPEA);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_ICENUT);
@@ -1025,6 +1033,9 @@ void Board::LoadBackgroundImages()
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_BONKCHOY);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_GHOSTPEPPER);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_HURRIKALE);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_CHARDGUARD);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_PLASMAPEA);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_PEPPERPULT);
 	}
 }
 
@@ -1089,6 +1100,7 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_FOREST:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_ALL_STARS:
 		mBackground = BackgroundType::BACKGROUND_1_DAY;
 		break;
 
@@ -1108,6 +1120,8 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_FROST_FORTRESS:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT:
 	case GameMode::GAMEMODE_SCARY_POTTER_1:
 	case GameMode::GAMEMODE_SCARY_POTTER_2:
 	case GameMode::GAMEMODE_SCARY_POTTER_3:
@@ -1987,7 +2001,10 @@ bool Board::IsRandomExcludedLevel()
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS ||
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC ||
-		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET;
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_FROST_FORTRESS ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALL_STARS;
 }
 
 LawnMower* Board::GetBottomLawnMower()
@@ -3725,6 +3742,10 @@ void Board::UpdateToolTip(const HitResult* theHitResult)
 			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "骷髅僵尸" : "Skeleton Zombie";
 		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_GIGAFOOTBALL)
 			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "暗黑橄榄球僵尸" : "Giga-Football Zombie";
+		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_ICEBLOCK)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "冰块僵尸" : "Iceblock Zombie";
+		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_PHANTOM)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "幽灵僵尸" : "Phantom Zombie";
 		mToolTip->SetTitle(aZombieName);
 		if (mApp->CanShowAlmanac() && aZombie->mZombieType != ZombieType::ZOMBIE_REDEYE_GARGANTUAR)
 		{
@@ -9371,7 +9392,8 @@ bool Board::HasConveyorBeltSeedBank()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET;
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT;
 }
 
 int Board::GetNumSeedsInBank()
@@ -9457,6 +9479,7 @@ bool Board::StageHasGraveStones()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FROST_FORTRESS ||
 		mApp->IsLastStandLevel() ||
 		mApp->IsIZombieLevel() ||
 		mApp->IsScaryPotterLevel())
@@ -9506,7 +9529,7 @@ bool Board::StageHasFog()
 		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
 		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
 		!mApp->IsSquirrelLevel() && !mApp->IsArtChallenge() &&
-		!(mApp->mGameMode >= GameMode::GAMEMODE_CHALLENGE_DLC_FOREST && mApp->mGameMode <= GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET) &&
+		!(mApp->mGameMode >= GameMode::GAMEMODE_CHALLENGE_DLC_FOREST && mApp->mGameMode <= GameMode::GAMEMODE_CHALLENGE_DLC_ALL_STARS) &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
 		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM)

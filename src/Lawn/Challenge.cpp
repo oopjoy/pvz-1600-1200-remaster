@@ -1736,6 +1736,26 @@ void Challenge::UpdateConveyorBelt()
 		aSeedPickArray[8].mItem = SEED_DLC_CHILLYPEPPER;
 		aSeedPickArray[8].mWeight = 6;
 	}
+	else if (mApp->mGameMode == GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT)
+	{
+		aSeedPickCount = 8;
+		aSeedPickArray[0].mItem = SEED_DLC_CHARDGUARD;
+		aSeedPickArray[0].mWeight = 18;
+		aSeedPickArray[1].mItem = SEED_DLC_PLASMAPEA;
+		aSeedPickArray[1].mWeight = 16;
+		aSeedPickArray[2].mItem = SEED_DLC_PEPPERPULT;
+		aSeedPickArray[2].mWeight = 16;
+		aSeedPickArray[3].mItem = SEED_DLC_BONKCHOY;
+		aSeedPickArray[3].mWeight = 14;
+		aSeedPickArray[4].mItem = SEED_DLC_GHOSTPEPPER;
+		aSeedPickArray[4].mWeight = 12;
+		aSeedPickArray[5].mItem = SEED_DLC_HURRIKALE;
+		aSeedPickArray[5].mWeight = 8;
+		aSeedPickArray[6].mItem = SEED_DLC_ICENUT;
+		aSeedPickArray[6].mWeight = 8;
+		aSeedPickArray[7].mItem = SEED_DLC_ALOE;
+		aSeedPickArray[7].mWeight = 8;
+	}
 	else
 	{
 		PVZP_ASSERT(false);
@@ -2643,6 +2663,47 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_DLC_LUMBERJACK] = true;
 		aList[ZOMBIE_DLC_SKELETON] = true;
 		aList[ZOMBIE_DLC_GIGAFOOTBALL] = true;
+	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_FROST_FORTRESS)
+	{
+		aList[ZOMBIE_NORMAL] = true;
+		aList[ZOMBIE_TRAFFIC_CONE] = true;
+		aList[ZOMBIE_PAIL] = true;
+		aList[ZOMBIE_ZAMBONI] = true;
+		aList[ZOMBIE_BOBSLED] = true;
+		aList[ZOMBIE_GARGANTUAR] = true;
+		aList[ZOMBIE_DLC_ICEBLOCK] = true;
+		aList[ZOMBIE_DLC_KNIGHT] = true;
+		aList[ZOMBIE_DLC_LUMBERJACK] = true;
+		aList[ZOMBIE_DLC_GIGAFOOTBALL] = true;
+	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT)
+	{
+		aList[ZOMBIE_NORMAL] = true;
+		aList[ZOMBIE_TRAFFIC_CONE] = true;
+		aList[ZOMBIE_PAIL] = true;
+		aList[ZOMBIE_DANCER] = true;
+		aList[ZOMBIE_JACK_IN_THE_BOX] = true;
+		aList[ZOMBIE_GARGANTUAR] = true;
+		aList[ZOMBIE_DLC_PHANTOM] = true;
+		aList[ZOMBIE_DLC_SKELETON] = true;
+		aList[ZOMBIE_DLC_VAMPIRE] = true;
+		aList[ZOMBIE_DLC_KNIGHT] = true;
+	}
+	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_ALL_STARS)
+	{
+		aList[ZOMBIE_NORMAL] = true;
+		aList[ZOMBIE_TRAFFIC_CONE] = true;
+		aList[ZOMBIE_PAIL] = true;
+		aList[ZOMBIE_GARGANTUAR] = true;
+		aList[ZOMBIE_REDEYE_GARGANTUAR] = true;
+		aList[ZOMBIE_DLC_KNIGHT] = true;
+		aList[ZOMBIE_DLC_VAMPIRE] = true;
+		aList[ZOMBIE_DLC_LUMBERJACK] = true;
+		aList[ZOMBIE_DLC_SKELETON] = true;
+		aList[ZOMBIE_DLC_GIGAFOOTBALL] = true;
+		aList[ZOMBIE_DLC_ICEBLOCK] = true;
+		aList[ZOMBIE_DLC_PHANTOM] = true;
 	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_ALLPOOL)
 	{

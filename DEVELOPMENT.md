@@ -43,7 +43,7 @@
 | `hd2x/data/` | `17` | `37.56 MiB` | `2×` 矢量重绘艺术字图集（切英文时改名暂存至 `hd2x/data_zh/`） |
 | `hd2x_mods/beta/` | `15` | `0.65 MiB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载） |
 | `hd2x_mods/expansion/` | `8` | `0.36 MiB` | **扩展关卡包缩略图隔离层**（`thumbs/25..32`） |
-| `hd2x_mods/dlc/` | `514` | `19.76 MiB` | **DLC 独立隔离层**（5 张 `2800×1200` 背景、9 张缩略图 `33..41`、5 首独立 OGG 配乐、9 种新植物 + 5 种新僵尸 `.reanim` + `1×` 部件与 `reanim_2x/` 240 张 `2×` 超分覆写） |
+| `hd2x_mods/dlc/` | `678` | `23.12 MiB` | **DLC 独立隔离层**（5 张 `2800×1200` 背景、12 张缩略图 `33..44`、5 首独立 OGG 配乐、12 种新植物 + 7 种新僵尸 `.reanim` + `1×` 部件与 `reanim_2x/` 318 张 `2×` 超分覆写） |
 | `fonts/` | `5` | `16.43 MiB` | 4 套开源 OFL 中文字体（`ZCOOLKuaiLe-Regular.ttf` 默认、`LXGWMarkerGothic-Regular.ttf` 缺字兜底、`ChillRound-Bold.otf` 同时作为金币/价签数字体、`fusion-pixel-12px-zh_hans.ttf`）+ `pico_num.ttf`（卡片与阳光框像素数字） |
 | `lang/en/` & `lang/zh/` | `44` / `2` | `0.86` / `0.14 MiB` | **零重复双语差异包**（`lang/zh/` 仅存 2 个文本文件，不重复拷贝 `data/`） |
 
@@ -116,7 +116,7 @@
 - **现代 QoL 体验套件**：全局 `1×/2×/3×` 变速（局内 `Tab` 键循环 + 右上角标）、全局自动收阳光/金币（`Coin.cpp`）、卡片冷却秒数（`SeedPacket.cpp`）、僵尸血条与护甲条（`Zombie.cpp`）、**宽屏拓展视野 & 顶部独立 HUD 栏（`QOL_WIDE_HUD`，逻辑画幅 `1080×688`：左露 `140px` 房子台阶、右露 `140px` 马路、顶部 `88px` 专供卡槽/铲子/菜单/倍速标，完全不遮挡第 1 排植物与僵尸，控制台实时切换且持久化）**、冒险模式 `1-1`~`5-10` Quick-Play 任意选关（`LawnApp.cpp`，不破坏原冒险进度与中途存档）。
 - **新增独立附加关卡与扩展关卡包（独立素材隔离于 `hd2x_mods/expansion/thumbs/`）**：
   - Page 1 创意关：`GAMEMODE_CHALLENGE_BOWLING_ENDLESS`（坚果保龄球极限 40 波，`23_bowling_endless.png`）、`GAMEMODE_CHALLENGE_RANDOM_CONVEYOR`（随机传送带，允许紫卡升级植物直接种植，`24_random_conveyor.png`）；
-  - Page 2 扩展与 DLC 关卡包（`mRow = 4..7`，共 17 关，占第 2 页 20 格容量的第 1~4 行，隔离于 `hd2x_mods/expansion/thumbs/25..32` 与 `hd2x_mods/dlc/` 并经独立 QA 复核）：
+  - Page 2 扩展与 DLC 关卡包（`mRow = 4..7`，共 20 关，填满第 2 页全部 20 格，隔离于 `hd2x_mods/expansion/thumbs/25..32` 与 `hd2x_mods/dlc/` 并经独立 QA 复核）：
     - `GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS`（植物僵尸无尽，接入 `IsSurvivalMode/IsSurvivalEndless` 真无限轮回 + 递进 6 种植物僵尸 + 最高旗数记录，`25_zombotany_endless.png`）；
     - `GAMEMODE_CHALLENGE_NIGHT_ROOF`（黑夜屋顶，20 波，`BACKGROUND_6_BOSS` 月夜屋顶 + 3 列花盆，`26_night_roof.png`）；
     - `GAMEMODE_CHALLENGE_COLUMN_ENDLESS`（排山倒海极限，40 波，屋顶 8 列花盆全列种植传送带 + `MUSIC_TUNE_CONVEYER` + 第 20/30/40 波巨人潮，`27_column_endless.png`）；
@@ -125,7 +125,7 @@
     - `GAMEMODE_CHALLENGE_BOBSLED_EXTREME`（冰河雪橇极限，40 波，泳池 4 路永久冰道 + 冰车/雪橇/海豚/巨人，`31_bobsled_extreme.png`）；
     - `GAMEMODE_CHALLENGE_AIR_RAID_EXTREME`（气球大空袭强化，30 波，浓雾 + 气球/蹦极/梯子/小丑，`32_air_raid_extreme.png`）；
     - `GAMEMODE_CHALLENGE_DLC_FOREST` / `DLC_SNOWY_FOREST` / `DLC_HALLOWEEN` / `DLC_ALLPOOL` / `DLC_HIGHGROUND`（5 张隔离于 `hd2x_mods/dlc/` 的 `2800×1200` 2× 地图关，各 30 波，配 5 首独立 OGG 配乐，缩略图 `33..37`；全泳池预放 6 睡莲 + 6 泳池清洁车，夜间高台原生 `GRIDSQUARE_HIGH_GROUND` + 开局提示）；
-    - `GAMEMODE_CHALLENGE_DLC_SHOWCASE` / `DLC_ENDLESS` / `DLC_HALLOWEEN_HAVOC` / `DLC_GIGA_GAUNTLET`（新植物试炼 30 波、森林极限试炼 40 波、万圣狂欢夜 30 波、暗黑橄榄球试炼 30 波；实装 **9 种 `2×` 高清 DLC 植物**：火焰豌豆射手 / 寒冰坚果含裂纹与眨眼 / 回血芦荟穿透满血南瓜壳 / 电能豌豆射手穿透整行+邻行连锁电弧 / 寒冰大喷菇穿透减速 / 冰镇辣椒整行冰爆冻结+邻行减速 / **菜问前后高速近战连拳** / **幽灵辣椒免疫一切僵尸攻击与爆炸、持续作祟全范围目标含气球并最终 600 伤自爆** / **飓风甘蓝全行击退减速+吹散浓雾与气球**，均已接入**大图鉴 `DLC 植物 (9)`**与**选卡界面 `DLC 植物` 全图自由选卡标签**；另移植 **5 种 `2×` 高清 DLC 专属僵尸**：骑士僵尸 `2200` 铁盔 / 吸血鬼僵尸吸血回血 / 伐木工僵尸双阶段机制（`600` 原木盾 `anim_logwalk` 挡直线且防磁力菇，破木切换 `anim_axewalk` 提速冲锋 + `2×` 重斧伤害 + `anim_axedeath`） / **骷髅僵尸高速脆骨 `anim_crumble`/`anim_watercrumble` 碎骨死亡且陆地隐藏鸭子圈** / **暗黑橄榄球僵尸 `3200` 漆黑重盔高速冲锋**，全部 5 种已接入**大图鉴 `DLC 僵尸 (5)` 翻页**；全部 `.reanim` + `1×` 部件与 `reanim_2x/` 共 240 张 `2×` 超分覆写全量隔离于 `hd2x_mods/dlc/`，缩略图 `38..41`；特殊种子枚举 `SEED_BEGHOULED_BUTTON_SHUFFLE..SEED_ZOMBIE_IMP` 已永久固化至高位独立区间 `100..120` 并配 `SaveGame.cpp` 读档越界净化）。
+    - `GAMEMODE_CHALLENGE_DLC_SHOWCASE` / `DLC_ENDLESS` / `DLC_HALLOWEEN_HAVOC` / `DLC_GIGA_GAUNTLET` / `DLC_FROST_FORTRESS` / `DLC_PHANTOM_NIGHT` / `DLC_ALL_STARS`（新植物试炼 30 波、森林极限试炼 40 波、万圣狂欢夜 30 波、暗黑橄榄球试炼 30 波、冰封堡垒 30 波、幽灵惊魂夜 30 波、全明星大决战 40 波，填满 Limbo 第 2 页全部 20 格；实装 **12 种 `2×` 高清 DLC 植物**：火焰豌豆射手 / 寒冰坚果含裂纹与眨眼 / 回血芦荟穿透满血南瓜壳 / 电能豌豆射手穿透整行+邻行金黄电弧 / 寒冰大喷菇穿透减速 / 冰镇辣椒整行冰爆冻结+邻行减速 / 菜问前后高速近战连拳 / 幽灵辣椒免疫一切僵尸攻击与爆炸、持续作祟全范围目标含气球并最终 600 伤自爆 / 飓风甘蓝全行击退减速+吹散浓雾与气球 / **甜菜护卫 3 次强力击退+60 伤** / **等离子豌豆极速穿透+连锁电弧** / **胡椒投手越障高台抛射火焰溅射并双倍熔冰**，均已接入**大图鉴 `DLC 植物 (12)`**与**选卡界面 `DLC 植物` 全图自由选卡标签**；另移植 **7 种 `2×` 高清 DLC 专属僵尸**：骑士僵尸 `2200` 铁盔 / 吸血鬼僵尸吸血回血 / 伐木工僵尸双阶段机制（`600` 原木盾 `anim_logwalk` 挡直线且防磁力菇，破木切换 `anim_axewalk` 提速冲锋 + `2×` 重斧伤害 + `anim_axedeath`） / 骷髅僵尸高速脆骨 `anim_crumble`/`anim_watercrumble` 碎骨死亡且陆地隐藏鸭子圈 / 暗黑橄榄球僵尸 `3200` 漆黑重盔高速冲锋 / **冰块僵尸 `1600` 冰盾免疫冰冻减速但惧火焰双倍熔化** / **幽灵僵尸高速飘浮 `anim_haunt`/`anim_fadeout`**，全部 7 种已接入**大图鉴 `DLC 僵尸 (7)` 翻页**；全部 `.reanim` + `1×` 部件与 `reanim_2x/` 共 318 张 `2×` 超分覆写全量隔离于 `hd2x_mods/dlc/`，缩略图 `38..44`；特殊种子枚举 `SEED_BEGHOULED_BUTTON_SHUFFLE..SEED_ZOMBIE_IMP` 已永久固化至高位独立区间 `100..120` 并配 `SaveGame.cpp` 读档越界净化）。
 
 ---
 

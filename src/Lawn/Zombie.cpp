@@ -119,6 +119,8 @@ constinit const ZombieDefinition gZombieDefs[NUM_ZOMBIE_TYPES] = {
 	{ .mZombieType = ZOMBIE_DLC_LUMBERJACK, .mReanimationType = REANIM_DLC_ZOMBIE_LUMBERJACK, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 4, .mPickWeight = 2000, .mZombieName = "DLC_LUMBERJACK_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_SKELETON, .mReanimationType = REANIM_DLC_ZOMBIE_SKELETON, .mZombieValue = 2, .mStartingLevel = 1, .mFirstAllowedWave = 2, .mPickWeight = 2600, .mZombieName = "DLC_SKELETON_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_GIGAFOOTBALL, .mReanimationType = REANIM_DLC_ZOMBIE_GIGAFOOTBALL, .mZombieValue = 9, .mStartingLevel = 1, .mFirstAllowedWave = 8, .mPickWeight = 1200, .mZombieName = "DLC_GIGAFOOTBALL_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_ICEBLOCK, .mReanimationType = REANIM_DLC_ZOMBIE_ICEBLOCK, .mZombieValue = 6, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1800, .mZombieName = "DLC_ICEBLOCK_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_PHANTOM, .mReanimationType = REANIM_DLC_ZOMBIE_PHANTOM, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1800, .mZombieName = "DLC_PHANTOM_ZOMBIE" },
 };
 
 static ZombieType gBossZombieList[] = {
@@ -947,6 +949,17 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		if (!IsOnBoard())
 			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
 		break;
+	case ZombieType::ZOMBIE_DLC_ICEBLOCK:
+		mBodyHealth = 270;
+		mHelmType = HelmType::HELMTYPE_TRAFFIC_CONE;
+		mHelmHealth = 1600;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
+	case ZombieType::ZOMBIE_DLC_PHANTOM:
+		mBodyHealth = 420;
+		PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
 	case ZombieType::ZOMBIE_CACHED_POLEVAULTER_WITH_POLE:
 	case ZombieType::NUM_ZOMBIE_TYPES:
 	case ZombieType::NUM_CACHED_ZOMBIE_TYPES:
@@ -1373,6 +1386,14 @@ void Zombie::PickRandomSpeed()
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_GIGAFOOTBALL)
 	{
 		mVelX = RandRangeFloat(0.60f, 0.70f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_ICEBLOCK)
+	{
+		mVelX = RandRangeFloat(0.22f, 0.28f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_PHANTOM)
+	{
+		mVelX = RandRangeFloat(0.48f, 0.62f);
 	}
 
 	if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel())
@@ -3748,6 +3769,8 @@ void Zombie::DropHead(unsigned int theDamageFlags)
 			GetTrackPosition("anim_head1", aPosX, aPosY);
 		else if (aHeadReanim && aHeadReanim->TrackExists("Zombie_knight_helmet"))
 			GetTrackPosition("Zombie_knight_helmet", aPosX, aPosY);
+		else if (aHeadReanim && aHeadReanim->TrackExists("Zombie_phantom_head"))
+			GetTrackPosition("Zombie_phantom_head", aPosX, aPosY);
 	}
 
 	ParticleEffect aEffect = ParticleEffect::PARTICLE_ZOMBIE_HEAD;
@@ -6483,6 +6506,8 @@ void Zombie::DrawButter(Graphics* g, const ZombieDrawPosition& theDrawPos)
 			GetTrackPosition("anim_head1", aOffsetX, aOffsetY);
 		else if (aButterReanim && aButterReanim->TrackExists("Zombie_knight_helmet"))
 			GetTrackPosition("Zombie_knight_helmet", aOffsetX, aOffsetY);
+		else if (aButterReanim && aButterReanim->TrackExists("Zombie_phantom_head"))
+			GetTrackPosition("Zombie_phantom_head", aOffsetX, aOffsetY);
 	}
 	aOffsetX -= mPosX + 29.0f;
 	aOffsetY -= mPosY + 36.0f;
@@ -7019,6 +7044,10 @@ void Zombie::StartEating()
 		{
 			PlayZombieReanim("anim_axeattack", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
 		}
+		else if (mZombieType == ZombieType::ZOMBIE_DLC_PHANTOM)
+		{
+			PlayZombieReanim("anim_haunt", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
+		}
 		else if (mZombieType != ZombieType::ZOMBIE_SNORKEL)
 		{
 			PlayZombieReanim("anim_eat", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
@@ -7054,6 +7083,10 @@ void Zombie::StartWalkAnim(int theBlendTime)
 	{
 		PlayZombieReanim(mShieldType != ShieldType::SHIELDTYPE_NONE ? "anim_logwalk" : "anim_axewalk",
 			ReanimLoopType::REANIM_LOOP, theBlendTime, 0.0f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_PHANTOM)
+	{
+		PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, theBlendTime, 0.0f);
 	}
 	else if ((mZombieType == ZombieType::ZOMBIE_NORMAL || mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE || mZombieType == ZombieType::ZOMBIE_PAIL) && mBoard->mDanceMode)
 	{
@@ -8126,6 +8159,11 @@ void Zombie::DropHelm(unsigned int theDamageFlags)
 		ReanimShowPrefix("Zombie_lumberjack_hood", RENDER_GROUP_HIDDEN);
 		aEffect = ParticleEffect::PARTICLE_NONE;
 	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_ICEBLOCK)
+	{
+		ReanimShowPrefix("anim_ice", RENDER_GROUP_HIDDEN);
+		aEffect = ParticleEffect::PARTICLE_SNOWPEA_SPLAT;
+	}
 	else if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE)
 	{
 		if (aHelmReanim && aHelmReanim->TrackExists("anim_cone"))
@@ -8492,7 +8530,8 @@ Zombie::~Zombie()
 
 bool Zombie::CanBeChilled()
 {
-	if (mZombieType == ZombieType::ZOMBIE_ZAMBONI || IsBobsledTeamWithSled())
+	if (mZombieType == ZombieType::ZOMBIE_ZAMBONI || IsBobsledTeamWithSled() ||
+		(mZombieType == ZombieType::ZOMBIE_DLC_ICEBLOCK && mHelmHealth > 0))
 		return false;
 
 	if (IsDeadOrDying())
@@ -9470,7 +9509,11 @@ void Zombie::PlayDeathAnim(unsigned int theDamageFlags)
 
 	const char* aDeathTrackName = aUseCrumble
 		? "anim_crumble"
-		: ((mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK && aBodyReanim->TrackExists("anim_axedeath")) ? "anim_axedeath" : "anim_death");
+		: ((mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK && aBodyReanim->TrackExists("anim_axedeath"))
+			? "anim_axedeath"
+			: ((mZombieType == ZombieType::ZOMBIE_DLC_PHANTOM && aBodyReanim->TrackExists("anim_fadeout"))
+				? "anim_fadeout"
+				: "anim_death"));
 	int aDeathAnimHit = Rand(100);
 	bool aCanDoSuperLongDeath = mApp->HasFinishedAdventure() || mBoard->mLevel > 5;
 	if (mInPool && aBodyReanim->TrackExists(aUseCrumble ? "anim_watercrumble" : "anim_waterdeath"))

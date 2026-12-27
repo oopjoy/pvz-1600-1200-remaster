@@ -209,6 +209,11 @@ constinit const ReanimationParams gLawnReanimationArray[ReanimationType::NUM_REA
 	{ .mReanimationType = ReanimationType::REANIM_DLC_HURRIKALE, .mReanimFileName = "hd2x_mods/dlc/reanim/Hurrikale.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_SKELETON, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_skeleton.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_GIGAFOOTBALL, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_GigaFootball.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_CHARDGUARD, .mReanimFileName = "hd2x_mods/dlc/reanim/ChardGuard.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_PLASMAPEA, .mReanimFileName = "hd2x_mods/dlc/reanim/PlasmaPeashooter.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_PEPPERPULT, .mReanimFileName = "hd2x_mods/dlc/reanim/PepperPult.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_ICEBLOCK, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_iceblock.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_PHANTOM, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_phantom.reanim", .mReanimParamFlags = 0 },
 };
 
 ReanimatorTransform::ReanimatorTransform() :
