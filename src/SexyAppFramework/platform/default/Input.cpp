@@ -26,6 +26,7 @@
 
 #include "SexyAppBase.h"
 #include "graphics/GLInterface.h"
+#include "graphics/ImageFont.h"
 #include "widget/WidgetManager.h"
 #include "misc/KeyCodes.h"
 
@@ -672,8 +673,34 @@ bool SexyAppBase::ProcessDeferredMessages()
 		{
 			case SDL_EVENT_QUIT:
 			case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-				CloseRequestAsync();
+			{
+				if (!mShutdown)
+				{
+					const bool aIsZh = Sexy::IsChineseTtfModeActive();
+					const SDL_MessageBoxButtonData aButtons[] = {
+						{ SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, aIsZh ? "取消" : "Cancel" },
+						{ SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, aIsZh ? "确认退出" : "Quit" }
+					};
+					SDL_MessageBoxData aBoxData{};
+					aBoxData.flags = SDL_MESSAGEBOX_WARNING;
+					aBoxData.window = mWindow.get();
+					aBoxData.title = aIsZh ? "确认退出游戏" : "Confirm Exit";
+					aBoxData.message = aIsZh ? "确定要关闭游戏窗口并退出吗？" : "Are you sure you want to close the game?";
+					aBoxData.numbuttons = 2;
+					aBoxData.buttons = aButtons;
+					int aButtonId = 0;
+					if (SDL_ShowMessageBox(&aBoxData, &aButtonId) && aButtonId == 1)
+					{
+						CloseRequestAsync();
+					}
+					else
+					{
+						SDL_FlushEvent(SDL_EVENT_QUIT);
+						SDL_FlushEvent(SDL_EVENT_WINDOW_CLOSE_REQUESTED);
+					}
+				}
 				break;
+			}
 
 			case SDL_EVENT_WILL_ENTER_BACKGROUND:
 				mMinimized = true;
