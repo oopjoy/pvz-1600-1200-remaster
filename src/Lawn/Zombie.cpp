@@ -263,7 +263,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		ReanimShowPrefix("anim_cone", RENDER_GROUP_NORMAL);
 		ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
 		mHelmType = HelmType::HELMTYPE_TRAFFIC_CONE;
-		mHelmHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 550 : 370;
+		mHelmHealth = ((mApp->mIs95Mode || mApp->mIsBetaMode) && !mApp->IsIZombieLevel()) ? 550 : 370;
 		break;
 
 	case ZombieType::ZOMBIE_PAIL:
@@ -271,19 +271,29 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		ReanimShowPrefix("anim_bucket", RENDER_GROUP_NORMAL);
 		ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
 		mHelmType = HelmType::HELMTYPE_PAIL;
-		mHelmHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 1500 : 1100;
+		if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+			mHelmHealth = 1500;
+		else if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
+			mHelmHealth = 1400;
+		else
+			mHelmHealth = 1100;
 		break;
 
 	case ZombieType::ZOMBIE_DOOR:
 		mShieldType = ShieldType::SHIELDTYPE_DOOR;
-		mShieldHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 1600 : 1100;
+		if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+			mShieldHealth = 1600;
+		else if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
+			mShieldHealth = 1400;
+		else
+			mShieldHealth = 1100;
 		LoadPlainZombieReanim();
 		if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
 		{
 			ReanimShowPrefix("anim_bucket", RENDER_GROUP_NORMAL);
 			ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
 			mHelmType = HelmType::HELMTYPE_PAIL;
-			mHelmHealth = 1100;
+			mHelmHealth = 1400;
 		}
 		AttachShield();
 		break;
@@ -297,7 +307,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 
 	case ZombieType::ZOMBIE_LADDER:
 		mBodyHealth = 500;
-		mShieldHealth = (mApp->mIsBetaMode && !mApp->IsIZombieLevel()) ? 750 : 500;
+		mShieldHealth = ((mApp->mIs95Mode || mApp->mIsBetaMode) && !mApp->IsIZombieLevel()) ? 750 : 500;
 		mShieldType = ShieldType::SHIELDTYPE_LADDER;
 		mZombieAttackRect = Rect(10, 0, 50, 115);
 		if (IsOnBoard())
@@ -353,7 +363,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
 		mHelmType = HelmType::HELMTYPE_FOOTBALL;
 		if (mApp->mIs95Mode && !mApp->IsIZombieLevel())
-			mHelmHealth = 2200;
+			mHelmHealth = 2800;
 		else if (mApp->mIsBetaMode && !mApp->IsIZombieLevel())
 			mHelmHealth = 2000;
 		else
@@ -394,7 +404,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 	}
 
 	case ZombieType::ZOMBIE_POLEVAULTER:
-		mBodyHealth = 500;
+		mBodyHealth = (mApp->mIs95Mode && !mApp->IsIZombieLevel()) ? 700 : 500;
 		mAnimTicksPerFrame = 6;
 		mZombiePhase = ZombiePhase::PHASE_POLEVAULTER_PRE_VAULT;
 		mHasObject = true;
@@ -607,7 +617,7 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 			ReanimShowPrefix("anim_bucket", RENDER_GROUP_NORMAL);
 			ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
 			mHelmType = HelmType::HELMTYPE_PAIL;
-			mHelmHealth = 1100;
+			mHelmHealth = 1400;
 		}
 
 		Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
@@ -1281,7 +1291,14 @@ void Zombie::PickRandomSpeed()
 		}
 	}
 
-	if (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel())
+	if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel())
+	{
+		if (mZombieType == ZombieType::ZOMBIE_FLAG)
+			mVelX *= 1.45f;
+		else if (mZombieType == ZombieType::ZOMBIE_POLEVAULTER && mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_PRE_VAULT)
+			mVelX *= 1.25f;
+	}
+	else if (mApp && mApp->mIsBetaMode && !mApp->IsIZombieLevel())
 	{
 		if (mZombieType == ZombieType::ZOMBIE_TRAFFIC_CONE ||
 			mZombieType == ZombieType::ZOMBIE_PAIL ||
@@ -8229,8 +8246,15 @@ void Zombie::TakeDamage(int theDamage, unsigned int theDamageFlags)
 	}
 	if (aDamageRemaining > 0 && mShieldType != ShieldType::SHIELDTYPE_NONE && !TestBit(theDamageFlags, static_cast<int>(DamageFlags::DAMAGE_BYPASSES_SHIELD)))
 	{
+		const bool aHad95Newspaper = (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel() &&
+			mShieldType == ShieldType::SHIELDTYPE_NEWSPAPER && mShieldHealth > 0);
 		aDamageRemaining = TakeShieldDamage(aDamageRemaining, theDamageFlags);
-		if (TestBit(theDamageFlags, static_cast<int>(DamageFlags::DAMAGE_HITS_SHIELD_AND_BODY)))
+		if (aHad95Newspaper && mShieldHealth <= 0)
+		{
+			// 95 Edition Newspaper ("二爷"): newspaper blocks lethal overflow damage on break and enters rage
+			aDamageRemaining = 0;
+		}
+		else if (TestBit(theDamageFlags, static_cast<int>(DamageFlags::DAMAGE_HITS_SHIELD_AND_BODY)))
 		{
 			aDamageRemaining = theDamage;
 		}

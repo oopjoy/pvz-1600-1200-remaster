@@ -621,6 +621,10 @@ void Board::PickZombieWaves()
 			{
 				mNumWaves = std::min(mNumWaves < 10 ? 20 : mNumWaves + 10, 40);
 			}
+			else if (mApp->mIs95Mode && mLevel > 2 && !mApp->IsMiniBossLevel() && !mApp->IsWallnutBowlingLevel())
+			{
+				mNumWaves = std::min(mNumWaves < 10 ? 20 : mNumWaves + 10, 40);
+			}
 		}
 	}
 	else
@@ -736,9 +740,9 @@ void Board::PickZombieWaves()
 			aZombiePoints *= 3;
 		}
 
-		// 95 Edition / Beta Hard: denser zombie waves in Adventure & Survival (skipping early tutorial 1-1/1-2)
+		// 95 Edition / Beta Hard: denser zombie waves in Adventure & Survival
 		if ((mApp->mIs95Mode || mApp->mIsBetaMode) &&
-			(mApp->IsSurvivalMode() || (mApp->IsAdventureMode() && mLevel > 2)) &&
+			(mApp->IsSurvivalMode() || (mApp->IsAdventureMode() && (mApp->mIs95Mode ? mLevel > 1 : mLevel > 2))) &&
 			!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
 			!mApp->IsScaryPotterLevel() && !mApp->IsIZombieLevel() && !mApp->IsSquirrelLevel())
 		{
@@ -747,11 +751,18 @@ void Board::PickZombieWaves()
 				aZombiePoints = (aZombiePoints * 7 + 2) / 4;
 				if (mApp->HasBetaHardFlag(LawnApp::BETA_HARD_A))
 					aZombiePoints = (aZombiePoints * 3 + 1) / 2;
+				if (aWave >= 2 && aZombiePoints < 3)
+					aZombiePoints = 3;
 			}
 			else
-				aZombiePoints = (aZombiePoints * 3 + 1) / 2;
-			if (aWave >= 2 && aZombiePoints < 3)
-				aZombiePoints = 3;
+			{
+				if (mApp->IsAdventureMode() && !mApp->IsFirstTimeAdventureMode())
+					aZombiePoints = (aZombiePoints * 5 + 1) / 2;
+				else
+					aZombiePoints = (aZombiePoints * 9 + 2) / 4;
+				if (aWave >= 1 && aZombiePoints < 3)
+					aZombiePoints = 3;
+			}
 		}
 
 		// Newly introduced zombies have fixed spawns in specific waves
@@ -1307,6 +1318,22 @@ void Board::InitZombieWavesForLevel(int theForLevel)
 	{
 		mZombieAllowed[aZombieType] = CanZombieSpawnOnLevel(static_cast<ZombieType>(aZombieType), theForLevel);
 	}
+
+	if (mApp->mIs95Mode && !mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() && !mApp->IsMiniBossLevel())
+	{
+		const bool aRound2 = !mApp->IsFirstTimeAdventureMode();
+		if (theForLevel >= 4 || (aRound2 && theForLevel >= 3))
+			mZombieAllowed[ZombieType::ZOMBIE_PAIL] = true;
+		if (aRound2 && theForLevel >= 3)
+			mZombieAllowed[ZombieType::ZOMBIE_POLEVAULTER] = true;
+		if (theForLevel >= 6 || (aRound2 && theForLevel >= 3))
+		{
+			mZombieAllowed[ZombieType::ZOMBIE_NEWSPAPER] = true;
+			mZombieAllowed[ZombieType::ZOMBIE_DOOR] = true;
+		}
+		if (theForLevel >= 8 || (aRound2 && theForLevel >= 6))
+			mZombieAllowed[ZombieType::ZOMBIE_FOOTBALL] = true;
+	}
 }
 
 bool Board::IsZombieWaveDistributionOk()
@@ -1369,6 +1396,13 @@ void Board::InitZombieWaves()
 	else
 	{
 		mZombieCountDown = ZOMBIE_COUNTDOWN_FIRST_WAVE;
+		if (mApp->mIs95Mode &&
+			((mApp->IsAdventureMode() && mLevel > 1) || mApp->IsSurvivalMode()) &&
+			!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
+			!mApp->IsScaryPotterLevel() && !mApp->IsIZombieLevel() && !mApp->IsSquirrelLevel())
+		{
+			mZombieCountDown = 650;
+		}
 	}
 
 	mZombieHealthWaveStart = 0;
@@ -2684,7 +2718,7 @@ ZombieType Board::PickGraveRisingZombieType()
 	{
 		ZombieType aZombieType = static_cast<ZombieType>(aZombieWeightArray[i].mItem);
 		const ZombieDefinition& aZombieDef = GetZombieDefinition(aZombieType);
-		if ((mApp->IsFirstTimeAdventureMode() && mLevel < aZombieDef.mStartingLevel) || (!mZombieAllowed[aZombieType] && aZombieType != ZombieType::ZOMBIE_NORMAL))
+		if ((!mApp->mIs95Mode && mApp->IsFirstTimeAdventureMode() && mLevel < aZombieDef.mStartingLevel) || (!mZombieAllowed[aZombieType] && aZombieType != ZombieType::ZOMBIE_NORMAL))
 		{
 			aZombieWeightArray[i].mWeight = 0;
 		}

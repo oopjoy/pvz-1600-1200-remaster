@@ -575,10 +575,14 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 			{
 				switch (mSelectedZombie)
 				{
-				case ZombieType::ZOMBIE_FLAG:     aZNote95 = "\n[95版] 佩戴铁桶强化护甲，移速更快。"; break;
-				case ZombieType::ZOMBIE_DOOR:     aZNote95 = "\n[95版] 额外佩戴铁桶双重防护。"; break;
-				case ZombieType::ZOMBIE_NEWSPAPER:aZNote95 = "\n[95版] 报纸1200/本体720，破报狂暴4倍啃咬！"; break;
-				case ZombieType::ZOMBIE_FOOTBALL: aZNote95 = "\n[95版] 头盔2200，满甲不可被大嘴花直接生吞。"; break;
+				case ZombieType::ZOMBIE_TRAFFIC_CONE: aZNote95 = "\n[95版] 路障护甲强化至550。"; break;
+				case ZombieType::ZOMBIE_PAIL:         aZNote95 = "\n[95版] 铁桶护甲强化至1400。"; break;
+				case ZombieType::ZOMBIE_POLEVAULTER:  aZNote95 = "\n[95版] 本体700血，助跑速度大幅加快。"; break;
+				case ZombieType::ZOMBIE_FLAG:         aZNote95 = "\n[95版] 疯狗铁桶：1400铁桶护甲 + 1.45倍移速。"; break;
+				case ZombieType::ZOMBIE_DOOR:         aZNote95 = "\n[95版] 桶钢门：1400铁门 + 1400铁桶双重防护。"; break;
+				case ZombieType::ZOMBIE_LADDER:       aZNote95 = "\n[95版] 梯子盾牌强化至750。"; break;
+				case ZombieType::ZOMBIE_NEWSPAPER:    aZNote95 = "\n[95版] 1200报/720血，破报挡溢伤并4倍狂暴啃咬！"; break;
+				case ZombieType::ZOMBIE_FOOTBALL:     aZNote95 = "\n[95版] 2800头盔，防磁力菇，满甲防大嘴花生吞。"; break;
 				default: break;
 				}
 			}
@@ -586,10 +590,14 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 			{
 				switch (mSelectedZombie)
 				{
-				case ZombieType::ZOMBIE_FLAG:     aZNote95 = "\n[95 Ed] Wears bucket armor + faster."; break;
-				case ZombieType::ZOMBIE_DOOR:     aZNote95 = "\n[95 Ed] Extra bucket armor."; break;
-				case ZombieType::ZOMBIE_NEWSPAPER:aZNote95 = "\n[95 Ed] 1200 paper / 720 HP, 4x rage bite!"; break;
-				case ZombieType::ZOMBIE_FOOTBALL: aZNote95 = "\n[95 Ed] 2200 helm; Chomper bites instead of swallowing."; break;
+				case ZombieType::ZOMBIE_TRAFFIC_CONE: aZNote95 = "\n[95 Ed] Cone armor buffed to 550."; break;
+				case ZombieType::ZOMBIE_PAIL:         aZNote95 = "\n[95 Ed] Bucket armor buffed to 1400."; break;
+				case ZombieType::ZOMBIE_POLEVAULTER:  aZNote95 = "\n[95 Ed] 700 HP + 1.25x sprint speed."; break;
+				case ZombieType::ZOMBIE_FLAG:         aZNote95 = "\n[95 Ed] 1400 bucket armor + 1.45x speed."; break;
+				case ZombieType::ZOMBIE_DOOR:         aZNote95 = "\n[95 Ed] 1400 door + 1400 bucket armor."; break;
+				case ZombieType::ZOMBIE_LADDER:       aZNote95 = "\n[95 Ed] Ladder shield buffed to 750."; break;
+				case ZombieType::ZOMBIE_NEWSPAPER:    aZNote95 = "\n[95 Ed] 1200 paper / 720 HP, blocks overflow + 4x rage!"; break;
+				case ZombieType::ZOMBIE_FOOTBALL:     aZNote95 = "\n[95 Ed] 2800 helm, Magnet/Chomper resistant."; break;
 				default: break;
 				}
 			}
