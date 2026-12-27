@@ -306,6 +306,14 @@ std::unique_ptr<MemoryImage> ReanimatorCache::MakeCachedZombieFrame(ZombieType t
 		aReanim.AssignRenderGroupToTrack("boss_head2", RENDER_GROUP_HIDDEN);
 		aReanim.Draw(&aMemoryGraphics);
 	}
+	else if (theZombieType == ZombieType::ZOMBIE_DLC_SKELETON)
+	{
+		Reanimation aReanim;
+		aReanim.ReanimationInitializeType(aPosX, aPosY, aZombieDef.mReanimationType);
+		aReanim.SetFramesForLayer("anim_idle");
+		aReanim.AssignRenderGroupToPrefix("Zombie_duckytube", RENDER_GROUP_HIDDEN);
+		aReanim.Draw(&aMemoryGraphics);
+	}
 	else
 	{
 		const char* aTrackName = "anim_idle";

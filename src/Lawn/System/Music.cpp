@@ -687,9 +687,11 @@ void Music::StartGameMusic()
 			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_FOREST);
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
-			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE)
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_SNOWY_FOREST);
-	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN)
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_HALLOWEEN);
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_ALLPOOL);

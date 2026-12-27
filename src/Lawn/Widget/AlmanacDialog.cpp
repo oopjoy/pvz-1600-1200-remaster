@@ -77,7 +77,7 @@ AlmanacDialog::AlmanacDialog(LawnApp* theApp) : LawnDialog(theApp, DIALOG_ALMANA
 	mIndexButton->mTextOffsetY = 1;
 
 	mDlcPlantsButton = std::make_unique<GameButton>(AlmanacDialog::ALMANAC_BUTTON_DLC_PLANTS);
-	mDlcPlantsButton->SetLabel((PvzpStringTranslate("[COST]") != "Cost") ? "DLC 植物 (6)" : "DLC Plants (6)");
+	mDlcPlantsButton->SetLabel((PvzpStringTranslate("[COST]") != "Cost") ? "DLC 植物 (9)" : "DLC Plants (9)");
 	mDlcPlantsButton->mButtonImage = Sexy::IMAGE_ALMANAC_INDEXBUTTON;
 	mDlcPlantsButton->mOverImage = Sexy::IMAGE_ALMANAC_INDEXBUTTONHIGHLIGHT;
 	mDlcPlantsButton->mDownImage = nullptr;
@@ -174,6 +174,7 @@ void AlmanacDialog::SetupZombie()
 {
 	ClearPlantsAndZombies();
 
+	Zombie::PreloadZombieResources(mSelectedZombie);
 	mZombie = std::make_unique<Zombie>();
 	mZombie->mBoard = nullptr;
 	mZombie->ZombieInitialize(0, mSelectedZombie, false, nullptr, Zombie::ZOMBIE_WAVE_UI);
@@ -224,9 +225,14 @@ void AlmanacDialog::SetPage(AlmanacPage thePage)
 		mZombieButton->mBtnNoDraw = true;
 		if (mDlcPlantsButton)
 		{
-			const bool aShowDlc = (mOpenPage == AlmanacPage::ALMANAC_PAGE_PLANTS);
+			const bool aShowDlc = (mOpenPage == AlmanacPage::ALMANAC_PAGE_PLANTS || mOpenPage == AlmanacPage::ALMANAC_PAGE_ZOMBIES);
 			mDlcPlantsButton->mBtnNoDraw = !aShowDlc;
 			mDlcPlantsButton->mDisabled = !aShowDlc;
+			const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+			if (mOpenPage == AlmanacPage::ALMANAC_PAGE_PLANTS)
+				mDlcPlantsButton->SetLabel(mPlantSubPage == 0 ? (aIsZh ? "DLC 植物 (9)" : "DLC Plants (9)") : (aIsZh ? "原版植物" : "Vanilla Plants"));
+			else if (mOpenPage == AlmanacPage::ALMANAC_PAGE_ZOMBIES)
+				mDlcPlantsButton->SetLabel(mZombieSubPage == 0 ? (aIsZh ? "DLC 僵尸 (5)" : "DLC Zombies (5)") : (aIsZh ? "原版僵尸" : "Vanilla Zombies"));
 		}
 	}
 }
@@ -234,21 +240,16 @@ void AlmanacDialog::SetPage(AlmanacPage thePage)
 void AlmanacDialog::ShowPlant(SeedType theSeedType)
 {
 	mSelectedSeed = theSeedType;
-	const bool aIsDlc = (theSeedType >= SeedType::SEED_DLC_FIREPEA && theSeedType <= SeedType::SEED_DLC_CHILLYPEPPER);
+	const bool aIsDlc = (theSeedType >= SeedType::SEED_DLC_FIREPEA && theSeedType <= SeedType::SEED_DLC_HURRIKALE);
 	mPlantSubPage = aIsDlc ? 1 : 0;
-	if (mDlcPlantsButton)
-	{
-		const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
-		mDlcPlantsButton->SetLabel(mPlantSubPage == 0
-			? (aIsZh ? "DLC 植物 (6)" : "DLC Plants (6)")
-			: (aIsZh ? "原版植物" : "Vanilla Plants"));
-	}
 	SetPage(ALMANAC_PAGE_PLANTS);
 }
 
 void AlmanacDialog::ShowZombie(ZombieType theZombieType)
 {
 	mSelectedZombie = theZombieType;
+	const bool aIsDlc = (theZombieType >= ZombieType::ZOMBIE_DLC_KNIGHT && theZombieType <= ZombieType::ZOMBIE_DLC_GIGAFOOTBALL);
+	mZombieSubPage = aIsDlc ? 1 : 0;
 	SetPage(ALMANAC_PAGE_ZOMBIES);
 }
 
@@ -318,7 +319,7 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 	SeedType aSeedMouseOn = SeedHitTest(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY);
 	if (mPlantSubPage == 1)
 	{
-		for (int i = 0; i < 6; ++i)
+		for (int i = 0; i < 9; ++i)
 		{
 			SeedType aSeedType = static_cast<SeedType>(static_cast<int>(SeedType::SEED_DLC_FIREPEA) + i);
 			Plant::PreloadPlantResources(aSeedType);
@@ -330,9 +331,9 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 		}
 		const bool aIsZhHdr = (PvzpStringTranslate("[COST]") != "Cost");
 		const char* aDlcNote = aIsZhHdr
-			? "DLC 扩展植物 (6种)：可在选卡界面 [DLC 植物] 标签自由选用！"
-			: "DLC Expansion Plants (6): Pick freely via [DLC] tab in Seed Chooser!";
-		PvzpDrawStringWrapped(g, aDlcNote, Rect(28, 190, 410, 80), Sexy::FONT_BRIANNETOD12, Color(72, 48, 28), DS_ALIGN_LEFT);
+			? "DLC 扩展植物 (9种)：可在 DLC 关卡或改版模式选卡界面自由选用！"
+			: "DLC Expansion Plants (9): Pick via [DLC] tab in DLC or modded modes!";
+		PvzpDrawStringWrapped(g, aDlcNote, Rect(28, 268, 410, 80), Sexy::FONT_BRIANNETOD12, Color(72, 48, 28), DS_ALIGN_LEFT);
 	}
 	else
 	{
@@ -494,7 +495,7 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 		}
 		if (aNoteBeta) { aDescriptionName += "{NORMAL}"; aDescriptionName += aNoteBeta; }
 	}
-	if (mSelectedSeed >= SeedType::SEED_DLC_FIREPEA && mSelectedSeed <= SeedType::SEED_DLC_CHILLYPEPPER)
+	if (mSelectedSeed >= SeedType::SEED_DLC_FIREPEA && mSelectedSeed <= SeedType::SEED_DLC_HURRIKALE)
 	{
 		aName = Plant::GetNameString(mSelectedSeed, SeedType::SEED_NONE);
 		const bool aZhDlc = (PvzpStringTranslate("[COST]") != "Cost");
@@ -512,8 +513,8 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 			break;
 		case SeedType::SEED_DLC_ALOE:
 			aDescriptionName = aZhDlc
-				? "周期性为右侧相邻格子的植物恢复大量生命值；当外层南瓜壳满血时可穿透治疗内部植物。\n\n{KEYWORD}治疗：{STAT}每 7 秒恢复 600 点\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
-				: "Periodically heals the plant to its right, piercing full-HP Pumpkins to mend the plant inside.\n\n{KEYWORD}Heal: {STAT}600 HP every 7s\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+				? "周期性为右侧相邻格子的植物恢复大量生命值；当外层南瓜壳满血时可穿透治疗内部植物。\n\n{KEYWORD}治疗：{STAT}每 8 秒恢复 800 点\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "Periodically heals the plant to its right, piercing full-HP Pumpkins to mend the plant inside.\n\n{KEYWORD}Heal: {STAT}800 HP every 8s\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
 			break;
 		case SeedType::SEED_DLC_ELECTRICPEA:
 			aDescriptionName = aZhDlc
@@ -529,6 +530,21 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 			aDescriptionName = aZhDlc
 				? "瞬间引爆整行极寒冲击波，重创整行僵尸并清除梯子，冻结幸存目标同时减速上下邻行。\n\n{KEYWORD}伤害：{STAT}1200 + 整行冻结 + 邻行减速\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
 				: "Unleashes an instant lane-wide frost blast dealing 1200 dmg, freezing survivors and chilling adjacent rows.\n\n{KEYWORD}Damage: {STAT}1200 + Freeze + Adj. Chill\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+			break;
+		case SeedType::SEED_DLC_BONKCHOY:
+			aDescriptionName = aZhDlc
+				? "高速左右挥拳痛击前后近身范围内的僵尸，无视铁门与梯子护盾。\n\n{KEYWORD}伤害：{STAT}高速连击（20 / 0.4s，前后可打）\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "Rapidly pummels nearby zombies in front and behind, bypassing shields.\n\n{KEYWORD}Damage: {STAT}Rapid melee (20 / 0.4s)\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+			break;
+		case SeedType::SEED_DLC_GHOSTPEPPER:
+			aDescriptionName = aZhDlc
+				? "漂浮幽灵辣椒，免疫僵尸啃咬与碾压，持续惊吓周围 3×3 僵尸并在 10 秒后引发幽灵爆破。\n\n{KEYWORD}伤害：{STAT}持续 20 + 终结 600 范围爆\n{KEYWORD}特性：{STAT}免疫僵尸攻击"
+				: "Untargetable floating chili that continuously haunts 3x3 zombies before detonating after 10s.\n\n{KEYWORD}Damage: {STAT}20 Haunt + 600 Blast\n{KEYWORD}Trait: {STAT}Immune to zombies";
+			break;
+		case SeedType::SEED_DLC_HURRIKALE:
+			aDescriptionName = aZhDlc
+				? "瞬发强力寒风，将整行僵尸推回草坪最右侧并施加寒冰减速，同时吹散气球与浓雾。\n\n{KEYWORD}效果：{STAT}整行击退 + 减速 + 驱雾\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "Unleashes an icy gale pushing the entire lane back to the right while chilling and clearing fog.\n\n{KEYWORD}Effect: {STAT}Lane Pushback + Chill + Clear Fog\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
 			break;
 		default: break;
 		}
@@ -558,14 +574,19 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 	PvzpDrawString(g, "[SUBURBAN_ALMANAC_ZOMBIES]", BOARD_WIDTH / 2, 54, Sexy::FONT_DWARVENTODCRAFT24, Color(0, 196, 0), DS_ALIGN_CENTER);
 
 	ZombieType aZombieMouseOn = ZombieHitTest(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY);
-	for (int i = 0; i < NUM_ALMANAC_ZOMBIES; i++)
+	const int aZCount = (mZombieSubPage == 1) ? 5 : NUM_ALMANAC_ZOMBIES;
+	for (int i = 0; i < aZCount; i++)
 	{
-		ZombieType aZombieType = GetZombieType(i);
+		ZombieType aZombieType = (mZombieSubPage == 1)
+			? static_cast<ZombieType>(static_cast<int>(ZombieType::ZOMBIE_DLC_KNIGHT) + i)
+			: GetZombieType(i);
+		if (mZombieSubPage == 1)
+			Zombie::PreloadZombieResources(aZombieType);
 		int aPosX, aPosY;
 		GetZombiePosition(aZombieType, aPosX, aPosY);
 		if (aZombieType != ZombieType::ZOMBIE_INVALID)
 		{
-			if (!ZombieIsShown(aZombieType))
+			if (mZombieSubPage == 0 && !ZombieIsShown(aZombieType))
 				g->DrawImage(Sexy::IMAGE_ALMANAC_ZOMBIEBLANK, aPosX, aPosY);
 			else
 			{
@@ -666,11 +687,15 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 		aName = aIsZhZ ? "吸血鬼僵尸" : "Vampire Zombie";
 	else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_LUMBERJACK)
 		aName = aIsZhZ ? "伐木工僵尸" : "Lumberjack Zombie";
+	else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_SKELETON)
+		aName = aIsZhZ ? "骷髅僵尸" : "Skeleton Zombie";
+	else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_GIGAFOOTBALL)
+		aName = aIsZhZ ? "暗黑橄榄球僵尸" : "Giga-Football Zombie";
 	PvzpDrawString(g, aName, 613, 362, Sexy::FONT_DWARVENTODCRAFT18GREENINSET, Color(190, 255, 235, 255), DS_ALIGN_CENTER);
 
 	std::string aDescription;
 	DrawStringJustification aAlign;
-	if (mSelectedZombie >= ZombieType::ZOMBIE_DLC_KNIGHT && mSelectedZombie <= ZombieType::ZOMBIE_DLC_LUMBERJACK)
+	if (mSelectedZombie >= ZombieType::ZOMBIE_DLC_KNIGHT && mSelectedZombie <= ZombieType::ZOMBIE_DLC_GIGAFOOTBALL)
 	{
 		if (mSelectedZombie == ZombieType::ZOMBIE_DLC_KNIGHT)
 		{
@@ -684,11 +709,23 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 				? "行动迅捷的暗夜猎手，啃咬植物时会吸取生命为自己回血。\n\n{KEYWORD}韧性：{STAT}中等（550）  速度：较快\n{KEYWORD}特性：{STAT}啃咬植物吸血回复"
 				: "A swift gothic hunter that drains vitality to heal itself with every bite.\n\n{KEYWORD}Toughness: {STAT}Medium (550)  Speed: Fast\n{KEYWORD}Trait: {STAT}Lifesteal on bite";
 		}
-		else
+		else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_LUMBERJACK)
 		{
 			aDescription = aIsZhZ
 				? "手持重斧的森林壮汉，血厚甲实，挥斧砍伐植物造成双倍啃咬伤害。\n\n{KEYWORD}韧性：{STAT}高（550 护具 + 700 本体）\n{KEYWORD}特性：{STAT}双倍重斧伤害"
 				: "A sturdy forest brute wielding a heavy axe that chops plants at double speed.\n\n{KEYWORD}Toughness: {STAT}High (550 Hat + 700)\n{KEYWORD}Trait: {STAT}2x axe bite damage";
+		}
+		else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_SKELETON)
+		{
+			aDescription = aIsZhZ
+				? "从墓地成群爬出的敏捷骷髅，虽然脆弱但推进速度极快。\n\n{KEYWORD}韧性：{STAT}低（180）  速度：很快\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "A swift bony undead that rushes the lawn in swarms.\n\n{KEYWORD}Toughness: {STAT}Low (180)  Speed: Very Fast\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+		}
+		else
+		{
+			aDescription = aIsZhZ
+				? "身着暗黑重甲的精英橄榄球手，拥有恐怖的 3200 头盔护甲与极快冲锋速度。\n\n{KEYWORD}韧性：{STAT}极高（3200 黑盔 + 270 本体）\n{KEYWORD}速度：{STAT}极快（可被磁力菇吸盔）"
+				: "An elite dark-armored juggernaut charging at blazing speed with a massive 3200-HP helmet.\n\n{KEYWORD}Toughness: {STAT}Extreme (3200 Helm + 270)\n{KEYWORD}Speed: {STAT}Very Fast (Magnetizable)";
 		}
 		aAlign = DS_ALIGN_LEFT;
 	}
@@ -827,7 +864,7 @@ void AlmanacDialog::GetSeedPosition(SeedType theSeedType, int& x, int& y)
 {
 	if (theSeedType == SeedType::SEED_IMITATER)
 		x = 20, y = 23;
-	else if (theSeedType >= SeedType::SEED_DLC_FIREPEA && theSeedType <= SeedType::SEED_DLC_CHILLYPEPPER)
+	else if (theSeedType >= SeedType::SEED_DLC_FIREPEA && theSeedType <= SeedType::SEED_DLC_HURRIKALE)
 	{
 		int aIdx = static_cast<int>(theSeedType) - static_cast<int>(SeedType::SEED_DLC_FIREPEA);
 		x = (aIdx % 8) * 52 + 26;
@@ -846,7 +883,7 @@ SeedType AlmanacDialog::SeedHitTest(int x, int y)
 	{
 		if (mPlantSubPage == 1)
 		{
-			for (int i = 0; i < 6; ++i)
+			for (int i = 0; i < 9; ++i)
 			{
 				SeedType aSeedType = static_cast<SeedType>(static_cast<int>(SeedType::SEED_DLC_FIREPEA) + i);
 				int aSeedX, aSeedY;
@@ -932,6 +969,12 @@ void AlmanacDialog::GetZombiePosition(ZombieType theZombieType, int& x, int& y)
 {
 	if (theZombieType == ZombieType::ZOMBIE_BOSS)
 		x = 192, y = 486;
+	else if (theZombieType >= ZombieType::ZOMBIE_DLC_KNIGHT && theZombieType <= ZombieType::ZOMBIE_DLC_GIGAFOOTBALL)
+	{
+		int aIdx = static_cast<int>(theZombieType) - static_cast<int>(ZombieType::ZOMBIE_DLC_KNIGHT);
+		x = (aIdx % 5) * 85 + 22;
+		y = (aIdx / 5) * 80 + 86;
+	}
 	else
 	{
 		x = theZombieType % 5 * 85 + 22;
@@ -943,6 +986,18 @@ ZombieType AlmanacDialog::ZombieHitTest(int x, int y)
 {
 	if (mMouseVisible && mOpenPage == AlmanacPage::ALMANAC_PAGE_ZOMBIES)
 	{
+		if (mZombieSubPage == 1)
+		{
+			for (int i = 0; i < 5; ++i)
+			{
+				ZombieType aZombieType = static_cast<ZombieType>(static_cast<int>(ZombieType::ZOMBIE_DLC_KNIGHT) + i);
+				int aZombieX, aZombieY;
+				GetZombiePosition(aZombieType, aZombieX, aZombieY);
+				if (Rect(aZombieX, aZombieY, 76, 76).Contains(x, y))
+					return aZombieType;
+			}
+			return ZombieType::ZOMBIE_INVALID;
+		}
 		for (int i = 0; i < NUM_ALMANAC_ZOMBIES; i++)
 		{
 			ZombieType aZombieType = GetZombieType(i);
@@ -966,13 +1021,25 @@ void AlmanacDialog::MouseUp([[maybe_unused]] int x, [[maybe_unused]] int y, [[ma
 	else if (mIndexButton->IsMouseOver())	SetPage(ALMANAC_PAGE_INDEX);
 	else if (mDlcPlantsButton && !mDlcPlantsButton->mDisabled && mDlcPlantsButton->IsMouseOver())
 	{
-		mPlantSubPage = (mPlantSubPage == 0) ? 1 : 0;
 		const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
-		mDlcPlantsButton->SetLabel(mPlantSubPage == 0
-			? (aIsZh ? "DLC 植物 (6)" : "DLC Plants (6)")
-			: (aIsZh ? "原版植物" : "Vanilla Plants"));
-		mSelectedSeed = (mPlantSubPage == 1) ? SeedType::SEED_DLC_FIREPEA : SeedType::SEED_PEASHOOTER;
-		SetupPlant();
+		if (mOpenPage == AlmanacPage::ALMANAC_PAGE_PLANTS)
+		{
+			mPlantSubPage = (mPlantSubPage == 0) ? 1 : 0;
+			mDlcPlantsButton->SetLabel(mPlantSubPage == 0
+				? (aIsZh ? "DLC 植物 (9)" : "DLC Plants (9)")
+				: (aIsZh ? "原版植物" : "Vanilla Plants"));
+			mSelectedSeed = (mPlantSubPage == 1) ? SeedType::SEED_DLC_FIREPEA : SeedType::SEED_PEASHOOTER;
+			SetupPlant();
+		}
+		else if (mOpenPage == AlmanacPage::ALMANAC_PAGE_ZOMBIES)
+		{
+			mZombieSubPage = (mZombieSubPage == 0) ? 1 : 0;
+			mDlcPlantsButton->SetLabel(mZombieSubPage == 0
+				? (aIsZh ? "DLC 僵尸 (5)" : "DLC Zombies (5)")
+				: (aIsZh ? "原版僵尸" : "Vanilla Zombies"));
+			mSelectedZombie = (mZombieSubPage == 1) ? ZombieType::ZOMBIE_DLC_KNIGHT : ZombieType::ZOMBIE_NORMAL;
+			SetupZombie();
+		}
 	}
 }
 

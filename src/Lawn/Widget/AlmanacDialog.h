@@ -64,6 +64,7 @@ public:
 	std::unique_ptr<GameButton>	mDlcPlantsButton;
 	AlmanacPage					mOpenPage;
 	int							mPlantSubPage = 0;
+	int							mZombieSubPage = 0;
 	Reanimation*				mReanim[4];
 	SeedType					mSelectedSeed;
 	ZombieType					mSelectedZombie;

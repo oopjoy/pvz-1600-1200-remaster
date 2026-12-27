@@ -204,6 +204,11 @@ constinit const ReanimationParams gLawnReanimationArray[ReanimationType::NUM_REA
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_KNIGHT, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_knight.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_VAMPIRE, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_vampire.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_LUMBERJACK, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_lumberjack.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_BONKCHOY, .mReanimFileName = "hd2x_mods/dlc/reanim/BonkChoy.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_GHOSTPEPPER, .mReanimFileName = "hd2x_mods/dlc/reanim/GhostPepper.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_HURRIKALE, .mReanimFileName = "hd2x_mods/dlc/reanim/Hurrikale.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_SKELETON, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_skeleton.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_GIGAFOOTBALL, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_GigaFootball.reanim", .mReanimParamFlags = 0 },
 };
 
 ReanimatorTransform::ReanimatorTransform() :

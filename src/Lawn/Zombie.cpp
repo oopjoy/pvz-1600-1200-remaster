@@ -117,6 +117,8 @@ constinit const ZombieDefinition gZombieDefs[NUM_ZOMBIE_TYPES] = {
 	{ .mZombieType = ZOMBIE_DLC_KNIGHT, .mReanimationType = REANIM_DLC_ZOMBIE_KNIGHT, .mZombieValue = 6, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1800, .mZombieName = "DLC_KNIGHT_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_VAMPIRE, .mReanimationType = REANIM_DLC_ZOMBIE_VAMPIRE, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 4, .mPickWeight = 1800, .mZombieName = "DLC_VAMPIRE_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_LUMBERJACK, .mReanimationType = REANIM_DLC_ZOMBIE_LUMBERJACK, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 4, .mPickWeight = 2000, .mZombieName = "DLC_LUMBERJACK_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_SKELETON, .mReanimationType = REANIM_DLC_ZOMBIE_SKELETON, .mZombieValue = 2, .mStartingLevel = 1, .mFirstAllowedWave = 2, .mPickWeight = 2600, .mZombieName = "DLC_SKELETON_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_GIGAFOOTBALL, .mReanimationType = REANIM_DLC_ZOMBIE_GIGAFOOTBALL, .mZombieValue = 9, .mStartingLevel = 1, .mFirstAllowedWave = 8, .mPickWeight = 1200, .mZombieName = "DLC_GIGAFOOTBALL_ZOMBIE" },
 };
 
 static ZombieType gBossZombieList[] = {
@@ -927,6 +929,20 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		if (!IsOnBoard())
 			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
 		break;
+	case ZombieType::ZOMBIE_DLC_SKELETON:
+		mBodyHealth = 180;
+		ReanimShowPrefix("Zombie_duckytube", RENDER_GROUP_HIDDEN);
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
+	case ZombieType::ZOMBIE_DLC_GIGAFOOTBALL:
+		mBodyHealth = 270;
+		mHelmType = HelmType::HELMTYPE_FOOTBALL;
+		mHelmHealth = 3200;
+		ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
 	case ZombieType::ZOMBIE_CACHED_POLEVAULTER_WITH_POLE:
 	case ZombieType::NUM_ZOMBIE_TYPES:
 	case ZombieType::NUM_CACHED_ZOMBIE_TYPES:
@@ -1344,6 +1360,14 @@ void Zombie::PickRandomSpeed()
 	{
 		mVelX = RandRangeFloat(0.28f, 0.38f);
 	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_SKELETON)
+	{
+		mVelX = RandRangeFloat(0.46f, 0.60f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_GIGAFOOTBALL)
+	{
+		mVelX = RandRangeFloat(0.60f, 0.70f);
+	}
 
 	if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel())
 	{
@@ -1377,7 +1401,9 @@ void Zombie::BungeeStealTarget()
 	{
 		PVZP_ASSERT(aPlant->mSeedType != SeedType::SEED_GRAVEBUSTER);
 
-		if (aPlant->mSeedType != SeedType::SEED_COBCANNON && aPlant->mSeedType != SeedType::SEED_GRAVEBUSTER)
+		if (aPlant->mSeedType != SeedType::SEED_COBCANNON &&
+			aPlant->mSeedType != SeedType::SEED_GRAVEBUSTER &&
+			aPlant->mSeedType != SeedType::SEED_DLC_GHOSTPEPPER)
 		{
 			mTargetPlantID = (PlantID)mBoard->mPlants.DataArrayGetID(aPlant);
 			aPlant->mOnBungeeState = PlantOnBungeeState::GETTING_GRABBED_BY_BUNGEE;
@@ -1699,7 +1725,7 @@ Plant* Zombie::FindCatapultTarget()
 
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant->mRow == mRow && mX >= aPlant->mX + 100 && !aPlant->NotOnGround() && !aPlant->IsSpiky())
 		{
@@ -1940,7 +1966,7 @@ bool Zombie::IsTanglekelpTarget()
 {
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant->mSeedType == SeedType::SEED_TANGLEKELP && aPlant->mTargetZombieID == mBoard->ZombieGetID(this))
 		{
@@ -2576,7 +2602,7 @@ void Zombie::UpdateZombieJalapenoHead()
 		{
 			for (Plant* aPlant : mBoard->mPlants)
 			{
-				if (aPlant->mDead)
+				if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 					continue;
 				//Rect aPlantRect = aPlant->GetPlantRect();
 				if (aPlant->mRow == mRow && !aPlant->NotOnGround())
@@ -2589,7 +2615,7 @@ void Zombie::UpdateZombieJalapenoHead()
 #else
 		for (Plant* aPlant : mBoard->mPlants)
 		{
-			if (aPlant->mDead)
+			if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 				continue;
 			//Rect aPlantRect = aPlant->GetPlantRect();
 			if (aPlant->mRow == mRow && !aPlant->NotOnGround())
@@ -4408,7 +4434,7 @@ Plant* Zombie::IsStandingOnSpikeweed()
 
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant->mRow == mRow && aPlant->IsSpiky() && !aPlant->NotOnGround() && (!mOnHighGround || aPlant->IsOnHighGround()))
 		{
@@ -6655,7 +6681,7 @@ Plant* Zombie::FindPlantTarget(ZombieAttackType theAttackType)
 
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant->mRow == mRow)
 		{
@@ -6714,7 +6740,7 @@ void Zombie::SquishAllInSquare(int theX, int theY, ZombieAttackType theAttackTyp
 
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant->mRow == theY && aPlant->mPlantCol == theX)
 		{
@@ -6796,7 +6822,7 @@ void Zombie::CheckSquish(ZombieAttackType theAttackType)
 
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant->mRow == mRow)
 		{
@@ -8138,12 +8164,12 @@ int Zombie::TakeHelmDamage(int theDamage, unsigned int theDamageFlags)
 			PVZP_ASSERT(aBodyReanim);
 			aBodyReanim->SetImageOverride("Zombie_digger_hardhat", IMAGE_REANIM_ZOMBIE_DIGGER_HARDHAT3);
 		}
-		else if (mHelmType == HelmType::HELMTYPE_FOOTBALL && aDamageIndexAfterDamage == 1)
+		else if (mHelmType == HelmType::HELMTYPE_FOOTBALL && mZombieType != ZombieType::ZOMBIE_DLC_GIGAFOOTBALL && aDamageIndexAfterDamage == 1)
 		{
 			PVZP_ASSERT(aBodyReanim);
 			aBodyReanim->SetImageOverride("zombie_football_helmet", IMAGE_REANIM_ZOMBIE_FOOTBALL_HELMET2);
 		}
-		else if (mHelmType == HelmType::HELMTYPE_FOOTBALL && aDamageIndexAfterDamage == 2)
+		else if (mHelmType == HelmType::HELMTYPE_FOOTBALL && mZombieType != ZombieType::ZOMBIE_DLC_GIGAFOOTBALL && aDamageIndexAfterDamage == 2)
 		{
 			PVZP_ASSERT(aBodyReanim);
 			aBodyReanim->SetImageOverride("zombie_football_helmet", IMAGE_REANIM_ZOMBIE_FOOTBALL_HELMET3);
@@ -8807,7 +8833,7 @@ bool Zombie::IsTangleKelpTarget()
 
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant->mSeedType == SeedType::SEED_TANGLEKELP && aPlant->mTargetZombieID == mBoard->ZombieGetID(this))
 		{
@@ -8824,7 +8850,7 @@ bool Zombie::IsSquashTarget(Plant* theExcept)
 
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant != theExcept && aPlant->mSeedType == SeedType::SEED_SQUASH && aPlant->mTargetZombieID == anId)
 		{
@@ -9282,7 +9308,8 @@ void Zombie::PlayDeathAnim(unsigned int theDamageFlags)
 		return;
 
 	Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
-	if (aBodyReanim == nullptr || !aBodyReanim->TrackExists("anim_death"))
+	const bool aUseCrumble = (mZombieType == ZombieType::ZOMBIE_DLC_SKELETON && aBodyReanim && aBodyReanim->TrackExists("anim_crumble"));
+	if (aBodyReanim == nullptr || (!aBodyReanim->TrackExists("anim_death") && !aUseCrumble))
 	{
 		DieNoLoot();
 		return;
@@ -9385,12 +9412,12 @@ void Zombie::PlayDeathAnim(unsigned int theDamageFlags)
 		aDeathAnimRate = RandRangeFloat(24.0f, 30.0f);
 	}
 
-	const char* aDeathTrackName = "anim_death";
+	const char* aDeathTrackName = aUseCrumble ? "anim_crumble" : "anim_death";
 	int aDeathAnimHit = Rand(100);
 	bool aCanDoSuperLongDeath = mApp->HasFinishedAdventure() || mBoard->mLevel > 5;
-	if (mInPool && aBodyReanim->TrackExists("anim_waterdeath"))
+	if (mInPool && aBodyReanim->TrackExists(aUseCrumble ? "anim_watercrumble" : "anim_waterdeath"))
 	{
-		aDeathTrackName = "anim_waterdeath";
+		aDeathTrackName = aUseCrumble ? "anim_watercrumble" : "anim_waterdeath";
 		ReanimIgnoreClipRect("Zombie_duckytube", false);
 	}
 	else if (aDeathAnimHit == 99 && aBodyReanim->TrackExists("anim_superlongdeath") && aCanDoSuperLongDeath && mChilledCounter == 0 && mBoard->CountZombiesOnScreen() <= 5)
@@ -10145,7 +10172,7 @@ void Zombie::BossRVLanding()
 {
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant->mRow >= mTargetRow && aPlant->mRow <= mTargetRow + 1 && aPlant->mPlantCol >= mTargetCol && aPlant->mPlantCol <= mTargetCol + 2)
 		{
@@ -10271,7 +10298,7 @@ bool Zombie::BossCanStompRow(int theRow)
 {
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (!aPlant->NotOnGround() && aPlant->mRow >= theRow && aPlant->mRow <= theRow + 1 && aPlant->mPlantCol >= 5)
 		{
@@ -10285,7 +10312,7 @@ void Zombie::BossStompContact()
 {
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant->mRow >= mTargetRow && aPlant->mRow <= mTargetRow + 1 && aPlant->mPlantCol >= 5)
 		{

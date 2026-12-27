@@ -43,7 +43,7 @@
 | `hd2x/data/` | `17` | `37.56 MiB` | `2×` 矢量重绘艺术字图集（切英文时改名暂存至 `hd2x/data_zh/`） |
 | `hd2x_mods/beta/` | `15` | `0.65 MiB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载） |
 | `hd2x_mods/expansion/` | `8` | `0.36 MiB` | **扩展关卡包缩略图隔离层**（`thumbs/25..32`） |
-| `hd2x_mods/dlc/` | `337` | `16.50 MiB` | **DLC 独立隔离层**（5 张 `2800×1200` 背景、7 张缩略图 `33..39`、5 首独立 OGG 配乐、6 种新植物 + 3 种新僵尸 `.reanim` + `1×` 部件与 `reanim_2x/` 155 张 `2×` 超分覆写） |
+| `hd2x_mods/dlc/` | `514` | `19.76 MiB` | **DLC 独立隔离层**（5 张 `2800×1200` 背景、9 张缩略图 `33..41`、5 首独立 OGG 配乐、9 种新植物 + 5 种新僵尸 `.reanim` + `1×` 部件与 `reanim_2x/` 240 张 `2×` 超分覆写） |
 | `fonts/` | `5` | `16.43 MiB` | 4 套开源 OFL 中文字体（`ZCOOLKuaiLe-Regular.ttf` 默认、`LXGWMarkerGothic-Regular.ttf` 缺字兜底、`ChillRound-Bold.otf` 同时作为金币/价签数字体、`fusion-pixel-12px-zh_hans.ttf`）+ `pico_num.ttf`（卡片与阳光框像素数字） |
 | `lang/en/` & `lang/zh/` | `44` / `2` | `0.86` / `0.14 MiB` | **零重复双语差异包**（`lang/zh/` 仅存 2 个文本文件，不重复拷贝 `data/`） |
 
@@ -92,7 +92,7 @@
 - `src/Lawn/Widget/GameSelector.h/.cpp`：
   - 左侧第 3 块木板（原 Zombatar 槽位）改造为 **「附加关卡」** 入口并收紧精确命中框；
   - 新增独立第 4 块木板 **`ModeSignWidget`**（复用同画风 `WoodSign4` 贴图，间距 `+45px`，完整实现手掌光标 `mDoFinger = true`、`FOLEY_BLEEP` 悬停音效、`SOUND_GRAVEBUTTON` 点击音效、悬停变绿 + 按压下沉）；
-  - 新增全屏 `800×600` 双标签 **`ModeConsoleOverlay`**（Tab 0：原版/95/随机/Beta 切换 + `HardA`–`HardG` + `SUN/Lazy/Fast` 共 10 项开关；Tab 1：现代 QoL 体验套件 + 冒险模式 `1-1`~`5-10` 任意选关 Quick-Play）；
+  - 新增全屏 `800×600` 双标签 **`ModeConsoleOverlay`**（Tab 0：原版/95/随机/Beta 切换 + `HardA`–`HardH` 与 `SUN/Lazy/Fast/Value/Worth/Glove/EXmode/HardEX` 共 16 项对称 8×2 开关；Tab 1：现代 QoL 体验套件 + 冒险模式 `1-1`~`5-10` 任意选关 Quick-Play）；
   - 主界面欢迎用户名（动态 `mName + '!'`）改为 `PvzpDrawString` 走 `2×` 矢量 TTF 渲染。
 - `src/Lawn/Widget/NewOptionsDialog.h/.cpp`：恢复原生干净的 MENU 菜单布局（仅保留内置原子中英双语切换按钮，不再被模式开关挤占空间）。
 - `src/Lawn/SeedPacket.cpp`、`StoreScreen.cpp`、`AchievementsScreen.cpp`、`AwardScreen.cpp`、`ContinueDialog.cpp`、`LawnDialog.cpp`：数字居中校准、商店页码倒序修复、成就与结算全量汉化。
@@ -116,7 +116,7 @@
 - **现代 QoL 体验套件**：全局 `1×/2×/3×` 变速（局内 `Tab` 键循环 + 右上角标）、全局自动收阳光/金币（`Coin.cpp`）、卡片冷却秒数（`SeedPacket.cpp`）、僵尸血条与护甲条（`Zombie.cpp`）、**宽屏拓展视野 & 顶部独立 HUD 栏（`QOL_WIDE_HUD`，逻辑画幅 `1080×688`：左露 `140px` 房子台阶、右露 `140px` 马路、顶部 `88px` 专供卡槽/铲子/菜单/倍速标，完全不遮挡第 1 排植物与僵尸，控制台实时切换且持久化）**、冒险模式 `1-1`~`5-10` Quick-Play 任意选关（`LawnApp.cpp`，不破坏原冒险进度与中途存档）。
 - **新增独立附加关卡与扩展关卡包（独立素材隔离于 `hd2x_mods/expansion/thumbs/`）**：
   - Page 1 创意关：`GAMEMODE_CHALLENGE_BOWLING_ENDLESS`（坚果保龄球极限 40 波，`23_bowling_endless.png`）、`GAMEMODE_CHALLENGE_RANDOM_CONVEYOR`（随机传送带，允许紫卡升级植物直接种植，`24_random_conveyor.png`）；
-  - Page 2 扩展与 DLC 关卡包（`mRow = 4..6`，共 15 关，占第 2 页 20 格容量的前 3 行 15 格，隔离于 `hd2x_mods/expansion/thumbs/25..32` 与 `hd2x_mods/dlc/` 并经独立 QA 复核）：
+  - Page 2 扩展与 DLC 关卡包（`mRow = 4..7`，共 17 关，占第 2 页 20 格容量的第 1~4 行，隔离于 `hd2x_mods/expansion/thumbs/25..32` 与 `hd2x_mods/dlc/` 并经独立 QA 复核）：
     - `GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS`（植物僵尸无尽，接入 `IsSurvivalMode/IsSurvivalEndless` 真无限轮回 + 递进 6 种植物僵尸 + 最高旗数记录，`25_zombotany_endless.png`）；
     - `GAMEMODE_CHALLENGE_NIGHT_ROOF`（黑夜屋顶，20 波，`BACKGROUND_6_BOSS` 月夜屋顶 + 3 列花盆，`26_night_roof.png`）；
     - `GAMEMODE_CHALLENGE_COLUMN_ENDLESS`（排山倒海极限，40 波，屋顶 8 列花盆全列种植传送带 + `MUSIC_TUNE_CONVEYER` + 第 20/30/40 波巨人潮，`27_column_endless.png`）；
@@ -125,7 +125,7 @@
     - `GAMEMODE_CHALLENGE_BOBSLED_EXTREME`（冰河雪橇极限，40 波，泳池 4 路永久冰道 + 冰车/雪橇/海豚/巨人，`31_bobsled_extreme.png`）；
     - `GAMEMODE_CHALLENGE_AIR_RAID_EXTREME`（气球大空袭强化，30 波，浓雾 + 气球/蹦极/梯子/小丑，`32_air_raid_extreme.png`）；
     - `GAMEMODE_CHALLENGE_DLC_FOREST` / `DLC_SNOWY_FOREST` / `DLC_HALLOWEEN` / `DLC_ALLPOOL` / `DLC_HIGHGROUND`（5 张隔离于 `hd2x_mods/dlc/` 的 `2800×1200` 2× 地图关，各 30 波，配 5 首独立 OGG 配乐，缩略图 `33..37`；全泳池预放 3 睡莲 + 6 泳池清洁车，夜间高台原生 `GRIDSQUARE_HIGH_GROUND` + 开局提示）；
-    - `GAMEMODE_CHALLENGE_DLC_SHOWCASE` / `DLC_ENDLESS`（新植物试炼 30 波 & 森林极限试炼 40 波，填满 Limbo 第 2 页全部 15 格；实装 6 种 DLC 植物：火焰豌豆射手 / 寒冰坚果含裂纹与眨眼 / 回血芦荟穿透满血南瓜壳 / 电能豌豆射手穿透整行+邻行连锁电弧 / 寒冰大喷菇穿透减速 / 冰镇辣椒整行冰爆冻结+邻行减速，并已接入**大图鉴 DLC 植物翻页**与**选卡界面 `DLC 植物` 全图自由选卡标签**；另移植 3 种 `2×` 高清 DLC 专属僵尸：骑士僵尸 `2200` 铁盔 / 吸血鬼僵尸吸血回血 / 伐木工僵尸双倍重斧伤，部署于森林/雪夜/万圣节/极限试炼关，全部 `.reanim` + `1×` 部件与 `reanim_2x/` 共 155 张 `2×` 超分覆写全量隔离于 `hd2x_mods/dlc/`，缩略图 `38`/`39`）。
+    - `GAMEMODE_CHALLENGE_DLC_SHOWCASE` / `DLC_ENDLESS` / `DLC_HALLOWEEN_HAVOC` / `DLC_GIGA_GAUNTLET`（新植物试炼 30 波、森林极限试炼 40 波、万圣狂欢夜 30 波、暗黑橄榄球试炼 30 波；实装 **9 种 `2×` 高清 DLC 植物**：火焰豌豆射手 / 寒冰坚果含裂纹与眨眼 / 回血芦荟穿透满血南瓜壳 / 电能豌豆射手穿透整行+邻行连锁电弧 / 寒冰大喷菇穿透减速 / 冰镇辣椒整行冰爆冻结+邻行减速 / **菜问前后高速近战连拳** / **幽灵辣椒免疫一切僵尸攻击与爆炸、持续作祟全范围目标含气球并最终 600 伤自爆** / **飓风甘蓝全行击退减速+吹散浓雾与气球**，均已接入**大图鉴 `DLC 植物 (9)`**与**选卡界面 `DLC 植物` 全图自由选卡标签**；另移植 **5 种 `2×` 高清 DLC 专属僵尸**：骑士僵尸 `2200` 铁盔 / 吸血鬼僵尸吸血回血 / 伐木工僵尸双倍重斧伤 / **骷髅僵尸高速脆骨 `anim_crumble`/`anim_watercrumble` 碎骨死亡且陆地隐藏鸭子圈** / **暗黑橄榄球僵尸 `3200` 漆黑重盔高速冲锋**，全部 5 种已接入**大图鉴 `DLC 僵尸 (5)` 翻页**；所有 `.reanim` + `1×` 部件与 `reanim_2x/` 共 240 张 `2×` 超分覆写全量隔离于 `hd2x_mods/dlc/`，缩略图 `38..41`）。
 
 ---
 
@@ -150,7 +150,7 @@ Copy-Item -Force "D:\离线游戏\PvZ-Portable-HD-build\pvz-portable.exe" "D:\�
 
 1. **英文模式下的少量中文化贴图未分离**：切换至英文模式后，文本、XML 与字体均已正确切回英文，但少量直接替换在 `hd2x/images/` 的中文按钮贴图（如主界面墓碑、禅境花园商店按钮、`FlagMeterLevelProgress.png`、`Achievements_pedestal*.png`）目前仍显示中文；后续可像 `hd2x/data` 一样建立 `hd2x/images_zh` / `images_en` 差分切换。
 2. **仅剩 9 张未超分的 `images/` 活跃图**：8 张手写信黑色文字遮罩（`ZombieNoteBlack1~4` 等，原样比 AI 超分更清晰）+ 1 张基本不使用的 `selector_morewaystoplay_background.png`；其余 233 张为未启用的 `zombatar_*` / `quickplay_*`。
-3. **Beta 版与社区原版差异**：当前 Beta 版实现了核心数值/机制体系、10 项双栏控制台（`HardA`–`HardG` + `SUN/Lazy/Fast`）与 15 张标志性换皮贴图，但尚未引入社区完整版中的所有专属新植物/新僵尸与特殊地图机制；后续可基于 `hd2x_mods/` 隔离架构继续扩充。
+3. **Beta 版与社区原版差异**：当前 Beta 版实现了核心数值/机制体系、16 项对称控制台（`HardA`–`HardH` + `SUN/Lazy/Fast/Value/Worth/Glove/EXmode/HardEX`）与 15 张标志性换皮贴图，但尚未引入社区完整版中的所有专属新植物/新僵尸与特殊地图机制；后续可基于 `hd2x_mods/` 隔离架构继续扩充。
 4. **后续可选方向**：
    - 将其他高频小 UI（如主界面花瓶、图鉴底板）按 `vtracer` 方案 B 进一步矢量化统一画风；
    - 视需要基于 `hd2x_mods/dlc/` 独立隔离架构继续扩充其余 DLC 专属植物/僵尸；

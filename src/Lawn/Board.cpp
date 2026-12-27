@@ -681,7 +681,9 @@ void Board::PickZombieWaves()
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE)
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET)
 			mNumWaves = 30;
 		else
 			mNumWaves = 40;
@@ -970,9 +972,11 @@ void Board::LoadBackgroundImages()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS)
 		aDlcBgName = "dlc_forest.jpg";
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
-			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE)
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET)
 		aDlcBgName = "dlc_snowy_forest.jpg";
-	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN)
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC)
 		aDlcBgName = "dlc_halloween.jpg";
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL)
 		aDlcBgName = "dlc_allpool.jpg";
@@ -1004,9 +1008,13 @@ void Board::LoadBackgroundImages()
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_KNIGHT, true);
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_VAMPIRE, true);
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_LUMBERJACK, true);
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_SKELETON, true);
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_GIGAFOOTBALL, true);
 	}
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS)
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET)
 	{
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_FIREPEA);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_ICENUT);
@@ -1014,6 +1022,9 @@ void Board::LoadBackgroundImages()
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_ELECTRICPEA);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_ICYFUME);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_CHILLYPEPPER);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_BONKCHOY);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_GHOSTPEPPER);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_HURRIKALE);
 	}
 }
 
@@ -1095,6 +1106,8 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET:
 	case GameMode::GAMEMODE_SCARY_POTTER_1:
 	case GameMode::GAMEMODE_SCARY_POTTER_2:
 	case GameMode::GAMEMODE_SCARY_POTTER_3:
@@ -1972,7 +1985,9 @@ bool Board::IsRandomExcludedLevel()
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL ||
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND ||
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
-		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS;
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET;
 }
 
 LawnMower* Board::GetBottomLawnMower()
@@ -3706,6 +3721,10 @@ void Board::UpdateToolTip(const HitResult* theHitResult)
 			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "吸血鬼僵尸" : "Vampire Zombie";
 		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
 			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "伐木工僵尸" : "Lumberjack Zombie";
+		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_SKELETON)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "骷髅僵尸" : "Skeleton Zombie";
+		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_GIGAFOOTBALL)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "暗黑橄榄球僵尸" : "Giga-Football Zombie";
 		mToolTip->SetTitle(aZombieName);
 		if (mApp->CanShowAlmanac() && aZombie->mZombieType != ZombieType::ZOMBIE_REDEYE_GARGANTUAR)
 		{
@@ -8412,7 +8431,9 @@ void Board::KeyDown(KeyCode theKey)
 				aHover->mSeedType != SeedType::SEED_JALAPENO &&
 				aHover->mSeedType != SeedType::SEED_DOOMSHROOM &&
 				aHover->mSeedType != SeedType::SEED_ICESHROOM &&
-				aHover->mSeedType != SeedType::SEED_DLC_CHILLYPEPPER)
+				aHover->mSeedType != SeedType::SEED_DLC_CHILLYPEPPER &&
+				aHover->mSeedType != SeedType::SEED_DLC_GHOSTPEPPER &&
+				aHover->mSeedType != SeedType::SEED_DLC_HURRIKALE)
 			{
 				if (mCursorObject->mCursorType != CursorType::CURSOR_TYPE_NORMAL)
 					RefreshSeedPacketFromCursor();
@@ -9341,7 +9362,9 @@ bool Board::HasConveyorBeltSeedBank()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS;
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET;
 }
 
 int Board::GetNumSeedsInBank()
@@ -9426,6 +9449,7 @@ bool Board::StageHasGraveStones()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET ||
 		mApp->IsLastStandLevel() ||
 		mApp->IsIZombieLevel() ||
 		mApp->IsScaryPotterLevel())
@@ -9756,7 +9780,7 @@ void Board::KillAllPlantsInRadius(int theX, int theY, int theRadius)
 {
 	for (Plant* aPlant : mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (GetCircleRectOverlap(theX, theY, theRadius, aPlant->GetPlantRect()))
 		{

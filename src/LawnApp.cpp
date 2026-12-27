@@ -2400,6 +2400,9 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 	case SeedType::SEED_DLC_ELECTRICPEA:
 	case SeedType::SEED_DLC_ICYFUME:
 	case SeedType::SEED_DLC_CHILLYPEPPER:
+	case SeedType::SEED_DLC_BONKCHOY:
+	case SeedType::SEED_DLC_GHOSTPEPPER:
+	case SeedType::SEED_DLC_HURRIKALE:
 		return true;
 	case SeedType::SEED_GATLINGPEA:
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_GATLINGPEA] > 0;
@@ -3326,8 +3329,10 @@ std::string LawnApp::GetLocalizedChallengeName(const ChallengeDefinition& theDef
 		case GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN:      return "DLC: Halloween Night";
 		case GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL:        return "DLC: All-Pool";
 		case GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND:     return "DLC: Night High Ground";
-		case GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE:       return "DLC: New Plants Trial";
-		case GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS:        return "DLC: Forest Extreme";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE:        return "DLC: New Plants Trial";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS:         return "DLC: Forest Extreme";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN_HAVOC: return "DLC: Halloween Havoc";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET:   return "DLC: Giga Football Rush";
 		default: break;
 		}
 	}
