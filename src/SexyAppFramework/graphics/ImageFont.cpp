@@ -60,6 +60,8 @@ struct TtfGlyphEntry
 struct TtfFallbackFont
 {
 	std::string mFontFileName = "ZCOOLKuaiLe-Regular.ttf";
+	bool mAllowOflFallback = true;
+	bool mUseEmScale = true;
 	bool mTriedInit = false;
 	bool mLoaded = false;
 	std::vector<unsigned char> mFontBuf;
@@ -67,8 +69,10 @@ struct TtfFallbackFont
 	std::unordered_map<uint64_t, TtfGlyphEntry> mCache;
 	std::mutex mMutex;
 
-	explicit TtfFallbackFont(const char* fontFileName = "ZCOOLKuaiLe-Regular.ttf")
+	explicit TtfFallbackFont(const char* fontFileName = "ZCOOLKuaiLe-Regular.ttf", bool allowOflFallback = true, bool useEmScale = true)
 		: mFontFileName(fontFileName ? fontFileName : "ZCOOLKuaiLe-Regular.ttf")
+		, mAllowOflFallback(allowOflFallback)
+		, mUseEmScale(useEmScale)
 	{
 	}
 
@@ -95,13 +99,15 @@ struct TtfFallbackFont
 		else
 			baseDir = std::filesystem::current_path();
 
-		const std::array<std::filesystem::path, 5> candidates = {
+		std::vector<std::filesystem::path> candidates = {
 			baseDir / "fonts" / mFontFileName,
 			baseDir / mFontFileName,
-			baseDir / "fonts" / "ZCOOLKuaiLe-Regular.ttf",
-			baseDir / "fonts" / "pico_num.ttf",
-			baseDir / "fonts" / "fzse_gbk.ttf",
 		};
+		if (mAllowOflFallback)
+		{
+			candidates.push_back(baseDir / "fonts" / "ZCOOLKuaiLe-Regular.ttf");
+			candidates.push_back(baseDir / "fonts" / "LXGWMarkerGothic-Regular.ttf");
+		}
 		for (const auto& p : candidates)
 		{
 			std::error_code ec;
@@ -144,7 +150,9 @@ struct TtfFallbackFont
 		if (it != mCache.end())
 			return it->second.mAdvance2x < 0 ? nullptr : &it->second;
 
-		const float scale = stbtt_ScaleForPixelHeight(&mInfo, static_cast<float>(pixelHeight2x));
+		const float scale = mUseEmScale
+			? stbtt_ScaleForMappingEmToPixels(&mInfo, static_cast<float>(pixelHeight2x))
+			: stbtt_ScaleForPixelHeight(&mInfo, static_cast<float>(pixelHeight2x));
 		int glyphIdx = stbtt_FindGlyphIndex(&mInfo, static_cast<int>(cp));
 		if (glyphIdx == 0)
 		{
@@ -234,13 +242,15 @@ struct TtfFallbackFont
 	}
 };
 
-TtfFallbackFont gTtfFallback("ZCOOLKuaiLe-Regular.ttf");
-TtfFallbackFont gPicoNumFallback("pico_num.ttf");
-TtfFallbackFont gUiNumFallback("ui_num.ttf");
+TtfFallbackFont gTtfFallback("ZCOOLKuaiLe-Regular.ttf", true, true);
+TtfFallbackFont gOflGlyphFallback("LXGWMarkerGothic-Regular.ttf", false, true);
+TtfFallbackFont gPicoNumFallback("pico_num.ttf", false, false);
+TtfFallbackFont gUiNumFallback("ui_num.ttf", false, false);
 
 struct ChineseTtfStyle
 {
 	bool mIsOutlineOnlyLayer = false;
+	bool mKeepCallerColor = false;
 	int mOutlinePx2x = 0;
 	Color mOutlineColor = Color(14, 14, 14, 255);
 	bool mOverrideFillColor = false;
@@ -251,11 +261,21 @@ struct ChineseTtfStyle
 static ChineseTtfStyle GetChineseTtfStyle(const std::string& theSourceFile, const std::string& theLayerName, size_t theLayerCount)
 {
 	ChineseTtfStyle st;
-	if (theLayerName == "Outline" || theSourceFile.find("Outline") != std::string::npos)
+	if (Sexy::StrEqualsIgnoreCase(theLayerName, "Outline"))
 	{
 		st.mIsOutlineOnlyLayer = true;
+		st.mKeepCallerColor = false;
 		st.mOutlinePx2x = 4;
 		st.mOutlineColor = Color(14, 14, 14, 255);
+		return st;
+	}
+	if (theSourceFile.find("outback") != std::string::npos ||
+		theSourceFile.find("Outback") != std::string::npos ||
+		theSourceFile.find("Outline") != std::string::npos)
+	{
+		st.mIsOutlineOnlyLayer = true;
+		st.mKeepCallerColor = true;
+		st.mOutlinePx2x = 4;
 		return st;
 	}
 	if (theSourceFile.find("BrightGreenInset") != std::string::npos)
@@ -298,7 +318,7 @@ static ChineseTtfStyle GetChineseTtfStyle(const std::string& theSourceFile, cons
 	{
 		st.mOutlinePx2x = (theSourceFile.find("24") != std::string::npos ||
 			theSourceFile.find("28") != std::string::npos ||
-			theSourceFile.find("36") != std::string::npos) ? 4 : 3;
+			theSourceFile.find("36") != std::string::npos) ? 4 : 2;
 		st.mOutlineColor = Color(14, 14, 14, 255);
 	}
 	return st;
@@ -340,6 +360,10 @@ void Sexy::ClearTtfFallbackCache()
 	{
 		std::scoped_lock lock(gTtfFallback.mMutex);
 		gTtfFallback.mCache.clear();
+	}
+	{
+		std::scoped_lock lock(gOflGlyphFallback.mMutex);
+		gOflGlyphFallback.mCache.clear();
 	}
 	{
 		std::scoped_lock lock(gPicoNumFallback.mMutex);
@@ -737,6 +761,7 @@ bool FontData::HandleCommand(const ListDataElement& theParams)
 
 				mFontLayerList.push_back(FontLayer(this));
 				FontLayer* aFontLayer = &mFontLayerList.back();
+				aFontLayer->mLayerName = aLayerName;
 
 				if (!mFontLayerMap.insert(FontLayerMap::value_type(aLayerName, aFontLayer)).second)
 				{
@@ -761,6 +786,7 @@ bool FontData::HandleCommand(const ListDataElement& theParams)
 
 				mFontLayerList.push_back(FontLayer(*aSourceLayer));
 				FontLayer* aFontLayer = &mFontLayerList.back();
+				aFontLayer->mLayerName = aLayerName;
 
 				if (!mFontLayerMap.insert(FontLayerMap::value_type(aLayerName, aFontLayer)).second)
 				{
@@ -1722,6 +1748,8 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 				gEntry = gUiNumFallback.GetGlyph(theChar, targetPx2x);
 			if (!gEntry)
 				gEntry = gTtfFallback.GetGlyph(theChar, targetPx2x);
+			if (!gEntry && !isPicoFont)
+				gEntry = gOflGlyphFallback.GetGlyph(theChar, targetPx2x);
 			if (gEntry)
 			{
 				const int sp = (thePrevChar != 0) ? static_cast<int>(anActiveFontLayer->mBaseFontLayer->mSpacing * effScale) : 0;
@@ -1852,7 +1880,7 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 
 			double aScale = mScale;
 			if (aLayerPointSize != 0)
-				aScale *= (float)mPointSize / (float)aLayerPointSize;
+				aScale *= static_cast<double>(mPointSize) / static_cast<double>(aLayerPointSize);
 
 			const bool isBrianneBodyDraw = anActiveFontLayer->mBaseFontLayer->mFontData &&
 				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
@@ -1880,12 +1908,18 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 				const bool aUseUiNum = (!aUsePico && isBrianneBodyDraw && isZhTtfDraw && IsUiNumericChar(aChar));
 				const int aPrimaryOutline = aStyle.mIsOutlineOnlyLayer ? aStyle.mOutlinePx2x : 0;
 				const TtfGlyphEntry* gEntry = nullptr;
+				bool aUsedOflBackup = false;
 				if (aUsePico)
 					gEntry = gPicoNumFallback.GetGlyph(aChar, targetPx2x);
 				else if (aUseUiNum)
 					gEntry = gUiNumFallback.GetGlyph(aChar, targetPx2x);
 				if (!gEntry)
 					gEntry = gTtfFallback.GetGlyph(aChar, targetPx2x, aPrimaryOutline);
+				if (!gEntry && !isPicoFontDraw)
+				{
+					gEntry = gOflGlyphFallback.GetGlyph(aChar, targetPx2x, aPrimaryOutline);
+					aUsedOflBackup = (gEntry != nullptr);
+				}
 				if (gEntry)
 				{
 					Color aColor;
@@ -1894,7 +1928,7 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 					aColor.mBlue = std::min((theColor.mBlue * anActiveFontLayer->mBaseFontLayer->mColorMult.mBlue / 255) + anActiveFontLayer->mBaseFontLayer->mColorAdd.mBlue, 255);
 					aColor.mAlpha = std::min((theColor.mAlpha * anActiveFontLayer->mBaseFontLayer->mColorMult.mAlpha / 255) + anActiveFontLayer->mBaseFontLayer->mColorAdd.mAlpha, 255);
 
-					if (aStyle.mIsOutlineOnlyLayer)
+					if (aStyle.mIsOutlineOnlyLayer && !aStyle.mKeepCallerColor)
 					{
 						aColor = Color(aStyle.mOutlineColor.mRed, aStyle.mOutlineColor.mGreen, aStyle.mOutlineColor.mBlue, aColor.mAlpha);
 					}
@@ -1910,7 +1944,10 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 
 					if (!aStyle.mIsOutlineOnlyLayer && aStyle.mOutlinePx2x > 0 && !aUsePico && !aUseUiNum)
 					{
-						if (const TtfGlyphEntry* gOut = gTtfFallback.GetGlyph(aChar, targetPx2x, aStyle.mOutlinePx2x))
+						const TtfGlyphEntry* gOut = aUsedOflBackup
+							? gOflGlyphFallback.GetGlyph(aChar, targetPx2x, aStyle.mOutlinePx2x)
+							: gTtfFallback.GetGlyph(aChar, targetPx2x, aStyle.mOutlinePx2x);
+						if (gOut)
 						{
 							if (gOut->mImage && gOut->mW > 0 && gOut->mH > 0)
 							{

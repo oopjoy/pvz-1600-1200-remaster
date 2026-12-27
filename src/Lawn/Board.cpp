@@ -1769,9 +1769,7 @@ void Board::StartLevel()
 	mApp->mLastLevelStats->Reset();
 	mChallenge->StartLevel();
 
-	// the unsigned underflow below is intentional
-	unsigned int aSurvivalStage = mApp->mGameMode - GAMEMODE_SURVIVAL_ENDLESS_STAGE_1;
-	if (aSurvivalStage <= 4) {
+	if (mApp->IsSurvivalEndless(mApp->mGameMode)) {
 		if (GetSurvivalFlagsCompleted() >= 20) {
 			ReportAchievement::GiveAchievement(mApp, Immortal, true);
 		}
@@ -1803,7 +1801,10 @@ void Board::StartLevel()
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS ||
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS ||
 		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME))
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
+		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN))
 	{
 		if (!mAdvice->IsBeingDisplayed())
 		{
@@ -2247,6 +2248,9 @@ Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedTyp
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_FOREST &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN &&
 		theSeedType != SeedType::SEED_LILYPAD &&
 		theSeedType != SeedType::SEED_FLOWERPOT &&
 		theSeedType != SeedType::SEED_GRAVEBUSTER &&
@@ -2683,11 +2687,22 @@ ZombieType Board::PickZombieType(int theZombiePoints, int theWaveIndex, ZombiePi
 				continue;
 			}
 		}
+		else if (aGameMode == GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME ||
+			aGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME)
+		{
+			// Allow themed headliners from wave 0, while keeping point budget & non-headliner wave gates intact
+			const bool aIsHeadliner =
+				(aZombieType == ZombieType::ZOMBIE_BOBSLED ||
+				 aZombieType == ZombieType::ZOMBIE_ZAMBONI ||
+				 aZombieType == ZombieType::ZOMBIE_BALLOON);
+			if (theZombiePoints < aZombieDef.mZombieValue)
+				continue;
+			if (!aIsHeadliner && (theWaveIndex + 1 < aZombieDef.mFirstAllowedWave))
+				continue;
+		}
 		else if (aGameMode != GameMode::GAMEMODE_CHALLENGE_POGO_PARTY &&
 			aGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_BONANZA &&
-			aGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME &&
-			aGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID &&
-			aGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME)
+			aGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID)
 		{
 			int aFirstAllowedWave = aZombieDef.mFirstAllowedWave;
 			// Endless mode gradually moves the first allowed wave earlier
@@ -2898,6 +2913,9 @@ Zombie* Board::AddZombieInRow(ZombieType theZombieType, int theRow, int theFromW
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_FOREST &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN &&
 		!(mApp->IsAdventureMode() && mLevel == 1) &&
 		theZombieType != ZombieType::ZOMBIE_FLAG &&
 		theZombieType != ZombieType::ZOMBIE_BOSS &&
@@ -9074,6 +9092,7 @@ bool Board::StageHasGraveStones()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
 		mApp->IsLastStandLevel() ||
 		mApp->IsIZombieLevel() ||
 		mApp->IsScaryPotterLevel())

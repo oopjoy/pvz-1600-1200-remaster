@@ -150,5 +150,5 @@ Copy-Item -Force "D:\离线游戏\PvZ-Portable-HD-build\pvz-portable.exe" "D:\�
 4. **本地备份文件清理（非阻断）**：`fonts/pico_num_sharp_backup.ttf` 仅作本地备份保留，对外打包时可剔除（`fonts/ui_num.ttf` 为中文 TTF 数字回退字体，**请勿删除**）。
 5. **后续可选方向**：
    - 将其他高频小 UI（如主界面花瓶、图鉴底板）按 `vtracer` 方案 B 进一步矢量化统一画风；
-   - 精选移植 **DLC 版** 经典小游戏作为附加关卡；
+   - 视需要基于 `hd2x_mods/dlc/` 独立隔离架构继续扩充其余 DLC 地图（全泳池、夜间高台等）与原创配乐；
    - 补齐 `hd2x/images` 中英双语贴图切换。

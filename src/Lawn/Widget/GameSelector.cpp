@@ -279,8 +279,16 @@ public:
 		mQolRects[2] = Rect(100, 150, 296, 36);
 		mQolRects[3] = Rect(406, 150, 294, 36);
 		mFontRect = Rect(100, 498, 214, 36);
-		mResetRect = Rect(332, 498, 175, 36);
-		mDoneRect = Rect(525, 498, 175, 36);
+		if (mOwner->mIsChineseUi)
+		{
+			mResetRect = Rect(332, 498, 175, 36);
+			mDoneRect = Rect(525, 498, 175, 36);
+		}
+		else
+		{
+			mResetRect = Rect(215, 498, 165, 36);
+			mDoneRect = Rect(420, 498, 165, 36);
+		}
 	}
 
 	static uint32_t FlagForRow(int theRow)
@@ -423,7 +431,8 @@ public:
 		{
 			mOwner->mApp->mChineseFontIndex = (mOwner->mApp->mChineseFontIndex + 1) % 4;
 			mOwner->mApp->ApplyChineseFontSelection();
-			mOwner->mApp->WriteToRegistry();
+			mOwner->mApp->RegistryWriteInteger("ChineseFontIndex", mOwner->mApp->mChineseFontIndex);
+			mOwner->mApp->SexyAppBase::WriteToRegistry();
 			mOwner->mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
 			MarkDirty();
 			return;
@@ -584,8 +593,8 @@ public:
 
 		const bool aBetaActive = mOwner->mApp->mIsBetaMode;
 		const char* aSubTitle = mOwner->mIsChineseUi
-			? (aBetaActive ? "Beta 原版难度词条 & 官方指令（可自由叠加）" : "Beta 难度与指令（勾选自动启用 Beta困难版）")
-			: (aBetaActive ? "Beta Hard Modifiers & Official Switches" : "Beta Modifiers (Click to enable Beta Hard)");
+			? (aBetaActive ? "Beta 原版难度词条 & 辅助指令（可自由叠加）" : "Beta 难度与指令（勾选自动启用 Beta困难版）")
+			: (aBetaActive ? "Beta Hard Modifiers & Helper Commands" : "Beta Modifiers (Click to enable Beta Hard)");
 		PvzpDrawString(g, aSubTitle, r.mX + r.mWidth / 2, 182, aFont,
 			aBetaActive ? Color(176, 236, 168) : Color(160, 164, 194), DrawStringJustification::DS_ALIGN_CENTER);
 
@@ -1317,46 +1326,54 @@ void GameSelector::Draw(Graphics* g)
 		);
 	}
 
-	if (mApp->mPlayerInfo && mApp->mPlayerInfo->mName.size() &&
-		mSelectorState != SelectorAnimState::SELECTOR_OPEN && mSelectorState != SelectorAnimState::SELECTOR_NEW_USER)
 	{
 		auto* aSignFont = Sexy::FONT_BRIANNETOD16 ? Sexy::FONT_BRIANNETOD16 : Sexy::FONT_DWARVENTODCRAFT18;
 
 		// WoodSign1: "欢迎回来，" + player name (live TTF, unified with all 4 planks)
-		int aSign1Idx = aSelectorReanim->FindTrackIndex("woodsign1");
-		SexyTransform2D aSign1Mat;
-		aSelectorReanim->GetAttachmentOverlayMatrix(aSign1Idx, aSign1Mat);
-		const int aWelcomeX = static_cast<int>(aSign1Mat.m02 + 170.5f);
-		const int aWelcomeY = static_cast<int>(aSign1Mat.m12 + 78.0f);
-		const char* aWelcomeHdr = mIsChineseUi ? "欢迎回来，" : "Welcome back,";
-		PvzpDrawString(g, aWelcomeHdr, aWelcomeX + 1, aWelcomeY + 1, aSignFont, Color(18, 32, 14, 220), DrawStringJustification::DS_ALIGN_CENTER);
-		PvzpDrawString(g, aWelcomeHdr, aWelcomeX, aWelcomeY, aSignFont, Color(102, 240, 88), DrawStringJustification::DS_ALIGN_CENTER);
+		if (mApp->mPlayerInfo && mApp->mPlayerInfo->mName.size() &&
+			mSelectorState != SelectorAnimState::SELECTOR_OPEN && mSelectorState != SelectorAnimState::SELECTOR_NEW_USER)
+		{
+			int aSign1Idx = aSelectorReanim->FindTrackIndex("woodsign1");
+			SexyTransform2D aSign1Mat;
+			aSelectorReanim->GetAttachmentOverlayMatrix(aSign1Idx, aSign1Mat);
+			const int aWelcomeX = static_cast<int>(aSign1Mat.m02 + 170.5f);
+			const int aWelcomeY = static_cast<int>(aSign1Mat.m12 + 78.0f);
+			const char* aWelcomeHdr = mIsChineseUi ? "欢迎回来，" : "Welcome back,";
+			PvzpDrawString(g, aWelcomeHdr, aWelcomeX + 1, aWelcomeY + 1, aSignFont, Color(18, 32, 14, 220), DrawStringJustification::DS_ALIGN_CENTER);
+			PvzpDrawString(g, aWelcomeHdr, aWelcomeX, aWelcomeY, aSignFont, Color(102, 240, 88), DrawStringJustification::DS_ALIGN_CENTER);
 
-		std::string aWelcomeStr = mApp->mPlayerInfo->mName + '!';
-		const int aUserX = static_cast<int>(aSign1Mat.m02 + 170.5f);
-		const int aUserY = static_cast<int>(aSign1Mat.m12 + 102.5f);
-		PvzpDrawString(g, aWelcomeStr, aUserX + 1, aUserY + 1, aSignFont, Color(34, 24, 16, 210), DrawStringJustification::DS_ALIGN_CENTER);
-		PvzpDrawString(g, aWelcomeStr, aUserX, aUserY, aSignFont, Color(255, 245, 200), DrawStringJustification::DS_ALIGN_CENTER);
+			std::string aWelcomeStr = mApp->mPlayerInfo->mName + '!';
+			const int aUserX = static_cast<int>(aSign1Mat.m02 + 170.5f);
+			const int aUserY = static_cast<int>(aSign1Mat.m12 + 102.5f);
+			PvzpDrawString(g, aWelcomeStr, aUserX + 1, aUserY + 1, aSignFont, Color(34, 24, 16, 210), DrawStringJustification::DS_ALIGN_CENTER);
+			PvzpDrawString(g, aWelcomeStr, aUserX, aUserY, aSignFont, Color(255, 245, 200), DrawStringJustification::DS_ALIGN_CENTER);
+		}
 
-		// WoodSign2: "点击这里，更改用户" (live TTF + bright-green hover & press sink)
+		// WoodSign2: "点击这里，更改用户" (always follows woodsign2 track, exact center 145.5)
 		if (mChangeUserButton && mChangeUserButton->mVisible)
 		{
+			int aSign2Idx = aSelectorReanim->FindTrackIndex("woodsign2");
+			SexyTransform2D aSign2Mat;
+			aSelectorReanim->GetAttachmentOverlayMatrix(aSign2Idx, aSign2Mat);
 			const bool aHot2 = mChangeUserButton->mIsOver || mChangeUserButton->mIsDown;
 			const int aSink2 = mChangeUserButton->mIsDown ? 1 : 0;
-			const int aX2 = mChangeUserButton->mX + mChangeUserButton->mWidth / 2;
-			const int aY2 = mChangeUserButton->mY + mChangeUserButton->mHeight / 2 + 7 + aSink2;
+			const int aX2 = static_cast<int>(aSign2Mat.m02 + 145.5f);
+			const int aY2 = static_cast<int>(aSign2Mat.m12 + 32.0f) + aSink2;
 			const char* aLbl2 = mIsChineseUi ? "点击这里，更改用户" : "Click here to change user";
 			PvzpDrawString(g, aLbl2, aX2 + 1, aY2 + 1, aSignFont, Color(20, 14, 8, 220), DrawStringJustification::DS_ALIGN_CENTER);
 			PvzpDrawString(g, aLbl2, aX2, aY2, aSignFont, aHot2 ? Color(112, 248, 102) : Color(246, 238, 214), DrawStringJustification::DS_ALIGN_CENTER);
 		}
 
-		// WoodSign3: "附加关卡" (live TTF + bright-green hover & press sink)
+		// WoodSign3: "附加关卡" (always follows woodsign3 track, exact center 139.5)
 		if (mZombatarButton && mZombatarButton->mVisible)
 		{
+			int aSign3Idx = aSelectorReanim->FindTrackIndex("woodsign3");
+			SexyTransform2D aSign3Mat;
+			aSelectorReanim->GetAttachmentOverlayMatrix(aSign3Idx, aSign3Mat);
 			const bool aHot3 = mZombatarButton->mIsOver || mZombatarButton->mIsDown;
 			const int aSink3 = mZombatarButton->mIsDown ? 1 : 0;
-			const int aX3 = mZombatarButton->mX + mZombatarButton->mWidth / 2;
-			const int aY3 = mZombatarButton->mY + mZombatarButton->mHeight / 2 + 5 + aSink3;
+			const int aX3 = static_cast<int>(aSign3Mat.m02 + 139.5f);
+			const int aY3 = static_cast<int>(aSign3Mat.m12 + 34.0f) + aSink3;
 			const char* aLbl3 = mIsChineseUi ? "附加关卡" : "Extra Levels";
 			PvzpDrawString(g, aLbl3, aX3 + 1, aY3 + 1, aSignFont, Color(20, 14, 8, 220), DrawStringJustification::DS_ALIGN_CENTER);
 			PvzpDrawString(g, aLbl3, aX3, aY3, aSignFont, aHot3 ? Color(112, 248, 102) : Color(246, 238, 214), DrawStringJustification::DS_ALIGN_CENTER);

@@ -253,22 +253,40 @@ bool ApplyLanguageSwitch(const std::filesystem::path& theResDir, bool theToChine
 	const std::filesystem::path aBakStrings = theResDir / "properties" / "LawnStrings.txt.lang_bak";
 	const std::filesystem::path aBakXml = theResDir / "properties" / "pvz-portable.xml.lang_bak";
 	std::error_code bakEc;
-	const bool aBackedStrings = std::filesystem::exists(aDstStrings, bakEc) &&
-		std::filesystem::copy_file(aDstStrings, aBakStrings, std::filesystem::copy_options::overwrite_existing, bakEc);
+	const bool aHasDstStrings = std::filesystem::exists(aDstStrings, bakEc);
 	bakEc.clear();
-	const bool aBackedXml = std::filesystem::exists(aDstXml, bakEc) &&
+	const bool aBackedStrings = aHasDstStrings &&
+		std::filesystem::copy_file(aDstStrings, aBakStrings, std::filesystem::copy_options::overwrite_existing, bakEc);
+	if (aHasDstStrings && (!aBackedStrings || bakEc))
+	{
+		rollbackAll();
+		outError = "Failed to backup LawnStrings.txt: " + bakEc.message();
+		return false;
+	}
+	bakEc.clear();
+	const bool aHasDstXml = std::filesystem::exists(aDstXml, bakEc);
+	bakEc.clear();
+	const bool aBackedXml = aHasDstXml &&
 		std::filesystem::copy_file(aDstXml, aBakXml, std::filesystem::copy_options::overwrite_existing, bakEc);
+	if (aHasDstXml && (!aBackedXml || bakEc))
+	{
+		if (aBackedStrings) { std::error_code rEc; std::filesystem::remove(aBakStrings, rEc); }
+		rollbackAll();
+		outError = "Failed to backup pvz-portable.xml: " + bakEc.message();
+		return false;
+	}
 	auto restoreProps = [&]() {
-		std::error_code rEc;
 		if (aBackedStrings)
 		{
-			std::filesystem::copy_file(aBakStrings, aDstStrings, std::filesystem::copy_options::overwrite_existing, rEc);
-			std::filesystem::remove(aBakStrings, rEc);
+			std::error_code rEc;
+			if (std::filesystem::copy_file(aBakStrings, aDstStrings, std::filesystem::copy_options::overwrite_existing, rEc) && !rEc)
+				std::filesystem::remove(aBakStrings, rEc);
 		}
 		if (aBackedXml)
 		{
-			std::filesystem::copy_file(aBakXml, aDstXml, std::filesystem::copy_options::overwrite_existing, rEc);
-			std::filesystem::remove(aBakXml, rEc);
+			std::error_code rEc;
+			if (std::filesystem::copy_file(aBakXml, aDstXml, std::filesystem::copy_options::overwrite_existing, rEc) && !rEc)
+				std::filesystem::remove(aBakXml, rEc);
 		}
 	};
 

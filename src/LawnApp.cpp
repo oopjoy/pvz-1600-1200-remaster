@@ -292,6 +292,7 @@ void LawnApp::KillBoard()
 		if (mQuickPlayLevel > 0 && mPlayerInfo && mBoardResult != BoardResult::BOARDRESULT_RESTART)
 		{
 			mPlayerInfo->mLevel = mSavedAdventureLevel;
+			mPlayerInfo->mCoins = mSavedAdventureCoins;
 			mQuickPlayLevel = 0;
 		}
 	}
@@ -3298,6 +3299,8 @@ std::string LawnApp::GetLocalizedChallengeName(const ChallengeDefinition& theDef
 	{
 		switch (theDef.mChallengeMode)
 		{
+		case GameMode::GAMEMODE_CHALLENGE_SQUIRREL:          return "Squirrel";
+		case GameMode::GAMEMODE_TREE_OF_WISDOM:              return "Tree of Wisdom";
 		case GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM:     return "Scaredy's Dream";
 		case GameMode::GAMEMODE_CHALLENGE_BOWLING_ENDLESS:   return "Bowling Extreme";
 		case GameMode::GAMEMODE_CHALLENGE_RANDOM_CONVEYOR:   return "Random Conveyor";
@@ -3314,6 +3317,13 @@ std::string LawnApp::GetLocalizedChallengeName(const ChallengeDefinition& theDef
 		case GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN:      return "DLC: Halloween Night";
 		default: break;
 		}
+	}
+	else
+	{
+		if (theDef.mChallengeMode == GameMode::GAMEMODE_CHALLENGE_SQUIRREL)
+			return "松鼠";
+		if (theDef.mChallengeMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
+			return "智慧树";
 	}
 	return std::string(PvzpStringTranslate(theDef.mChallengeName));
 }
@@ -3427,6 +3437,7 @@ void LawnApp::StartQuickPlayAdventure(int theLevel)
 		return;
 	KillGameSelector();
 	mSavedAdventureLevel = mPlayerInfo->mLevel;
+	mSavedAdventureCoins = mPlayerInfo->mCoins;
 	mQuickPlayLevel = theLevel;
 	mPlayerInfo->mLevel = theLevel;
 	PreNewGame(GameMode::GAMEMODE_ADVENTURE, false);
