@@ -245,7 +245,7 @@ struct TtfFallbackFont
 TtfFallbackFont gTtfFallback("ZCOOLKuaiLe-Regular.ttf", true, true);
 TtfFallbackFont gOflGlyphFallback("LXGWMarkerGothic-Regular.ttf", false, true);
 TtfFallbackFont gPicoNumFallback("pico_num.ttf", false, false);
-TtfFallbackFont gUiNumFallback("ui_num.ttf", false, false);
+TtfFallbackFont gUiNumFallback("ChillRound-Bold.otf", false, true);
 
 struct ChineseTtfStyle
 {
@@ -329,7 +329,7 @@ static bool IsUiNumericChar(char32_t cp)
 	return (cp >= '0' && cp <= '9') || cp == '$' || cp == ',' || cp == '/' || cp == '%' || cp == '.';
 }
 
-static bool IsChineseTtfModeActive()
+static bool IsChineseTtfModeActiveImpl()
 {
 	static int sCached = -1;
 	if (sCached < 0)
@@ -378,6 +378,11 @@ void Sexy::ClearTtfFallbackCache()
 void Sexy::SetChineseTtfFontFile(const std::string& theFilename)
 {
 	gTtfFallback.SetFontFile(theFilename);
+}
+
+bool Sexy::IsChineseTtfModeActive()
+{
+	return IsChineseTtfModeActiveImpl();
 }
 
 DataElement::DataElement() :
@@ -1582,7 +1587,9 @@ void ImageFont::GenerateActiveFontLayers()
 				double aLayerPointSize = 1;
 				double aPointSize = mScale;
 
-				if ((mScale == 1.0) && ((aFontLayer->mPointSize == 0) || (mPointSize == aFontLayer->mPointSize)))
+				const bool aSkipAtlasResample = IsChineseTtfModeActive() ||
+					(mFontData && mFontData->mSourceFile.find("Pico129") != std::string::npos);
+				if (aSkipAtlasResample || ((mScale == 1.0) && ((aFontLayer->mPointSize == 0) || (mPointSize == aFontLayer->mPointSize))))
 				{
 					anActiveFontLayer->mScaledImage = aFontLayer->mImage;
 
@@ -1721,7 +1728,9 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 
 		const bool isBrianneBody = anActiveFontLayer->mBaseFontLayer->mFontData &&
 			(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
-			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos);
+			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos ||
+			 (anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("ContinuumBold14") != std::string::npos &&
+			  anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("outback") == std::string::npos));
 		const bool isPicoFont = anActiveFontLayer->mBaseFontLayer->mFontData &&
 			anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
 
@@ -1884,7 +1893,9 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 
 			const bool isBrianneBodyDraw = anActiveFontLayer->mBaseFontLayer->mFontData &&
 				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
-				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos);
+				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos ||
+				 (anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("ContinuumBold14") != std::string::npos &&
+				  anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("outback") == std::string::npos));
 			const bool isPicoFontDraw = anActiveFontLayer->mBaseFontLayer->mFontData &&
 				anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
 

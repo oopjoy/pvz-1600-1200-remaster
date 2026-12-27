@@ -417,7 +417,24 @@ void StoreScreen::DrawItem(Graphics* g, int theItemPosition, StoreItem theItemTy
 	{
 		g->DrawImage(Sexy::IMAGE_STORE_PRICETAG, aPosX - 3, aPosY + 70);
 		std::string aCostString = LawnApp::GetMoneyString(GetItemCost(theItemType));
-		PvzpDrawString(g, aCostString, aPosX + 24, aPosY + 82, Sexy::FONT_BRIANNETOD12, Color::Black, DS_ALIGN_CENTER);
+		if (Sexy::IsChineseTtfModeActive())
+		{
+			if (auto* aTagFont = dynamic_cast<Sexy::ImageFont*>(Sexy::FONT_BRIANNETOD12))
+			{
+				const double aOldScale = aTagFont->mScale;
+				aTagFont->SetScale(22.0 / 24.0);
+				PvzpDrawString(g, aCostString, aPosX + 25, aPosY + 82, aTagFont, Color::Black, DS_ALIGN_CENTER);
+				aTagFont->SetScale(aOldScale);
+			}
+			else
+			{
+				PvzpDrawString(g, aCostString, aPosX + 24, aPosY + 82, Sexy::FONT_BRIANNETOD12, Color::Black, DS_ALIGN_CENTER);
+			}
+		}
+		else
+		{
+			PvzpDrawString(g, aCostString, aPosX + 24, aPosY + 82, Sexy::FONT_BRIANNETOD12, Color::Black, DS_ALIGN_CENTER);
+		}
 	}
 	auto drawOutlinedLabel = [&](const char* theLabel, const Rect& theRect)
 	{
@@ -515,7 +532,24 @@ void StoreScreen::Draw(Graphics* g)
 	g->SetColor(Color(180, 255, 90));
 	g->SetFont(Sexy::FONT_CONTINUUMBOLD14);
 	std::string aCoinLabel = mApp->GetMoneyString(mApp->mPlayerInfo->mCoins);
-	g->DrawString(aCoinLabel, STORESCREEN_COINBANK_X + 116 - Sexy::FONT_CONTINUUMBOLD14->StringWidth(aCoinLabel), STORESCREEN_COINBANK_Y + 24);
+	if (Sexy::IsChineseTtfModeActive())
+	{
+		if (auto* aCoinFont = dynamic_cast<Sexy::ImageFont*>(Sexy::FONT_CONTINUUMBOLD14))
+		{
+			const double aOldScale = aCoinFont->mScale;
+			aCoinFont->SetScale(30.0 / 46.0);
+			g->DrawString(aCoinLabel, STORESCREEN_COINBANK_X + 118 - aCoinFont->StringWidth(aCoinLabel), STORESCREEN_COINBANK_Y + 20);
+			aCoinFont->SetScale(aOldScale);
+		}
+		else
+		{
+			g->DrawString(aCoinLabel, STORESCREEN_COINBANK_X + 116 - Sexy::FONT_CONTINUUMBOLD14->StringWidth(aCoinLabel), STORESCREEN_COINBANK_Y + 24);
+		}
+	}
+	else
+	{
+		g->DrawString(aCoinLabel, STORESCREEN_COINBANK_X + 116 - Sexy::FONT_CONTINUUMBOLD14->StringWidth(aCoinLabel), STORESCREEN_COINBANK_Y + 24);
+	}
 
 	if (!mPrevButton->mDisabled)
 	{

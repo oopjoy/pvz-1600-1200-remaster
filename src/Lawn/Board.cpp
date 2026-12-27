@@ -7702,7 +7702,24 @@ void Board::DrawUICoinBank(Graphics* g)
 	g->SetColor(Color(180, 255, 90, anAlpha));
 	g->SetFont(Sexy::FONT_CONTINUUMBOLD14);
 	std::string aCoinLabel = mApp->GetMoneyString(mApp->mPlayerInfo->mCoins);
-	g->DrawString(aCoinLabel, aPosX + 116 - Sexy::FONT_CONTINUUMBOLD14->StringWidth(aCoinLabel), aPosY + 24);
+	if (Sexy::IsChineseTtfModeActive())
+	{
+		if (auto* aCoinFont = dynamic_cast<Sexy::ImageFont*>(Sexy::FONT_CONTINUUMBOLD14))
+		{
+			const double aOldScale = aCoinFont->mScale;
+			aCoinFont->SetScale(30.0 / 46.0);
+			g->DrawString(aCoinLabel, aPosX + 118 - aCoinFont->StringWidth(aCoinLabel), aPosY + 20);
+			aCoinFont->SetScale(aOldScale);
+		}
+		else
+		{
+			g->DrawString(aCoinLabel, aPosX + 116 - Sexy::FONT_CONTINUUMBOLD14->StringWidth(aCoinLabel), aPosY + 24);
+		}
+	}
+	else
+	{
+		g->DrawString(aCoinLabel, aPosX + 116 - Sexy::FONT_CONTINUUMBOLD14->StringWidth(aCoinLabel), aPosY + 24);
+	}
 	g->SetColorizeImages(false);
 }
 

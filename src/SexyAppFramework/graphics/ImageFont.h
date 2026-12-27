@@ -208,6 +208,7 @@ public:
 
 void ClearTtfFallbackCache();
 void SetChineseTtfFontFile(const std::string& theFilename);
+bool IsChineseTtfModeActive();
 
 }
 
