@@ -591,7 +591,7 @@ public:
 
 		PvzpDrawString(g, mOwner->mIsChineseUi ? "难度词条 (HardA ~ HardG)" : "Difficulty (HardA - HardG)",
 			r.mX + 24, 206, aSmallFont, Color(180, 192, 230), DrawStringJustification::DS_ALIGN_LEFT);
-		PvzpDrawString(g, mOwner->mIsChineseUi ? "官方指令 (游玩前必读 / ini)" : "Official Switches (SUN / ini)",
+		PvzpDrawString(g, mOwner->mIsChineseUi ? "辅助指令 (减压 / 便利)" : "Helper Commands",
 			r.mX + 330, 206, aSmallFont, Color(245, 215, 130), DrawStringJustification::DS_ALIGN_LEFT);
 
 		static const char* kZhHard[kHardCount] = {
@@ -602,7 +602,7 @@ public:
 			"HardE  坟墓模式 (额外墓碑)",
 			"HardF  隐形僵尸 (全员隐身)",
 			"HardG  迷雾模式 (强制浓雾)",
-			"SUN  阳光加强 (25→50, 15→25)",
+			"SUN  阳光加强 (25->50, 15->25)",
 			"Lazy  自动收集阳光与金币",
 			"Fast  战斗全局 2× 加速"
 		};
