@@ -672,20 +672,19 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 
 		_Font* aTextFont = Sexy::FONT_PICO129;
 		// Bottom white cost bar in seeds SVG is x=[3.5, 46.5] (center 25.0), y=[53.5, 66.5] (center 60.0).
-		// pico_num.ttf at stbtt pixelHeight2x=27 matches Mockup B (10.5px tall, ink center at baseline - 4.5 -> 64.5 centers at 60.0).
-		// Route both 1x and scaled cards (Almanac/SeedChooser/Store) through TTF DrawStringEx via ImageFont::SetScale.
+		// Scale FONT_PICO129 locally (25/27) so seed cost shrinks by 1px without affecting ToolTip/ZombatarTOS.
 		auto* aImgFont = dynamic_cast<Sexy::ImageFont*>(aTextFont);
 		const double aOldScale = aImgFont ? aImgFont->mScale : 1.0;
 		const float aScaleX = g->mScaleX;
 		const float aScaleY = g->mScaleY;
-		if (aImgFont && (aScaleX != 1.0f || aScaleY != 1.0f))
+		if (aImgFont)
 		{
-			aImgFont->SetScale(static_cast<double>(aScaleX));
+			aImgFont->SetScale(static_cast<double>(aScaleX) * (25.0 / 27.0));
 		}
 		const int aDrawX = static_cast<int>(x + 25.0f * aScaleX - aTextFont->StringWidth(aCostStr) * 0.5f + 0.5f);
 		const int aDrawY = static_cast<int>(y + 64.5f * aScaleY + 0.5f);
 		PvzpDrawString(g, aCostStr, aDrawX, aDrawY, aTextFont, Color::Black, DS_ALIGN_LEFT);
-		if (aImgFont && (aScaleX != 1.0f || aScaleY != 1.0f))
+		if (aImgFont)
 		{
 			aImgFont->SetScale(aOldScale);
 		}
@@ -1090,9 +1089,9 @@ void SeedBank::Draw(Graphics* g)
 
 		if (auto* aPicoFont = dynamic_cast<Sexy::ImageFont*>(FONT_PICO129))
 		{
-			aPicoFont->SetScale(1.25f);
-			PvzpDrawString(g, aMoneyLabel, 38, 79, aPicoFont, aMoneyColor, DrawStringJustification::DS_ALIGN_CENTER);
-			aPicoFont->SetScale(1.0f);
+			aPicoFont->SetScale(31.0 / 27.0);
+			PvzpDrawString(g, aMoneyLabel, 38, 80, aPicoFont, aMoneyColor, DrawStringJustification::DS_ALIGN_CENTER);
+			aPicoFont->SetScale(1.0);
 		}
 		else
 		{

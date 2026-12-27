@@ -1358,7 +1358,7 @@ void GameSelector::Draw(Graphics* g)
 			const bool aHot2 = mChangeUserButton->mIsOver || mChangeUserButton->mIsDown;
 			const int aSink2 = mChangeUserButton->mIsDown ? 1 : 0;
 			const int aX2 = static_cast<int>(aTrans2.mTransX + 145.5f);
-			const int aY2 = static_cast<int>(aTrans2.mTransY + 34.0f) + aSink2;
+			const int aY2 = static_cast<int>(aTrans2.mTransY + 30.0f) + aSink2;
 			const char* aLbl2 = mIsChineseUi ? "点击这里，更改用户" : "Click here to change user";
 			PvzpDrawString(g, aLbl2, aX2 + 1, aY2 + 1, aSignFont, Color(20, 14, 8, 220), DrawStringJustification::DS_ALIGN_CENTER);
 			PvzpDrawString(g, aLbl2, aX2, aY2, aSignFont, aHot2 ? Color(112, 248, 102) : Color(246, 238, 214), DrawStringJustification::DS_ALIGN_CENTER);

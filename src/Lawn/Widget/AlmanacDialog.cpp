@@ -581,8 +581,8 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 				case ZombieType::ZOMBIE_FLAG:         aZNote95 = "\n[95版] 疯狗铁桶：1400铁桶护甲 + 1.45倍移速。"; break;
 				case ZombieType::ZOMBIE_DOOR:         aZNote95 = "\n[95版] 桶钢门：1400铁门 + 1400铁桶双重防护。"; break;
 				case ZombieType::ZOMBIE_LADDER:       aZNote95 = "\n[95版] 梯子盾牌强化至750。"; break;
-				case ZombieType::ZOMBIE_NEWSPAPER:    aZNote95 = "\n[95版] 1200报/720血，破报挡溢伤并4倍狂暴啃咬！"; break;
-				case ZombieType::ZOMBIE_FOOTBALL:     aZNote95 = "\n[95版] 2800头盔，防磁力菇，满甲防大嘴花生吞。"; break;
+				case ZombieType::ZOMBIE_NEWSPAPER:    aZNote95 = "\n[95版] 1200报/720血，破报挡伤+4倍狂暴！"; break;
+				case ZombieType::ZOMBIE_FOOTBALL:     aZNote95 = "\n[95版] 2800甲，防磁力菇与大嘴花生吞。"; break;
 				default: break;
 				}
 			}
@@ -596,8 +596,8 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 				case ZombieType::ZOMBIE_FLAG:         aZNote95 = "\n[95 Ed] 1400 bucket armor + 1.45x speed."; break;
 				case ZombieType::ZOMBIE_DOOR:         aZNote95 = "\n[95 Ed] 1400 door + 1400 bucket armor."; break;
 				case ZombieType::ZOMBIE_LADDER:       aZNote95 = "\n[95 Ed] Ladder shield buffed to 750."; break;
-				case ZombieType::ZOMBIE_NEWSPAPER:    aZNote95 = "\n[95 Ed] 1200 paper / 720 HP, blocks overflow + 4x rage!"; break;
-				case ZombieType::ZOMBIE_FOOTBALL:     aZNote95 = "\n[95 Ed] 2800 helm, Magnet/Chomper resistant."; break;
+				case ZombieType::ZOMBIE_NEWSPAPER:    aZNote95 = "\n[95 Ed] 1200/720 HP, break blocks hit + 4x rage!"; break;
+				case ZombieType::ZOMBIE_FOOTBALL:     aZNote95 = "\n[95 Ed] 2800 helm, Magnet & Chomper immune."; break;
 				default: break;
 				}
 			}

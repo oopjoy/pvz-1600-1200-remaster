@@ -740,9 +740,9 @@ void Board::PickZombieWaves()
 			aZombiePoints *= 3;
 		}
 
-		// 95 Edition / Beta Hard: denser zombie waves in Adventure & Survival
+		// 95 Edition / Beta Hard: denser zombie waves in Adventure & Survival (preserve Round 1 1-1/1-2 tutorial)
 		if ((mApp->mIs95Mode || mApp->mIsBetaMode) &&
-			(mApp->IsSurvivalMode() || (mApp->IsAdventureMode() && (mApp->mIs95Mode ? mLevel > 1 : mLevel > 2))) &&
+			(mApp->IsSurvivalMode() || (mApp->IsAdventureMode() && (mLevel > 2 || (mApp->mIs95Mode && !mApp->IsFirstTimeAdventureMode() && mLevel > 1)))) &&
 			!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
 			!mApp->IsScaryPotterLevel() && !mApp->IsIZombieLevel() && !mApp->IsSquirrelLevel())
 		{
