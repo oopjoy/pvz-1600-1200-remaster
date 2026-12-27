@@ -670,16 +670,17 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 		}
 
 		_Font* aTextFont = Sexy::FONT_PICO129;
+		// Bottom white cost bar in seeds SVG is x=[3.5, 46.5] (center 25.0), y=[53.5, 66.5] (center 60.0)
 		if (g->mScaleX == 1.0f && g->mScaleY == 1.0f)
 		{
-			int aTextOffsetX = 20 - aTextFont->StringWidth(aCostStr) / 2;
-			int aTextOffsetY = 62;
+			int aTextOffsetX = 25 - aTextFont->StringWidth(aCostStr) / 2;
+			int aTextOffsetY = 64;
 			PvzpDrawString(g, aCostStr, x + aTextOffsetX, y + aTextOffsetY, aTextFont, Color::Black, DS_ALIGN_LEFT);
 		}
 		else
 		{
-			int aTextOffsetX = 20 - aTextFont->StringWidth(aCostStr) / 2;
-			int aTextOffsetY = aTextFont->GetAscent() + 54;
+			int aTextOffsetX = 25 - aTextFont->StringWidth(aCostStr) / 2;
+			int aTextOffsetY = aTextFont->GetAscent() + 56;
 			SexyMatrix3 aMatrix;
 			PvzpScaleTransformMatrix(aMatrix, aTextOffsetX * g->mScaleX + x, aTextOffsetY * g->mScaleY + y, g->mScaleX, g->mScaleY);
 			if (g->mScaleX > 1.8f)
