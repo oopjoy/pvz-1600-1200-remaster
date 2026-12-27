@@ -313,6 +313,8 @@ public:
 	bool					StageHas6Rows();
 	bool					StageHasFog();
 	bool					StageIsDayWithoutPool();
+	bool					IsRandomExcludedLevel();
+	bool					mSkipNextRandomMorph = false;
 	bool					StageIsDayWithPool();
 	bool							StageHasGraveStones();
 	int								PixelToGridX(int theX, int theY);

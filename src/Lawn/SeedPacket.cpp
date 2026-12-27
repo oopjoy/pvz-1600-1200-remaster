@@ -1090,7 +1090,7 @@ void SeedBank::Draw(Graphics* g)
 		if (auto* aPicoFont = dynamic_cast<Sexy::ImageFont*>(FONT_PICO129))
 		{
 			aPicoFont->SetScale(31.0 / 27.0);
-			PvzpDrawString(g, aMoneyLabel, 38, 80, aPicoFont, aMoneyColor, DrawStringJustification::DS_ALIGN_CENTER);
+			PvzpDrawString(g, aMoneyLabel, 38, 81, aPicoFont, aMoneyColor, DrawStringJustification::DS_ALIGN_CENTER);
 			aPicoFont->SetScale(1.0);
 		}
 		else

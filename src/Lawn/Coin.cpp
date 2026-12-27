@@ -1305,13 +1305,16 @@ float Coin::GetSunScale()
 
 int Coin::GetSunValue()
 {
-	if (mApp && mApp->mIs95Mode)
+	if (mApp && !mApp->IsIZombieLevel())
 	{
-		return mType == CoinType::COIN_SUN ? 50 : mType == CoinType::COIN_SMALLSUN ? 25 : mType == CoinType::COIN_LARGESUN ? 75 : 0;
-	}
-	if (mApp && mApp->HasBetaHardFlag(LawnApp::BETA_OPT_SUN))
-	{
-		return mType == CoinType::COIN_SUN ? 50 : mType == CoinType::COIN_SMALLSUN ? 25 : mType == CoinType::COIN_LARGESUN ? 50 : 0;
+		if (mApp->mIs95Mode)
+		{
+			return mType == CoinType::COIN_SUN ? 50 : mType == CoinType::COIN_SMALLSUN ? 25 : mType == CoinType::COIN_LARGESUN ? 75 : 0;
+		}
+		if (mApp->HasBetaHardFlag(LawnApp::BETA_OPT_SUN))
+		{
+			return mType == CoinType::COIN_SUN ? 50 : mType == CoinType::COIN_SMALLSUN ? 25 : mType == CoinType::COIN_LARGESUN ? 50 : 0;
+		}
 	}
 	return mType == CoinType::COIN_SUN ? 25 : mType == CoinType::COIN_SMALLSUN ? 15 : mType == CoinType::COIN_LARGESUN ? 50 : 0;
 }

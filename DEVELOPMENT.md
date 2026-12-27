@@ -42,7 +42,9 @@
 | `hd2x/particles/` | `81` | `2.56 MiB` | **`100%` 全覆盖**的 `2×` 粒子贴图 |
 | `hd2x/data/` | `17` | `37.56 MiB` | `2×` 矢量重绘艺术字图集（切英文时改名暂存至 `hd2x/data_zh/`） |
 | `hd2x_mods/beta/` | `15` | `0.65 MiB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载） |
-| `fonts/` | `4` | `5.20 MiB` | `fzse_gbk.ttf`、`pico_num.ttf`、`ui_num.ttf`（中文 TTF 模式下用于 UI 数字与货币符号）及 `pico_num_sharp_backup.ttf` |
+| `hd2x_mods/expansion/` | `8` | `0.36 MiB` | **扩展关卡包缩略图隔离层**（`thumbs/25..32`） |
+| `hd2x_mods/dlc/` | `61` | `12.6 MiB` | **DLC 独立隔离层**（5 张 `2800×1200` 背景、6 张缩略图 `33..38`、5 首独立 OGG 配乐、3 种新植物 `.reanim` 与 `1×` 部件） |
+| `fonts/` | `6` | `16.4 MiB` | 4 套开源 OFL 中文字体（`ZCOOLKuaiLe-Regular.ttf` 默认、`LXGWMarkerGothic-Regular.ttf` 缺字兜底、`ChillRound-Bold.otf` 同时作为金币/价签数字体、`fusion-pixel-12px-zh_hans.ttf`）+ `pico_num.ttf`（卡片与阳光框像素数字） |
 | `lang/en/` & `lang/zh/` | `44` / `2` | `0.86` / `0.14 MiB` | **零重复双语差异包**（`lang/zh/` 仅存 2 个文本文件，不重复拷贝 `data/`） |
 
 ---
@@ -65,11 +67,10 @@
 
 | 字体文件 / 图集 | 用途 | 技术细节 |
 | :--- | :--- | :--- |
-| `fonts/fzse_gbk.ttf`（方正少儿 GBK，`5.14 MiB`） | 中文正文、图鉴说明、成就弹窗、主界面动态用户名（`mName + '!'`）、木板标签、模式/QoL 控制台 | `ImageFont.cpp` 集成 `stb_truetype.h` 运行时矢量光栅化，通过 `IsChineseTtfModeActive()` 守卫确保英文模式自动回退原版英文字体 |
-| `fonts/pico_num.ttf`（`13.6 KB`）& `fonts/ui_num.ttf`（`40.3 KB`） | `pico_num.ttf` 用于卡片阳光数字与商店价签；`ui_num.ttf` 由 `ImageFont.cpp`（`gUiNumFallback`）在中文 TTF 模式下用于 UI 数字与货币符号（**切勿删除**） | `pico_num.ttf` 从原版 `Pico129` 位图矢量化精修（另留 `pico_num_sharp_backup.ttf` 备份） |
-| 站酷快乐体（`ZCOOL KuaiLe`，OFL 开源） | 烘焙至 `SelectorScreen_Store*.png`（商店）、右下角花瓶（选项/帮助/退出）等 UI 艺术字 | 替换原版硬超分模糊中文字样 |
-| `Chewy`（OFL 开源） | 英文趣味标题/数字风格参考 | 与中文字体视觉重量协调 |
-| `hd2x/data/`（17 套 `2×` 艺术字位图） | `DwarvenTodcraft18/24/36*`、`HouseofTerror16/20/28*`、`BrianneTod32*`、`ContinuumBold14*` | 全部完成 ASCII 居中校准；已修复 `DwarvenTodcraft18GreenInset` / `BrightGreenInset` 此前因正则漏匹配前导空格导致 `重命名` 错显 `重命0` 的图集越界 Bug（严格校验 `len(chars) == len(rects) == 1514`） |
+| `fonts/ZCOOLKuaiLe-Regular.ttf`（默认）等 4 套 OFL 字体 | 全量中文正文、标题、图鉴、成就、木板实时渲染、模式/QoL 控制台（支持控制台一键实时切换，缺字由 `LXGWMarkerGothic-Regular.ttf` 自动兜底） | `ImageFont.cpp` 集成 `stb_truetype.h` 运行时矢量光栅化 + 圆形膨胀实时描边，按 Em 归一化字号；通过 `Sexy::IsChineseTtfModeActive()` 守卫确保英文模式零影响 |
+| `fonts/pico_num.ttf`（`13.6 KB`） | 种子卡片阳光消耗（局部 `25/27` 缩放居中）与左上角阳光总数（`31/27` 缩放居中） | 从原版 `Pico129` 位图矢量化精修，中英文通用 |
+| `fonts/ChillRound-Bold.otf`（寒蝉圆体，OFL） | 中文 TTF 模式下的 UI 数字与货币符号（`gUiNumFallback`，含金币框 `targetPx2x=30` 与商店价签 `targetPx2x=22`） | 替代原 `ui_num.ttf`，并严格排除 `Outback/Outline` 描边层防错画实心字 |
+| `hd2x/data/`（17 套 `2×` 艺术字位图） | 英文模式或非 TTF 回退用位图字集 | 已完成 ASCII 居中校准与 `HouseofTerror20Outline.txt` 图层引用修复 |
 
 ---
 
@@ -100,13 +101,14 @@
 涉及核心文件：`src/ConstEnums.h`、`src/LawnApp.h/.cpp`、`src/Lawn/Board.cpp`、`Challenge.cpp`、`Coin.cpp`、`CutScene.cpp`、`Plant.cpp`、`Projectile.cpp`、`Zombie.cpp`。
 - **模式与 QoL 状态持久化**：`LawnApp` 维护互斥模式开关与 `mBetaHardFlags`（`0x3FFu`，10 位）、`mQolFlags`（`0x07u`）、`mQolSpeedLevel`（`1..3`），持久化键为 `Rule95Mode` / `RuleRandomMode` / `RuleBetaMode` / `BetaHardFlags` / `QolFlags` / `QolSpeedLevel`。
 - **95 版（完整实装 + 独立 QA 通过）**：
-  - 经济与掉落：阳光值 `25/50/75`（`Coin.cpp`），非特殊关僵尸 `30%` 掉阳光且含 `25%` 概率小+中+大三连爆（`Zombie.cpp`）；
-  - 植物重构（`Plant.cpp` / `Projectile.h/.cpp`）：土豆雷 `50` 阳光 `10s` 出土 `3×3` 爆、高坚果 `175`（防冰车碾压 + 抗巨人 3 锤且兼容南瓜头套壳 + 亡语变窝瓜）、火炬树桩寒冰豌豆升级冰火弹（`mIs95IceFire` 溅射 + 保留并施加减速）、仙人掌 `200`（直飞尖刺 `mHitZombieIDs[2]` 最多穿透 3 只不同僵尸，隔离香蒲追踪弹）、玉米黄油定身附带减速、三叶草 `200`（吹飞气球/跳起撑杆/海豚/抛投小鬼 + 剥路障 + 20 伤减速）、大嘴花 2 格范围 `20s` 咀嚼（满甲橄榄球改为 200 重咬）、魅惑菇 `100`（满血加速 + 缓慢回血）、机枪 `450` 六连发、阳光菇 `60s` 长大、大喷整行穿透、寒冰菇/火爆辣椒强化；
-  - 僵尸与图鉴（`Zombie.cpp` / `AlmanacDialog.cpp`）：铁门/旗帜带铁桶、橄榄球 `2200`、报纸 `1200/720` + 4× 狂暴啃咬、出怪点 `×1.5`；图鉴实时读取 `Plant::GetCost()` 并在中英双语下追加 95 版改动摘要（全部机制已隔离我是僵尸等特殊关卡）。
+  - 经济与掉落：阳光值 `25/50/75`（`Coin.cpp`，已隔离 IZ），非特殊关僵尸 `30%` 掉阳光（掉落中有 `25%` 概率小+中+大三连爆，综合概率 `7.5%`，`Zombie.cpp`）；
+  - 植物重构（`Plant.cpp` / `Projectile.h/.cpp`）：土豆雷 `50` 阳光 `10s` 出土 `3×3` 爆、高坚果 `175`（防冰车碾压 + 抗巨人 3 锤且兼容南瓜头套壳 + 被啃死变窝瓜）、墓碑吞噬者 `50`、火炬树桩寒冰豌豆升级冰火弹（`mIs95IceFire` 溅射 + 全命中/溅射目标施加减速）、仙人掌 `200`（直飞尖刺 `mHitZombieIDs[2]` 最多穿透 3 只不同僵尸，隔离香蒲追踪弹）、玉米黄油定身附带减速、三叶草 `200`（吹飞气球/跳起撑杆/海豚/抛投小鬼 + 剥路障 + 20 伤减速）、大嘴花 2 格范围 `20s` 咀嚼（有头盔护甲的橄榄球改为 200 重咬）、窝瓜判定矩形加宽、魅惑菇 `100`（满血加速 + 缓慢回血）、机枪 `450` 六连发、阳光菇 `60s` 长大、大喷整行穿透、寒冰菇（额外伤害 + 450cs 刷怪冻结计时）/火爆辣椒重做（1200 伤害 + 减速 + 清梯）；
+  - 僵尸与波次（`Zombie.cpp` / `Board.cpp` / `AlmanacDialog.cpp`）：路障 `550`、铁桶 `1400`、铁门 `1400` 盾 + `1400` 铁桶、梯子盾 `750`、撑杆 `700` + `1.25×` 助跑、旗帜 `1400` 铁桶 + `1.45×` 移速、橄榄球 `2800`（防磁力菇与未破甲大嘴花生吞）、报纸 `1200/720` + 破报挡溢伤 + `4×` 狂暴啃咬；出怪点首轮/生存 `×2.25`、二周目冒险 `×2.5`，冒险波数 `+10`（上限 40，首轮 1-1/1-2 教学关保持原版节奏）、首波倒计时压至 `650cs` 并提前混怪；图鉴实时读取 `Plant::GetCost()` 并在中英双语下追加 95 版改动摘要（全部机制已严格隔离我是僵尸等特殊关卡）。
 - **随机版（完整盲盒玩法 + 独立 QA 通过）**：
-  - 随机种植（`Board.cpp::AddPlant`）：陆地 39 种 / 水面 4 种（含紫卡），白天蘑菇自动唤醒 + 模仿者变身特效；第 3 列及以后 `10%` 彩蛋出怪（通过 `ZOMBIE_WAVE_DEBUG` 正常触发行走/泳池鸭子/音效且不干扰波次推进）；
-  - 随机波次变异（`Board.cpp::AddZombieInRow`）：常规波次 `25%` 同地形安全变异（陆地/泳池/屋顶分别约束合法池，排除 1-1、水族馆、传送带、宝石迷阵、我是僵尸、砸罐子等全部特殊关卡，并在 `StartLevel` 无冲突时弹出双语提示条）；
-  - 随机盲盒掉落（`Zombie.cpp::DropLoot`）：击杀 `20%` 概率随机掉落阳光/大阳光/银币/金币/钻石；图鉴同步双语提示。
+  - 统一通过 `Board::IsRandomExcludedLevel()` 隔离所有不适配特殊关卡（含看星星、植物僵尸 1/2、冰结关、跳跳派对、胆小菇之梦、传送门、坚不可摧、艺术关、宝石迷阵、水族馆、我是僵尸、砸罐子、全部 DLC 地图等），并在 `StartLevel` 无冲突时弹出双语提示条；
+  - 随机种植（`Board.cpp::AddPlant`）：陆地 39 种（含 6 张无基底紫卡，不含玉米炮） / 水面 4 种，白天蘑菇自动唤醒 + 模仿者与坚果同种包扎均保留原样；第 3 列及以后 `10%` 彩蛋出怪（通过 `ZOMBIE_WAVE_DEBUG` 正常触发行走/泳池鸭子/音效且不干扰波次推进）；
+  - 随机波次变异（`Board.cpp::AddZombieInRow`）：常规波次 `25%` 同地形安全变异；
+  - 随机盲盒掉落（`Zombie.cpp::DropLoot`）：非排除关击杀 `20%` 概率随机掉落阳光/大阳光/银币/金币/钻石；图鉴同步双语提示。
 - **Beta 版（对照原版 `游玩前必读.txt` & `betainstall.ini` 对齐 + 独立 QA 通过）**：
   - 僵尸侧：二爷/小丑（`≤35%` 血量提前自爆）/橄榄球/冰车（平衡至 `1750 < 1800`）/梯子（`750`）/投石车（`1200` / 30 球）/矿工（`400`）/舞王（`50cs` 召唤）/伴舞全面重构；
   - 植物侧：坚果墙啃死原地 `300` 伤爆炸（`Zombie.cpp::EatPlant`）+ 被啃反伤 `12`（高坚果 `25`）、三线射手发射寒冰豌豆、火炬树桩寒冰豌豆变冰火溅射弹、火爆辣椒十字爆炸（整行 + 整列，交点双伤）、大喷菇 `125` 阳光整行穿透、大嘴花（`15s` / `120` 伤）、土豆雷（`7s` 出土 + `3×3` 半径 `125` 广域爆）、磁力菇（`9s` 冷却，同步覆盖地上已放梯子）、寒冰射手 `15%` / 冰瓜 `20%` 触发 `1.8s` 冻结、地刺/地刺王（`30` 伤）、窝瓜二连跳（保持 `mPlantCol` 不变并在第二跳标记滞空防撞梯子）；
@@ -114,14 +116,16 @@
 - **现代 QoL 体验套件**：全局 `1×/2×/3×` 变速（局内 `Tab` 键循环 + 右上角标）、全局自动收阳光/金币（`Coin.cpp`）、卡片冷却秒数（`SeedPacket.cpp`）、僵尸血条与护甲条（`Zombie.cpp`）、冒险模式 `1-1`~`5-10` Quick-Play 任意选关（`LawnApp.cpp`，不破坏原冒险进度与中途存档）。
 - **新增独立附加关卡与扩展关卡包（独立素材隔离于 `hd2x_mods/expansion/thumbs/`）**：
   - Page 1 创意关：`GAMEMODE_CHALLENGE_BOWLING_ENDLESS`（坚果保龄球极限 40 波，`23_bowling_endless.png`）、`GAMEMODE_CHALLENGE_RANDOM_CONVEYOR`（随机传送带，允许紫卡升级植物直接种植，`24_random_conveyor.png`）；
-  - Page 2 扩展关卡包（`mRow = 4..5`，共 8 关，全部隔离于 `hd2x_mods/expansion/thumbs/25..32` 并经独立 QA 复核）：
+  - Page 2 扩展与 DLC 关卡包（`mRow = 4..6`，共 14 关，隔离于 `hd2x_mods/expansion/thumbs/25..32` 与 `hd2x_mods/dlc/` 并经独立 QA 复核）：
     - `GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS`（植物僵尸无尽，接入 `IsSurvivalMode/IsSurvivalEndless` 真无限轮回 + 递进 6 种植物僵尸 + 最高旗数记录，`25_zombotany_endless.png`）；
     - `GAMEMODE_CHALLENGE_NIGHT_ROOF`（黑夜屋顶，20 波，`BACKGROUND_6_BOSS` 月夜屋顶 + 3 列花盆，`26_night_roof.png`）；
-    - `GAMEMODE_CHALLENGE_COLUMN_ENDLESS`（排山倒海极限，40 波，屋顶 8 列花盆全列种植传送带 + `MUSIC_TUNE_CONVEYER` + 19/29/39 波巨人潮，`27_column_endless.png`）；
+    - `GAMEMODE_CHALLENGE_COLUMN_ENDLESS`（排山倒海极限，40 波，屋顶 8 列花盆全列种植传送带 + `MUSIC_TUNE_CONVEYER` + 第 20/30/40 波巨人潮，`27_column_endless.png`）；
     - `GAMEMODE_CHALLENGE_UNSODDED_SURVIVAL`（无草皮无尽，接入 `IsSurvivalMode/IsSurvivalEndless` 真无限轮回 + 中间 3 行草坪 + 5 路推车与出怪，`28_unsodded_survival.png`）；
     - `GAMEMODE_CHALLENGE_LAST_STAND_NIGHT` / `GAMEMODE_CHALLENGE_LAST_STAND_ROOF`（黑夜/屋顶坚不可摧，通过 `LawnApp::IsLastStandLevel()` 统一复用开局 5000 阳光、布阵零冷却与 5 旗流程，屋顶自带 5 列花盆，`29`/`30`）；
     - `GAMEMODE_CHALLENGE_BOBSLED_EXTREME`（冰河雪橇极限，40 波，泳池 4 路永久冰道 + 冰车/雪橇/海豚/巨人，`31_bobsled_extreme.png`）；
-    - `GAMEMODE_CHALLENGE_AIR_RAID_EXTREME`（气球大空袭强化，30 波，浓雾 + 气球/蹦极/梯子/小丑，`32_air_raid_extreme.png`）。
+    - `GAMEMODE_CHALLENGE_AIR_RAID_EXTREME`（气球大空袭强化，30 波，浓雾 + 气球/蹦极/梯子/小丑，`32_air_raid_extreme.png`）；
+    - `GAMEMODE_CHALLENGE_DLC_FOREST` / `DLC_SNOWY_FOREST` / `DLC_HALLOWEEN` / `DLC_ALLPOOL` / `DLC_HIGHGROUND`（5 张隔离于 `hd2x_mods/dlc/` 的 `2800×1200` 2× 地图关，各 30 波，配 5 首独立 OGG 配乐，缩略图 `33..37`；全泳池预放 3 睡莲 + 6 泳池清洁车，夜间高台原生 `GRIDSQUARE_HIGH_GROUND` + 开局提示）；
+    - `GAMEMODE_CHALLENGE_DLC_SHOWCASE`（新植物试炼，30 波传送带，首发 3 种 DLC 植物：火焰豌豆射手 / 寒冰坚果 / 回血芦荟，反编译 `.reanim` + 1× 部件隔离于 `hd2x_mods/dlc/reanim/`，缩略图 `38_dlc_showcase.png`）。
 
 ---
 
@@ -147,8 +151,8 @@ Copy-Item -Force "D:\离线游戏\PvZ-Portable-HD-build\pvz-portable.exe" "D:\�
 1. **英文模式下的少量中文化贴图未分离**：切换至英文模式后，文本、XML 与字体均已正确切回英文，但少量直接替换在 `hd2x/images/` 的中文按钮贴图（如主界面墓碑、禅境花园商店按钮、`FlagMeterLevelProgress.png`、`Achievements_pedestal*.png`）目前仍显示中文；后续可像 `hd2x/data` 一样建立 `hd2x/images_zh` / `images_en` 差分切换。
 2. **仅剩 9 张未超分的 `images/` 活跃图**：8 张手写信黑色文字遮罩（`ZombieNoteBlack1~4` 等，原样比 AI 超分更清晰）+ 1 张基本不使用的 `selector_morewaystoplay_background.png`；其余 233 张为未启用的 `zombatar_*` / `quickplay_*`。
 3. **Beta 版与社区原版差异**：当前 Beta 版实现了核心数值/机制体系、10 项双栏控制台（`HardA`–`HardG` + `SUN/Lazy/Fast`）与 15 张标志性换皮贴图，但尚未引入社区完整版中的所有专属新植物/新僵尸与特殊地图机制；后续可基于 `hd2x_mods/` 隔离架构继续扩充。
-4. **本地备份文件清理（非阻断）**：`fonts/pico_num_sharp_backup.ttf` 仅作本地备份保留，对外打包时可剔除（`fonts/ui_num.ttf` 为中文 TTF 数字回退字体，**请勿删除**）。
+4. **本地备份文件清理（非阻断）**：`fonts/pico_num_sharp_backup.ttf` 与已退役的 `fonts/ui_num.ttf`（现已由 `ChillRound-Bold.otf` 接管 `gUiNumFallback`）仅作本地备份保留，对外打包时可剔除。
 5. **后续可选方向**：
    - 将其他高频小 UI（如主界面花瓶、图鉴底板）按 `vtracer` 方案 B 进一步矢量化统一画风；
-   - 已基于 `hd2x_mods/dlc/` 独立隔离架构完成 5 张 DLC 地图（森林露营、雪夜森林、万圣节之夜、全泳池大作战、夜间高台）、5 首独立 OGG 原声配乐（`hd2x_mods/dlc/sounds/`，按需懒加载且缺失时自动回退原版曲目）与首批 3 种 DLC 专属植物（火焰豌豆射手 / 寒冰坚果 / 回血芦荟，反编译 `.reanim` + 1× 部件全量隔离在 `hd2x_mods/dlc/reanim/`，通过 Limbo 第 2 页「DLC: 新植物试炼」传送带关游玩，不影响原版 49 格选卡与存档结构）；后续可零代码原地替换为 2× 超分部件；
+   - 为 `hd2x_mods/dlc/reanim/` 的 3 种 DLC 新植物补齐 `hd2x` 2× 超分覆写部件、冰坚果裂纹状态与眨眼轨道，或继续扩充其余 DLC 专属植物/僵尸；
    - 补齐 `hd2x/images` 中英双语贴图切换。

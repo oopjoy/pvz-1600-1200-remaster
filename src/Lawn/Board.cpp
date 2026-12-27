@@ -969,6 +969,12 @@ void Board::LoadBackgroundImages()
 			}
 		}
 	}
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE)
+	{
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_FIREPEA);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_ICENUT);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_ALOE);
+	}
 }
 
 void Board::PickBackground()
@@ -1846,24 +1852,27 @@ void Board::StartLevel()
 		mApp->IsFinalBossLevel())
 		return;
 
-	if (mApp->mIsRandomMode &&
-		(mApp->IsIZombieLevel() || mApp->IsScaryPotterLevel() ||
-		 mApp->IsWallnutBowlingLevel() || mApp->IsWhackAZombieLevel() ||
-		 mApp->IsSquirrelLevel() || mApp->IsArtChallenge() || HasConveyorBeltSeedBank() ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL ||
-		 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND))
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL)
+	{
+		// Pre-place 3 starter Lily Pads so players are never softlocked even without bringing Lily Pad
+		for (int aRow = 1; aRow <= 3; aRow++)
+		{
+			if (!GetTopPlantAt(1, aRow, PlantPriority::TOPPLANT_ANY))
+				NewPlant(1, aRow, SeedType::SEED_LILYPAD, SeedType::SEED_NONE);
+		}
+	}
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND)
+	{
+		if (!mAdvice->IsBeingDisplayed())
+		{
+			const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+			DisplayAdvice(
+				aIsZh ? "夜间高台：右侧高台需种植在高台上，或使用投手 / 香蒲攻击" : "Night High Ground: Plant on the raised ledge or use catapults / Cattail",
+				MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_NONE);
+		}
+	}
+
+	if (mApp->mIsRandomMode && IsRandomExcludedLevel())
 	{
 		if (!mAdvice->IsBeingDisplayed())
 		{
@@ -1875,6 +1884,42 @@ void Board::StartLevel()
 	}
 
 	mApp->mMusic->StartGameMusic();
+}
+
+bool Board::IsRandomExcludedLevel()
+{
+	if (!mApp)
+		return true;
+	const GameMode aMode = mApp->mGameMode;
+	return
+		mApp->IsIZombieLevel() || mApp->IsScaryPotterLevel() ||
+		mApp->IsWallnutBowlingLevel() || mApp->IsWhackAZombieLevel() ||
+		mApp->IsSquirrelLevel() || mApp->IsArtChallenge() ||
+		mApp->IsLastStandLevel() || HasConveyorBeltSeedBank() ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_SEEING_STARS ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2 ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_ICE ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_POGO_PARTY ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_SCAREDY_DREAM ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_PORTAL_COMBAT ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN ||
+		aMode == GameMode::GAMEMODE_TREE_OF_WISDOM ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_COLUMN ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_FOREST ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE;
 }
 
 LawnMower* Board::GetBottomLawnMower()
@@ -2291,27 +2336,11 @@ void Board::DoPlantingEffects(int theGridX, int theGridY, Plant* thePlant)
 
 Plant* Board::AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedType theImitaterType)
 {
+	const bool aSkipMorph = mSkipNextRandomMorph;
+	mSkipNextRandomMorph = false;
 	bool aRandomMorphed = false;
-	if (mApp && mApp->mIsRandomMode &&
-		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
-		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
-		!mApp->IsSquirrelLevel() && !mApp->IsArtChallenge() && !HasConveyorBeltSeedBank() &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
-		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_FOREST &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND &&
+	if (mApp && mApp->mIsRandomMode && !aSkipMorph &&
+		!IsRandomExcludedLevel() &&
 		theSeedType != SeedType::SEED_LILYPAD &&
 		theSeedType != SeedType::SEED_FLOWERPOT &&
 		theSeedType != SeedType::SEED_GRAVEBUSTER &&
@@ -2961,24 +2990,7 @@ Zombie* Board::AddZombieInRow(ZombieType theZombieType, int theRow, int theFromW
 	}
 
 	if (mApp && mApp->mIsRandomMode && theFromWave >= 0 &&
-		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
-		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
-		!mApp->IsSquirrelLevel() && !mApp->IsFinalBossLevel() && !mApp->IsArtChallenge() &&
-		!HasConveyorBeltSeedBank() &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_COLUMN_ENDLESS &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBOTANY_ENDLESS &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BOBSLED_EXTREME &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_AIR_RAID_EXTREME &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_FOREST &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_SNOWY_FOREST &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_HALLOWEEN &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_ALLPOOL &&
-		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND &&
+		!mApp->IsFinalBossLevel() && !IsRandomExcludedLevel() &&
 		!(mApp->IsAdventureMode() && mLevel == 1) &&
 		theZombieType != ZombieType::ZOMBIE_FLAG &&
 		theZombieType != ZombieType::ZOMBIE_BOSS &&
@@ -4207,6 +4219,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 		if (aNormalPlant->mSeedType == aPlantingSeedType)
 		{
 			aNormalPlant->Die();
+			mSkipNextRandomMorph = true;
 		}
 	}
 	if (aPlantingSeedType == SeedType::SEED_PUMPKINSHELL && aPumpkinPlant)

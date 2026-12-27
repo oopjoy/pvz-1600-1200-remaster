@@ -523,6 +523,10 @@ void Projectile::DoSplashDamage(Zombie* theZombie)
 			{
 				aZombie->TakeDamage(aSplashDamage, aDamageFlags);
 			}
+			if (mProjectileType == ProjectileType::PROJECTILE_FIREBALL && mIs95IceFire && !aZombie->IsDeadOrDying())
+			{
+				aZombie->ApplyChill(false);
+			}
 		}
 	}
 }
@@ -863,6 +867,10 @@ void Projectile::DoImpact(Zombie* theZombie)
 	{
 		unsigned int aDamageFlags = GetDamageFlags(theZombie);
 		theZombie->TakeDamage(GetProjectileDef().mDamage, aDamageFlags);
+		if (mProjectileType == ProjectileType::PROJECTILE_FIREBALL && mIs95IceFire && !theZombie->IsDeadOrDying())
+		{
+			theZombie->ApplyChill(false);
+		}
 	}
 
 	if (theZombie && !theZombie->mDead && !theZombie->IsDeadOrDying() &&

@@ -7315,12 +7315,12 @@ void Zombie::EatPlant(Plant* thePlant)
 		mBoard->mPlantsEaten++;
 		thePlant->Die();
 		mBoard->mChallenge->ZombieAtePlant(thePlant);
-		if (aIceNutBurst)
+		if (aIceNutBurst && !mApp->IsIZombieLevel())
 		{
 			mApp->PlayFoley(FoleyType::FOLEY_FROZEN);
 			for (Zombie* aZ : mBoard->mZombies)
 			{
-				if (!aZ->mDead && !aZ->IsDeadOrDying() && std::abs(aZ->mRow - aNutRow) <= 1 && std::abs(static_cast<int>(aZ->mPosX) - aNutCenterX) < 130)
+				if (!aZ->mDead && !aZ->mMindControlled && !aZ->IsDeadOrDying() && std::abs(aZ->mRow - aNutRow) <= 1 && std::abs(static_cast<int>(aZ->mPosX) - aNutCenterX) < 130)
 				{
 					aZ->ApplyChill(false);
 					aZ->TakeDamage(60, 0U);
@@ -7567,8 +7567,7 @@ void Zombie::DropLoot()
 				mBoard->AddCoin(aCenterX, aCenterY, aSunType, CoinMotion::COIN_MOTION_FROM_PLANT);
 			}
 		}
-		else if (mApp->mIsRandomMode && !mBoard->HasConveyorBeltSeedBank() && !mApp->IsScaryPotterLevel() &&
-			!mApp->IsWhackAZombieLevel() && !mApp->IsSquirrelLevel() && !mApp->IsIZombieLevel() && Rand(5) == 0)
+		else if (mApp->mIsRandomMode && !mBoard->IsRandomExcludedLevel() && Rand(5) == 0)
 		{
 			const int aRoll = Rand(100);
 			CoinType aDropType = CoinType::COIN_SUN;

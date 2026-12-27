@@ -1730,7 +1730,9 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 			(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
 			 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos ||
 			 (anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("ContinuumBold14") != std::string::npos &&
-			  anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("outback") == std::string::npos));
+			  anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("outback") == std::string::npos &&
+			  anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Outback") == std::string::npos &&
+			  anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Outline") == std::string::npos));
 		const bool isPicoFont = anActiveFontLayer->mBaseFontLayer->mFontData &&
 			anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
 
@@ -1753,7 +1755,7 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 			const TtfGlyphEntry* gEntry = nullptr;
 			if (isPicoFont && theChar < 128)
 				gEntry = gPicoNumFallback.GetGlyph(theChar, targetPx2x);
-			else if (isBrianneBody && isZhTtf && IsUiNumericChar(theChar))
+			else if (isBrianneBody && isZhTtf && !aStyle.mIsOutlineOnlyLayer && IsUiNumericChar(theChar))
 				gEntry = gUiNumFallback.GetGlyph(theChar, targetPx2x);
 			if (!gEntry)
 				gEntry = gTtfFallback.GetGlyph(theChar, targetPx2x);
@@ -1895,7 +1897,9 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 				(anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod12") != std::string::npos ||
 				 anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("BrianneTod16") != std::string::npos ||
 				 (anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("ContinuumBold14") != std::string::npos &&
-				  anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("outback") == std::string::npos));
+				  anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("outback") == std::string::npos &&
+				  anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Outback") == std::string::npos &&
+				  anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Outline") == std::string::npos));
 			const bool isPicoFontDraw = anActiveFontLayer->mBaseFontLayer->mFontData &&
 				anActiveFontLayer->mBaseFontLayer->mFontData->mSourceFile.find("Pico129") != std::string::npos;
 
@@ -1916,7 +1920,7 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 					: std::max(aStyle.mMinPx2x, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * aScale));
 
 				const bool aUsePico = (isPicoFontDraw && aChar < 128);
-				const bool aUseUiNum = (!aUsePico && isBrianneBodyDraw && isZhTtfDraw && IsUiNumericChar(aChar));
+				const bool aUseUiNum = (!aUsePico && isBrianneBodyDraw && isZhTtfDraw && !aStyle.mIsOutlineOnlyLayer && IsUiNumericChar(aChar));
 				const int aPrimaryOutline = aStyle.mIsOutlineOnlyLayer ? aStyle.mOutlinePx2x : 0;
 				const TtfGlyphEntry* gEntry = nullptr;
 				bool aUsedOflBackup = false;

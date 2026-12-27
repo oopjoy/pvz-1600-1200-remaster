@@ -5297,6 +5297,7 @@ int Plant::GetCost(SeedType theSeedType, SeedType theImitaterType)
 			case SeedType::SEED_GLOOMSHROOM:
 			case SeedType::SEED_CATTAIL:
 			case SeedType::SEED_WINTERMELON:
+			case SeedType::SEED_GOLD_MAGNET:
 			case SeedType::SEED_SPIKEROCK:
 			case SeedType::SEED_COBCANNON:
 				aCost += 50;
