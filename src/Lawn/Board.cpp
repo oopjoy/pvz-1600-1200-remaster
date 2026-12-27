@@ -4260,6 +4260,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 			aWakeUpCounter = aNormalPlant->mWakeUpCounter;
 		}
 		aNormalPlant->Die();
+		mSkipNextRandomMorph = true;
 	}
 	if ((aPlantingSeedType == SeedType::SEED_WALLNUT || aPlantingSeedType == SeedType::SEED_TALLNUT) && aNormalPlant)
 	{
@@ -4479,7 +4480,8 @@ void Board::MouseDownWithTool(int x, int y, int theClickCount, CursorType theCur
 			!HasConveyorBeltSeedBank() && !mApp->IsIZombieLevel() &&
 			!mApp->IsScaryPotterLevel() && !mApp->IsWallnutBowlingLevel() &&
 			!mApp->IsWhackAZombieLevel() && !mApp->IsSquirrelLevel() &&
-			!mApp->IsLastStandLevel() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN)
+			!mApp->IsLastStandLevel() && !mApp->IsSlotMachineLevel() &&
+			mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN)
 		{
 			const int aCost = Plant::GetCost(aPlant->mSeedType, aPlant->mImitaterType);
 			const int aRefund = ((aCost / 2) / 5) * 5;
@@ -4868,13 +4870,17 @@ void Board::MouseDown(int x, int y, int theClickCount)
 			const int aGridY = PixelToGridY(x, y);
 			if (aGridX >= 0 && aGridX < MAX_GRID_SIZE_X && aGridY >= 0 && aGridY < MAX_GRID_SIZE_Y &&
 				(aGridX != aMovePlant->mPlantCol || aGridY != aMovePlant->mRow) &&
+				GetTopPlantAt(aGridX, aGridY, PlantPriority::TOPPLANT_ONLY_NORMAL_POSITION) == nullptr &&
 				CanPlantAt(aGridX, aGridY, aMovePlant->mSeedType) == PlantingReason::PLANTING_OK)
 			{
 				aMovePlant->mPlantCol = aGridX;
 				aMovePlant->mRow = aGridY;
+				aMovePlant->mStartRow = aGridY;
 				aMovePlant->mX = GridToPixelX(aGridX, aGridY);
 				aMovePlant->mY = GridToPixelY(aGridX, aGridY);
 				aMovePlant->mRenderOrder = aMovePlant->CalcRenderOrder();
+				if (Reanimation* aSleepReanim = mApp->ReanimationTryToGet(aMovePlant->mSleepingReanimID))
+					aSleepReanim->SetPosition(static_cast<float>(aMovePlant->mX), static_cast<float>(aMovePlant->mY));
 				mBetaGlovePlantID = PlantID::PLANTID_NULL;
 				mBetaGloveCooldown = 500;
 				mApp->PlayFoley(FoleyType::FOLEY_PLANT);
@@ -8348,7 +8354,11 @@ void Board::KeyDown(KeyCode theKey)
 		mApp->HasBetaHardFlag(LawnApp::BETA_OPT_GLOVE) &&
 		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
 		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
-		!mApp->IsSquirrelLevel() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN)
+		!mApp->IsSquirrelLevel() &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST &&
+		!mApp->IsLastStandLevel() && !mApp->IsSlotMachineLevel() &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN)
 	{
 		if (mBetaGlovePlantID != PlantID::PLANTID_NULL)
 		{
@@ -8378,7 +8388,8 @@ void Board::KeyDown(KeyCode theKey)
 				aHover->mSeedType != SeedType::SEED_ICESHROOM &&
 				aHover->mSeedType != SeedType::SEED_DLC_CHILLYPEPPER)
 			{
-				ClearCursor();
+				if (mCursorObject->mCursorType != CursorType::CURSOR_TYPE_NORMAL)
+					RefreshSeedPacketFromCursor();
 				mBetaGlovePlantID = static_cast<PlantID>(mPlants.DataArrayGetID(aHover));
 				mApp->PlayFoley(FoleyType::FOLEY_PLANT);
 			}

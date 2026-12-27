@@ -166,6 +166,14 @@ SeedChooserScreen::SeedChooserScreen()
 	mDlcTabButton->Resize(330, 561, aImageWidth, aImageHeight);
 	mDlcTabButton->mParentWidget = this;
 	mDlcTabButton->mTextOffsetY = 1;
+	const bool aAllowDlcSeeds =
+		(mApp->mGameMode >= GameMode::GAMEMODE_CHALLENGE_DLC_FOREST && mApp->mGameMode <= GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS) ||
+		mApp->mIs95Mode || mApp->mIsRandomMode || mApp->mIsBetaMode;
+	if (!aAllowDlcSeeds)
+	{
+		mDlcTabButton->mBtnNoDraw = true;
+		mDlcTabButton->mDisabled = true;
+	}
 
 	if (!mApp->CanShowAlmanac())
 	{

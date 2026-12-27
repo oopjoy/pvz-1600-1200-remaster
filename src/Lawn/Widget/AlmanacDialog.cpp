@@ -403,7 +403,7 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 			{
 			case SeedType::SEED_POTATOMINE:  aNote95 = "\n[95版] 50阳光/10s出土/3×3爆炸"; break;
 			case SeedType::SEED_TALLNUT:     aNote95 = "\n[95版] 175阳光/抗冰车与巨人3锤/亡语窝瓜"; break;
-			case SeedType::SEED_CHOMPER:     aNote95 = "\n[95版] 2格范围/20s咀嚼/满甲橄榄球200咬"; break;
+			case SeedType::SEED_CHOMPER:     aNote95 = "\n[95版] 2格范围/20s咀嚼/有甲橄榄及巨人Boss改200重咬"; break;
 			case SeedType::SEED_FUMESHROOM:  aNote95 = "\n[95版] 整行穿透攻击"; break;
 			case SeedType::SEED_HYPNOSHROOM: aNote95 = "\n[95版] 100阳光/魅惑满血加速+缓慢回血"; break;
 			case SeedType::SEED_SUNSHROOM:   aNote95 = "\n[95版] 60s长大/阳光25-50-75"; break;
@@ -424,7 +424,7 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 			{
 			case SeedType::SEED_POTATOMINE:  aNote95 = "\n[95 Ed] 50 sun, 10s arm, 3x3 blast."; break;
 			case SeedType::SEED_TALLNUT:     aNote95 = "\n[95 Ed] 175 sun, anti-Zomboni, 3 Garg hits, Squash on eaten."; break;
-			case SeedType::SEED_CHOMPER:     aNote95 = "\n[95 Ed] 2-tile range, 20s chew, 200 bite vs armored Football."; break;
+			case SeedType::SEED_CHOMPER:     aNote95 = "\n[95 Ed] 2-tile range, 20s chew, 200 bite vs armored/Garg/Boss."; break;
 			case SeedType::SEED_FUMESHROOM:  aNote95 = "\n[95 Ed] Full-lane fume pierce."; break;
 			case SeedType::SEED_HYPNOSHROOM: aNote95 = "\n[95 Ed] 100 sun, full heal + speed + slow regen."; break;
 			case SeedType::SEED_SUNSHROOM:   aNote95 = "\n[95 Ed] 60s grow; sun 25/50/75."; break;

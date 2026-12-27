@@ -1,302 +1,100 @@
-# PvZ-Portable
+# 植物大战僵尸 1600×1200 原生 2× 超清重制版（用户使用说明）
 
-<div align="center">
-  <img src="icon-readme.png" alt="PvZ-Portable" width="450">
-  <br>
-  <a href="https://deepwiki.com/wszqkzqk/PvZ-Portable"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
-</div>
+基于开源 C++20 引擎 **[PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable)** 深度定制，保持原版 `800×600` 经典手感与存档完全兼容，将全部画面升级为 **原生 `2×`（`1600×1200`）超清纹理 + 矢量字体 + 精修 SVG UI**，并内置 **原版 / 95 版 / 随机版 / Beta 版（含 `HardA`–`HardG` + `SUN/Lazy/Fast` 控制台）**、**现代 QoL 体验套件（1×/2×/3× 倍速、自动收阳光、冷却秒数、僵尸血条、冒险 1-1~5-10 任意选关）** 与 **独立附加关卡**。
 
-**PvZ-Portable** is a cross-platform, community-driven C++20 reimplementation of *Plants vs. Zombies: Game of the Year Edition*, built to bring an authentic recreation of the classic game to modern desktop, mobile, console, and web platforms.
-
-📦 **Native Builds:** Prebuilt packages for Windows, Linux, macOS, Android, iOS, and Nintendo Switch are available on the [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) page.
-
-🌐 **Don't want to install?** [Try the WebAssembly build directly in your browser](https://wszqkzqk.github.io/PvZ-Portable/) (you still need your own game data files).
-
-> **Important Notice**
-> - **Game Assets Required:** This repository does not contain any copyrighted assets (graphics, audio, or fonts) owned by PopCap Games or Electronic Arts. To play, you must supply `main.pak` and the `properties/` folder from a legally purchased copy of *Plants vs. Zombies: GOTY Edition* ([Steam](https://store.steampowered.com/app/3590/Plants_vs_Zombies_GOTY_Edition/) / [EA](https://www.ea.com/games/plants-vs-zombies/plants-vs-zombies)).
-> - **Clean-Room Implementation:** The codebase is a manual reimplementation based on publicly documented community research ([植物大战僵尸吧](https://tieba.baidu.com/f?ie=utf-8&kw=%E6%A4%8D%E7%89%A9%E5%A4%A7%E6%88%98%E5%83%B5%E5%B0%B8), [PvZ Wiki](https://wiki.pvz1.com/doku.php?id=home), and [PvZ Tools](https://pvz.tools/memory/)). The author (`wszqkzqk`) has never reverse-engineered the original binary, and code produced directly from reverse engineering is not accepted.
-> - **Non-Commercial & Educational:** This project is developed for educational purposes focusing on cross-platform porting, engine modernization, and multi-architecture compatibility. It is not affiliated with, authorized, or endorsed by PopCap Games or Electronic Arts.
+> 开发者、架构细节、拆包结构、素材管线与源码改动清单请阅读：[DEVELOPMENT.md](./DEVELOPMENT.md)
 
 ---
 
-## Highlights & Features
+## 一、我们做了什么？
 
-### Graphics, Audio & Gameplay
-- **SDL3 + OpenGL ES 2.0 Backend:** Uses OpenGL ES 2.0 with automatic fallback to desktop OpenGL 2.1+. Because GLES 2.0 is the common subset supported natively by desktop GPU drivers, mobile chips, WebGL, and consoles, the renderer runs out of the box everywhere without extra wrapper dependencies (though [ANGLE](https://chromium.googlesource.com/angle/angle) can still be used to translate calls to DirectX, Metal, or Vulkan if desired).
-- **Resizable Window:** Supports free window resizing and fullscreen scaling, lifting the fixed-resolution limitation of the original release.
-- **Authentic MO3 Music & Audio:** Powered by `SDL3_mixer` and `libopenmpt` for accurate playback of the original `.mo3` tracker module soundtrack and sound effects.
-- **Unlockable Limbo Page:** Restores access to the hidden mini-games page from the original game. To unlock it, open the Mini-Games, Puzzle, or Survival selection screen and click or tap any blank area 5 times in quick succession.
-- **Deterministic Replay System:** Record gameplay sessions into compact `.dmo` files and play them back deterministically for debugging or regression testing.
-
-### Portability & Architecture Support
-- **32-bit & 64-bit Multi-Architecture:** Runs natively on `i686`, `x86_64`, `aarch64`, `riscv64`, `loongarch64`, and more.
-- **Endian-Independent Design:** Supports both little-endian and big-endian systems, including cross-endian save compatibility (big-endian support is implemented by design, though untested on physical hardware).
-- **Modern C++20 Foundation:** Built with `std::thread`, `std::filesystem`, unified internal UTF-8 string handling, and full Unicode file path support across all operating systems.
-- **Low-Memory Mode:** Optional `LOW_MEMORY` build mode disables resource pre-caching for RAM-constrained console targets.
-
-### Save & Asset Compatibility
-- **Original Profile Compatibility:** Directly reads and writes original PC GOTY global profile files (`users.dat`, `user*.dat` covering adventure progress, coins, Zen Garden, achievements, etc.), while fixing the Year 2038 timestamp overflow bug in a backward-compatible manner.
-- **Cross-Platform Mid-Level Saves (`.v4`):** Replaces the original game's fragile raw-memory `.dat` dumps with a structured TLV save format that can be freely transferred across operating systems, compilers, and 32/64-bit CPU architectures, complete with a YAML export/import tool.
-- **Multilingual Asset Support:** Works with official GOTY asset packages in English, Chinese, German, Spanish, French, and Italian.
+1. **原生 `2×`（`1600×1200`）全量高清化**
+   - 植物、僵尸、小推车、草坪/泳池/屋顶场景、粒子特效与界面贴图全部升级为原生 `2×` 高清素材，彻底告别拉伸糊图。
+   - **原生严格 `4:3` 窗口比例锁定**：拖拽窗口任意边框始终保持标准 `4:3` 无黑边；按 `Alt + Enter` 可随时切换全屏。
+   - **丝滑帧率**：引擎逻辑运行在原版标准 **`100 Hz`（每帧 10ms）**，配合 OpenGL 垂直同步（VSync）：**60 Hz 显示器稳跑原生 60 FPS，高刷显示器最高可达 100 FPS**。
+2. **高清矢量中文与精修 UI**
+   - 内置全字符集矢量中文字体，彻底解决用户名、图鉴、成就弹窗缺字或截断问题。
+   - 主界面木板、选项 MENU 石碑面板、商店钥匙/价签、卡片框、钱袋、进度条脑花红旗等关键 UI 均采用纯 SVG 矢量重绘或精细矢量化精修。
+   - 关卡缩略图全部拆分为独立高清拼装图，告别糊成一团的旧小图。
+3. **游戏内一键中英双语切换**
+   - 在主界面点开右下角 **「选项（Options）」→「切换英文 / Switch to 中文」**，确认后自动切换语言包并重启生效，无需手动改文件。
 
 ---
 
-## Supported Platforms
+## 二、游戏模式与特色玩法
 
-| Platform | Resource & Data Location | Status |
+在主界面左侧最下方点击 **第 4 块木板「模式：xxx」**，即可打开独立的 **模式与难度控制台** 自由切换（配置自动保存）：
+
+| 模式 | 玩法特点 | 适合人群 |
 | :--- | :--- | :--- |
-| **Linux** | Executable dir (resources); per-user app-data (saves/caches) | Fully supported |
-| **Windows** | Executable dir (resources); per-user app-data (saves/caches) | Fully supported |
-| **macOS** | Executable dir (resources); per-user app-data (saves/caches) | Fully supported |
-| **BSD Family** | Executable dir (resources); per-user app-data (saves/caches) | Supported (verified on FreeBSD) |
-| **Haiku** | Executable dir (resources); per-user app-data (saves/caches) | Partially works (no music) |
-| **Android** | `Android/data/io.github.wszqkzqk.pvzportable/files/` | Fully supported |
-| **iOS / iPadOS** | App Documents directory (via iOS Files app / Finder) | Supported (sideload via unsigned IPA) |
-| **Web (WASM)** | Browser IndexedDB (saves); resources loaded locally at runtime | Fully supported (requires HTTP server) |
-| **Nintendo Switch** | `sdmc:/switch/PvZPortable` | Works on real hardware (Kenji-NX crashes on boot) |
+| **原版（Classic）** | 100% 还原 2009 年原版数值、机制与原版选卡池（DLC 卡片在纯原版常规关自动隐藏），原汁原味的高清重制体验 | 怀旧党、初次重温 |
+| **95 版（95 Ed.）** | 完整强化版规则：小/中/大阳光变为 `25 / 50 / 75`（IZ 已隔离）；土豆雷 `50` 阳光 `10s` 出土 `3×3` 广域爆、高坚果 `175`（防冰车碾压 + 抗巨人 3 锤 + 被啃死变窝瓜）、墓碑吞噬者 `50`、火炬树桩**寒冰豆变冰火弹（溅射+全目标减速）**、仙人掌 `200`（尖刺穿透最多 3 只僵尸）、玉米黄油附带减速、三叶草 `200`（吹飞气球与空中跳起的撑杆/海豚/小鬼 + 剥路障 + 20 伤减速）、大嘴花 2 格范围 `20s` 咀嚼（有甲橄榄球及巨人/僵王改为 200 重咬）、魅惑菇 `100`（满血加速 + 缓慢回血）、机枪 `450` 六连发、大喷整行穿透、寒冰菇（20 额外伤 + 450cs 暂停刷怪）与火爆辣椒（1200 伤害 + 减速 + 清梯）重做；路障 `550`/铁桶 `1400`/梯子 `750`/撑杆 `700`+1.25× 助跑/旗帜 `1400` 桶+1.45× 移速/铁门 `1400+1400`/橄榄球 `2800` 防磁力菇/二爷 `1200/720` 破报挡伤+4× 狂暴，出怪点数 `×2.25`（二周目 `×2.5`）+ 冒险模式提前混怪（保留首轮 1-1/1-2 教学保护）+ 常规关 `30%` 掉阳光（掉落中 `25%` 概率三连爆，综合 `7.5%`）；**图鉴自动显示 95 版实时费用与改动摘要** | 喜欢经典高爽感强化版 |
+| **随机版（Random）** | 完整随机盲盒玩法：种植随机变身（覆盖紫卡升级植物，**白天蘑菇自动唤醒**，主动紫卡升级与同种坚果包扎不吞底座），第 3 列及以后保留 **`10%` 经典随机模仿者出怪彩蛋**；常规波次僵尸 **`25%` 同地形安全随机变异**（首轮 1-1 保护不变异）；击杀僵尸 **`20%` 掉落随机盲盒奖励**（阳光/大阳光/银币/金币/钻石）；不适配特殊关卡（艺术关、宝石迷阵、水族馆、我是僵尸、砸罐子等）均已统一隔离（无冲突时弹出提示）；**图鉴同步显示随机版提示** | 休闲娱乐、重玩度拉满 |
+| **Beta 版（Beta Ed.）** | 对照原版 `游玩前必读.txt` 与 `betainstall.ini` 深度对齐的硬核重构模式，自带 **专属 Beta 换皮贴图热切换**（高坚果、坚果、铁桶、橄榄球头盔、二爷报纸）与标志性机制：**坚果啃死自爆（300 伤）**、**三线发射寒冰豌豆**、**火炬冰火溅射弹**、**火爆辣椒十字爆炸**、**大喷菇 125 阳光整行穿透**、残血小丑（`≤35%`）提前自爆、寒冰/冰瓜概率冻结、土豆雷 `3×3` 广域爆、窝瓜二连跳；**图鉴自动显示 Beta 实时费用与改动摘要** | 硬核策略玩家、高难挑战 |
+
+### Beta 控制台（对称 8×2 共 16 项：`HardA`–`HardH` + 辅助指令 & EX 扩展）
+在模式控制台勾选 **Beta 版** 后，可自由叠加 **8 项原版难度词条 + 8 项辅助与 EX 扩展开关**（支持多选与一键重置，全部严格隔离 IZ 等特殊关）：
+- **`HardA` 更多僵尸**：在 Beta 基础出怪（`×1.75`）之上再叠加 `×1.5`（相对原版 `×2.625`）
+- **`HardB` Flag 数目 +1**：冒险模式（`1-3` 及以后，不含 MiniBoss 传送带关）波数提升（原 `<10` 波直接跳 20 波，其余 `+10` 波，上限 40 波）
+- **`HardC` 强力植物涨价**：核心输出/控场/灰烬/全 8 张紫卡植物阳光消耗 `+25 ~ +50`（基础发育植物不涨价）
+- **`HardD` 无限制出怪**：大幅压缩波次冷却并加速刷怪，进入狂暴连续出怪
+- **`HardE` 坟墓模式**：冒险（`1-3` 起）与生存常规草坪/泳池/浓雾关开局额外生成最多 5 座墓碑
+- **`HardF` 隐形僵尸**：全员隐身入场（选卡阶段仍保留僵尸预览）
+- **`HardG` 迷雾模式**：非浓雾关卡强制附加浓雾视野干扰（可用路灯花/三叶草驱散）
+- **`HardH` 大睡天**：全图蘑菇系植物默认沉睡（连黑夜/浓雾关也需咖啡豆唤醒）
+- **`SUN` 阳光加强**（官方减压指令）：普通阳光 `25→50`，小阳光 `15→25`，大阳光不变
+- **`Lazy` 懒人模式**：自动收集场上掉落的阳光与金币
+- **`Fast` 加速模式**：常规战斗保底 `2×` 加速（可配合 `Tab` 切 `2× / 3×`）
+- **`Value` 杀怪掉阳光**：常规关击杀僵尸 `35%` 概率掉落阳光
+- **`Worth` 阳光铲**：常规关铲除植物返还约 `50%` 阳光（向下对齐 5 的倍数）
+- **`Glove` 手套移植物**：鼠标悬停在常规植物上按 **`G` 键**抓起，点击任意合法空地即可移阵（`5s` 冷却，右键 / `G` / `Esc` 取消）
+- **`EXmode` 进阶 EX 模式**：僵尸血甲 `+25%` / 移速 `+15%` / 旗帜带铁桶；同时慢冷植物（`≥20s`）冷却 `-25%`
+- **`HardEX` 极限精英词条**：冒险/生存波次点数再 `×1.35`，且冒险模式从第 4/6 关起提前混出铁门、橄榄球与小丑
+
+### 现代 QoL 体验套件 & 冒险任意选关（控制台第 2 标签页）
+- **全局战斗变速（`1× / 2× / 3×`）**：常规战斗生效（IZ/禅境花园/智慧树/水族馆/砸罐子保持原速），局内按 **`Tab` 键** 随时循环切换倍速；
+- **全局自动收阳光/金币**、**卡片剩余冷却秒数**、**僵尸血条与护甲条**（均可自由开关）；
+- **宽屏拓展视野 & 顶部独立卡槽**：逻辑画幅实时切换为 `1080×688`（左露 `140px` 房子台阶、右露 `140px` 马路、顶部 `88px` 独立 HUD 栏专放卡槽/铲子/菜单/倍速标，彻底不遮挡第 1 排植物与僵尸）；
+- **冒险模式任意选关（`1-1` ~ `5-10`）**：点击即玩任意冒险关卡，**不覆盖/不破坏原有冒险进度与中途存档**。
 
 ---
 
-## Getting Started
+## 三、独立附加关卡 & 扩展关卡包（主界面左侧第 3 块木板）
 
-### Game Assets & Version Compatibility
-
-You need `main.pak` and the `properties/` folder from a legal copy of *Plants vs. Zombies: GOTY Edition* (unpacked resource files can also be used instead of `main.pak`).
-
-PvZ-Portable is designed and tested primarily against **GOTY Edition 1.2.0.1073 (English, standalone PopCap release)**, which is recommended for the best out-of-the-box experience.
-
-Other official releases, including **Steam GOTY 1.2.0.1096** and **non-English GOTY editions** (`1.2.0.1093` DE/ES/FR/IT, or `1.1.0.1056` ZH based on 1.2.0.1073), are also fully playable with identical gameplay mechanics. Because those versions renamed a few XML string keys, you may notice minor UI text differences unless you generate a compatibility override file:
-
-```bash
-python3 scripts/make-compat-overrides.py "/path/to/main.pak"
-```
-
-This script generates `pvz-portable.xml` inside the `properties/` directory next to `main.pak` (use `-o` to specify a custom output path, or `--force` to overwrite an existing file).
-
-<details>
-<summary>Known cosmetic text differences on non-1.2.0.1073 EN assets without overrides (click to expand)</summary>
-
-| Issue (Non-1.2.0.1073 EN only) | Cause |
-| :--- | :--- |
-| **Almanac blue description text missing** | In 1.2.0.1096, the introductory paragraph was split from `[XXX_DESCRIPTION]` into `[XXX_DESCRIPTION_HEADER]`, which the 1.2.0.1073 engine does not read. |
-| **"Restart" button label missing** | `[RESTART_LEVEL]` was renamed to `[RESTART_LEVEL_BUTTON]` in 1.2.0.1096. |
-| **Unencountered zombie shows `???`** instead of `(not encountered yet)` | `[NOT_ENCOUNTERED_YET]` was changed to `???` in 1.2.0.1096, moving the old text to `[NOT_ENCOUNTERED_YET_DESCRIPTION]`. |
-| **Crazy Dave's plant sell price shows 1/10 of actual value** | In 1.2.0.1073, `[CRAZY_DAVE_1700]` appends a literal `0` after `{SELL_PRICE}` (`${SELL_PRICE}0`) because the engine passes `price / 10`. In 1.2.0.1096 that trailing `0` was removed. |
-</details>
-
-### Desktop (Linux, Windows, macOS, BSD, etc.)
-
-Place `main.pak` and the `properties/` folder in the same directory as the `pvz-portable` executable. By default, the game resolves read-only resources relative to the executable directory, so you can launch it from any working directory.
-
-Per-user writable files are stored separately in your operating system's standard application data directory under `io.github.wszqkzqk/PvZPortable`:
-- **Linux:** `~/.local/share/io.github.wszqkzqk/PvZPortable/`
-- **Windows:** `%APPDATA%\io.github.wszqkzqk\PvZPortable\`
-- **macOS:** `~/Library/Application Support/io.github.wszqkzqk/PvZPortable/`
-
-Inside this directory, the game maintains:
-- `userdata/`: Player profiles and mid-level save files.
-- `cache64/` (64-bit builds) or `cache32/` (32-bit builds): Local startup caches for compiled reanimation and definition data. These use native memory layout and are not meant to be shared across machines; if a cache or schema check fails, the game automatically recompiles them from source assets.
-- `registry.regemu`: Persisted game settings.
-
-### Android
-
-Download the prebuilt `arm64-v8a` APK from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) (or build from source for other ABIs). Requires Android 7.0+.
-
-1. **First Launch:** Install and open the APK. When no assets are detected, the resource import screen opens automatically.
-2. **Import Assets:** Select either:
-   - A ZIP archive containing `main.pak` and `properties/` (at the archive root or inside a single top-level folder such as `PvZ/main.pak`), or
-   - A directory containing `main.pak` and `properties/`.
-3. Tap **Start Game** once import completes.
-4. **Managing Data Later:** Long-press the app icon in your launcher and select **Manage Data** to re-import resources or import/export save files.
-
-*Notes:*
-- All files are stored under `Android/data/io.github.wszqkzqk.pvzportable/files/`. Imports and exports use the Android Storage Access Framework (SAF), so no broad storage permissions are required.
-- The Android build preserves the desktop game's 4:3 aspect ratio and mouse-driven interaction model via SDL3 touch-to-mouse mapping, without mobile-specific UI redesigns.
-
-### iOS / iPadOS
-
-Download the unsigned IPA from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) or build it via `ios/build-ios.sh`. Requires iOS 16.4+ (`arm64`).
-
-1. **Sideload the IPA:** Install using [AltStore](https://altstore.io/), [TrollStore](https://github.com/opa334/TrollStore), or Xcode with a free Apple ID (note that free Apple ID signatures expire after 7 days, whereas TrollStore installations are permanent).
-2. **Copy Game Assets:** Open the iOS **Files** app (or Finder / iTunes file sharing on desktop) and copy `main.pak` and the `properties/` folder into the **PvZ Portable** Documents directory.
-
-### Web (Browser / WebAssembly)
-
-1. Open the [Online WebAssembly Player](https://wszqkzqk.github.io/PvZ-Portable/).
-2. Load your game assets from either a ZIP archive or a folder containing `main.pak` and `properties/`, then click **Start Game**.
-   - All assets are processed locally in your browser and are never uploaded to any server.
-   - Saves are stored in browser IndexedDB; save import/export and `.dmo` replay recording/playback are available under **Advanced**.
-   - The player is an installable PWA (on HTTPS or `localhost`): the app shell is cached for offline use after the first load, and installing it or adding it to the home screen launches it without browser UI. On touch devices whose browser supports it, starting a game enters fullscreen and locks landscape; leaving fullscreen (from the in-game option, Alt+Enter, or ending the session) unlocks it.
-
-To self-host the WebAssembly build, download the WASM archive from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) and serve it over HTTP (for example, `python3 -m http.server`). Opening the `.html` file directly via `file://` will not work due to browser security restrictions.
+点击主界面左侧第 3 块木板 **「附加关卡」**，即可直接游玩原版隐藏的 **Limbo 隐藏关卡**、**独立创意关** 以及 **第 2 页「扩展关卡包（Expansion Pack）」**（点击右下角按钮 `扩展关卡 (2/2)` 翻页）：
+- **经典隐藏关（第 1 页）**：胆小菇之梦、晴天、不毛之地、重要时间、暴风雨之夜、飞贼闪击战、松鼠、白天/黑夜/浓雾/屋顶无尽模式等；
+- **独立创意关（第 1 页）**：
+  - **坚果保龄球极限（40 波）**：高强度 40 波坚果保龄球挑战；
+  - **随机传送带**：全植物随机传送带（支持紫卡升级植物直接种植）；
+- **扩展关卡包（第 2 页，原版画风致敬 PvZ Expansion & DLC，共 14 关）**：
+  - **植物僵尸无尽（真·生存无尽）**：白天草坪，每 2 旗重选卡无限轮回，随旗数递进解锁全 6 种植物僵尸，卡片记录最高旗数；
+  - **黑夜屋顶（20 波）**：复用原版月夜屋顶场景（自带 3 列初始花盆，夜间规则 + 屋顶斜坡 + 报纸/铁门/小丑/投石/梯子/蹦极阵容）；
+  - **排山倒海极限（40 波）**：屋顶 8 列花盆全列种植传送带，40 波高密度混合潮（第 6/16/26/36 波梯子潮、第 9/19/29/39 波小丑潮、第 20/30/40 波巨人潮）；
+  - **无草皮无尽（真·生存无尽）**：仅中间 3 行草坪、上下 2 行无草皮，每 2 旗重选卡无限轮回，全 5 路递增出怪并记录最高旗数；
+  - **黑夜坚不可摧（5 旗）**：黑夜草坪开局 5000 阳光布阵，5 旗高强度防守；
+  - **屋顶坚不可摧（5 旗）**：屋顶自带 5 列初始花盆 + 开局 5000 阳光布阵；
+  - **冰河雪橇极限（40 波）**：泳池 4 条陆路全永久冰道，冰车 + 雪橇 + 海豚 + 巨人高难混合潮；
+  - **气球大空袭强化（30 波）**：浓雾泳池，气球 + 蹦极 + 梯子 + 小丑立体攻势；
+  - **DLC: 森林露营 / 雪夜森林 / 万圣节之夜 / 全泳池大作战 / 夜间高台（各 30 波）**：独立隔离于 `hd2x_mods/dlc/` 的 5 张原生 `2×`（`2800×1200`）DLC 风格地图关（其中万圣节之夜含初始墓碑与钻怪、全泳池为 6 路全水面并自带 6 台泳池清洁车与 3 片初始睡莲、夜间高台为原生 `GRIDSQUARE_HIGH_GROUND` 地形并附带开局攻略提示），并配套接入 5 首独立 DLC 风格 OGG 配乐（`hd2x_mods/dlc/sounds/`）；
+  - **DLC: 新植物试炼（30 波） & DLC: 森林极限试炼（40 波）**：填满第 2 页全部 15 格，实装 **6 种 `2×` 高清 DLC 原创植物**（火焰豌豆射手、寒冰坚果、回血芦荟、电能豌豆射手、寒冰大喷菇、冰镇辣椒）与 **3 种 `2×` 高清 DLC 专属僵尸**（骑士僵尸、吸血鬼僵尸、伐木工僵尸）；6 种 DLC 植物已正式接入 **大图鉴（植物页 DLC 翻页）** 与 **选卡界面 `DLC 植物` 标签**（DLC 关卡与改版模式自由选用，纯原版常规关自动隔离保持原汁原味）。
 
 ---
 
-## Save Data & Conversion Tools
+## 四、快速上手与常见问题
 
-PvZ-Portable uses two types of save files inside `userdata/`:
+### 1. 如何启动
+直接双击根目录的 **`PvZ-Portable-HD.exe`** 即可运行（无需安装，绿色便携）。
 
-1. **Global User Data (`users.dat`, `user1.dat`, etc.)**
-   - Stores player profiles, adventure progress, coins, Zen Garden plants, and shop purchases.
-   - Uses explicit field serialization and is directly compatible with the original PC GOTY Edition across all platforms.
+### 2. 常用快捷键
+- **`Alt + Enter`**：窗口 / 全屏切换
+- **`Space`**：游戏内暂停 / 继续
+- **拖拽窗口边缘**：自由缩放（自动保持 `4:3` 比例）
 
-2. **Mid-Level Save States (`game1_0.v4`, etc.)**
-   - Created when you choose "Save and Exit" during a level.
-   - **`.v4` (Default, Portable):** Serializes game objects field-by-field using Type-Length-Value (TLV) tags. You can freely copy `.v4` files between Windows, Linux, macOS, Android, iOS, Web, and Switch across 32/64-bit and different CPU architectures.
-   - **`.dat` (Legacy):** The original game's mid-level save format dumped raw C++ structs directly to disk, which breaks across different architectures, pointer sizes, or compilers. PvZ-Portable still loads legacy `.dat` saves as a fallback and automatically migrates them to `.v4`.
+### 3. 存档位置与多用户
+- 存档保存在系统目录：`%APPDATA%\io.github.wszqkzqk\PvZPortable\userdata\`
+- 点击主界面左上角第 2 块木板 **「点击这里，更改用户」** 可随时新建、重命名或切换不同存档。
 
-### Inspecting & Editing `.v4` Saves
-
-The repository includes `scripts/pvzp-v4-converter.py` for inspecting mid-level saves or converting them to and from human-readable YAML:
-
-```bash
-# View basic level statistics (wave, sun, plant/zombie counts, etc.)
-python3 scripts/pvzp-v4-converter.py info ~/.local/share/io.github.wszqkzqk/PvZPortable/userdata/game1_13.v4
-
-# Export a binary .v4 save to YAML for inspection or editing
-python3 scripts/pvzp-v4-converter.py export ~/.local/share/io.github.wszqkzqk/PvZPortable/userdata/game1_13.v4 level.yaml
-
-# Re-import modified YAML back into a .v4 save (back up your original file first!)
-cp ~/.local/share/io.github.wszqkzqk/PvZPortable/userdata/game1_13.v4 ~/.local/share/io.github.wszqkzqk/PvZPortable/userdata/game1_13.v4.bak
-python3 scripts/pvzp-v4-converter.py import level.yaml ~/.local/share/io.github.wszqkzqk/PvZPortable/userdata/game1_13.v4
-```
-
----
-
-## Command-Line Arguments
-
-Both `-flag <value>` and `-flag=<value>` syntaxes are supported:
-
-### Path Overrides
-
-- `-resdir <path>`: Set the directory where read-only game assets (`main.pak` and `properties/`) are located.
-- `-savedir <path>`: Override the directory used for writable data (saves, caches, settings, and screenshots).
-
-### Recording and Playing Back Gameplay
-
-Demo files (`.dmo`) record deterministic input and RNG state for debugging and regression testing. Automatically named recordings are written to the current working directory:
-
-- `-record [<path>]`: Record the session to `pvzp-YYYYMMDD-HHMMSS[-N].dmo`, or to `<path>` if specified.
-- `-recnum <N>`: Record a new session and retain only the `N` most recent auto-named `pvzp-*.dmo` files (custom-named files are untouched).
-- `-play [<path>]`: Replay the most recent `pvzp-*.dmo` file, or `<path>` if specified.
-- `-playnum <N>`: Replay the `N`-th most recent auto-named `pvzp-*.dmo` recording (`1` is the latest).
-- `-playspeed <N>`: Set demo playback speed to `N`× real time (`1` is default; `0` runs uncapped, recommended for regression testing).
-
-During replay, the following viewer controls are available:
-
-- `Space`: Pause or resume playback.
-- `-` / `=` (or `[` / `]`): Halve or double playback speed.
-- `0`: Toggle uncapped speed (press again to return to `1`×).
-- `→` (or `.`, while paused): Advance one tick.
-- `Alt+Enter`: Toggle fullscreen.
-
----
-
-## Building from Source
-
-### Dependencies
-
-- **Build System:** `CMake` (>= 3.12), `Ninja`
-- **Compiler:** C++20-capable compiler and standard library (`GCC`, `Clang`, or `MSVC`)
-- **Libraries:** `SDL3` (>= 3.2.12), `SDL3_mixer`, `libopenmpt`, `libpng`, `libjpeg-turbo`, `zlib`
-- **Graphics API:** `OpenGL ES 2.0` or `OpenGL 2.1+` headers/drivers
-
-Install dependencies for your platform:
-
-- **Arch Linux:**
-  ```bash
-  sudo pacman -S --needed base-devel cmake libjpeg-turbo libopenmpt libpng ninja sdl3 sdl3_mixer
-  ```
-- **Debian / Ubuntu:**
-  ```bash
-  sudo apt install cmake ninja-build libjpeg-dev libopenmpt-dev libpng-dev libsdl3-dev libsdl3-mixer-dev
-  ```
-- **Windows (MSYS2 UCRT64):**
-  ```bash
-  pacman -S --needed base-devel mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-libjpeg-turbo mingw-w64-ucrt-x86_64-libopenmpt mingw-w64-ucrt-x86_64-libpng mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-sdl3 mingw-w64-ucrt-x86_64-sdl3-mixer
-  ```
-- **macOS (Homebrew):**
-  ```bash
-  brew install cmake dylibbundler jpeg-turbo libopenmpt libpng ninja sdl3 sdl3_mixer
-  ```
-
-### Compiling
-
-Configure and build from the repository root:
-
-```bash
-cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-```
-
-For local native builds, you can also enable CPU-specific instruction sets via compiler flags:
-
-```bash
-cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS="-march=native" -DCMAKE_CXX_FLAGS="-march=native"
-```
-
-### CMake Configuration Options
-
-Pass `-D<OPTION>=ON/OFF` during the `cmake -B build` step to customize the build:
-
-| Option | Default | Description |
-| :--- | :--- | :--- |
-| `PVZ_DEBUG` | `OFF` (`ON` in `Debug` builds) | Enable in-game cheat keys, debug overlays, and diagnostic features. |
-| `DO_FIX_BUGS` | `OFF` | Apply optional community fixes for original 1.2.0.1073 gameplay quirks and bugs.[^1] Disabled by default because many players consider original behaviors part of classic gameplay. |
-| `LOW_MEMORY` | `OFF` | Reduce memory footprint by disabling resource pre-caching (intended for consoles with limited RAM). |
-| `CONSOLE` | `OFF` (`ON` in `Debug` builds) | Attach a stdout/stderr console window on Windows. |
-| `BUILD_STATIC` | `OFF` | Statically link dependencies on Windows (MinGW) and glibc-based Linux. For MSVC, use a vcpkg `-static` triplet instead. |
-
-[^1]: `DO_FIX_BUGS` currently includes the following adjustments:
-    - Fix Bungee Zombie duplicate sun/item drop in *I, Zombie* mode.
-    - Make mind-controlled Gargantuars smash enemy zombies instead of plants, smash vases in *Scary Potter* mode, and throw mind-controlled Imps (with corrected scale, health, and direction).
-    - Make mind-controlled Pea/Gatling Head zombies shoot forward toward enemy zombies instead of backward.
-    - Make mind-controlled Jalapeno and Squash zombies target and damage enemy zombies instead of plants (including coordinate fixes for Squash tracking).
-    - Allow mind-controlled Jalapeno zombies to clear Dr. Zomboss's ice/fireballs and ladder placements properly.
-    - Synchronize Backup Dancer animations with the Dancing Zombie (fixes the "Maid" displacement glitch).
-    - Fix visual glitch when a Ladder Zombie recovers its arm.
-
-For example, to build an optimized Release binary with cheat keys enabled:
-
-```bash
-cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release -DPVZ_DEBUG=ON
-```
-
----
-
-## Contributing
-
-Contributions are welcome! If you encounter build or gameplay issues, please open an issue with your platform and reproduction details.
-
-### Developer Notes
-
-- **Format v4 Save Compatibility:**
-  - Always assign new TLV IDs when introducing new serialized fields; never reuse existing IDs.
-  - Provide sensible default values when loading older `.v4` saves that lack newly added fields.
-  - Never dump raw C++ structs for layout-dependent types; serialize fields explicitly using fixed-width primitives.
-
-<details>
-<summary>SexyAppFramework Coding Conventions (click to expand)</summary>
-
-From the original SexyAppFramework documentation:
-
-> The framework differs from many other APIs in that some class properties are not wrapped in accessor methods, but rather are made to be accessed directly through public member data. The window caption of your application, for example, is set by assigning a value to the `std::string mTitle` in the application object before the application's window is created. We felt that in many cases this reduced the code required to implement a class. Also of note is the prefix notation used on variables: `m` denotes a class member, `the` denotes a parameter passed to a method or function, and `a` denotes a local variable.
-</details>
-
----
-
-## License & Acknowledgments
-
-**Copyright (C) 2026 Zhou Qiankang `<wszqkzqk@qq.com>`**
-
-This project's code is licensed under the [**GNU Lesser General Public License v3.0 or later**](https://www.gnu.org/licenses/lgpl-3.0.html) (`LGPL-3.0-or-later`). Full license texts are provided in `LICENSE` (LGPL-3.0) and `COPYING` (GPL-3.0) at the repository root. The code is provided "as is", without warranty of any kind.
-
-- **Intellectual Property:** *Plants vs. Zombies* and all original game assets are the property of PopCap Games and Electronic Arts. The LGPL-3.0-or-later license applies solely to the source code in this repository. Project icons and platform logos were created by `wszqkzqk` with the assistance of AI image generation tools and are not official PopCap/EA assets.
-- **PopCap Games Framework:** Portions of `src/SexyAppFramework` are derived from the [PopCap Games Framework](src/SexyAppFramework/LICENSE) and have been refactored and modernized by the community under the LGPL-3.0-or-later license:
-  > *"This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/)."*
-
-### Acknowledgments
-- **PopCap Games** for creating *Plants vs. Zombies* and releasing the SexyAppFramework under a permissive license.
-- **The SDL Team** for SDL3 and SDL3_mixer, which power the cross-platform windowing, input, rendering, and audio backends.
-- **The OpenMPT Team** for `libopenmpt`, enabling accurate MO3 tracker music playback.
-- All community contributors and researchers, especially [@Headshotnoby](https://github.com/headshot2017) and [@Patoke](https://github.com/Patoke) for their foundational work.
+### 4. 致敬与版权说明
+- 引擎基于开源项目 **[wszqkzqk/PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable)**（LGPL-3.0）。
+- 95 版、随机版、Beta 版等玩法规则设计灵感致敬中文植物大战僵尸改版社区原作者。
+- 本重制包仅用于个人学习与怀旧交流，请支持正版 *Plants vs. Zombies: Game of the Year Edition*。
