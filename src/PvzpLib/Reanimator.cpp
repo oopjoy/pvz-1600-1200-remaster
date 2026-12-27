@@ -201,6 +201,9 @@ constinit const ReanimationParams gLawnReanimationArray[ReanimationType::NUM_REA
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ELECTRIC_ORB, .mReanimFileName = "hd2x_mods/dlc/reanim/ElectricPea.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ICYFUME, .mReanimFileName = "hd2x_mods/dlc/reanim/Icyfume.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_CHILLYPEPPER, .mReanimFileName = "hd2x_mods/dlc/reanim/ChillyPepper.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_KNIGHT, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_knight.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_VAMPIRE, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_vampire.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_LUMBERJACK, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_lumberjack.reanim", .mReanimParamFlags = 0 },
 };
 
 ReanimatorTransform::ReanimatorTransform() :

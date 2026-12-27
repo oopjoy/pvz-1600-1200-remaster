@@ -2392,6 +2392,13 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 
 	switch (theSeedType)
 	{
+	case SeedType::SEED_DLC_FIREPEA:
+	case SeedType::SEED_DLC_ICENUT:
+	case SeedType::SEED_DLC_ALOE:
+	case SeedType::SEED_DLC_ELECTRICPEA:
+	case SeedType::SEED_DLC_ICYFUME:
+	case SeedType::SEED_DLC_CHILLYPEPPER:
+		return true;
 	case SeedType::SEED_GATLINGPEA:
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_GATLINGPEA] > 0;
 	case SeedType::SEED_TWINSUNFLOWER:

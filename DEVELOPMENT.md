@@ -125,7 +125,7 @@
     - `GAMEMODE_CHALLENGE_BOBSLED_EXTREME`（冰河雪橇极限，40 波，泳池 4 路永久冰道 + 冰车/雪橇/海豚/巨人，`31_bobsled_extreme.png`）；
     - `GAMEMODE_CHALLENGE_AIR_RAID_EXTREME`（气球大空袭强化，30 波，浓雾 + 气球/蹦极/梯子/小丑，`32_air_raid_extreme.png`）；
     - `GAMEMODE_CHALLENGE_DLC_FOREST` / `DLC_SNOWY_FOREST` / `DLC_HALLOWEEN` / `DLC_ALLPOOL` / `DLC_HIGHGROUND`（5 张隔离于 `hd2x_mods/dlc/` 的 `2800×1200` 2× 地图关，各 30 波，配 5 首独立 OGG 配乐，缩略图 `33..37`；全泳池预放 3 睡莲 + 6 泳池清洁车，夜间高台原生 `GRIDSQUARE_HIGH_GROUND` + 开局提示）；
-    - `GAMEMODE_CHALLENGE_DLC_SHOWCASE` / `DLC_ENDLESS`（新植物试炼 30 波 & 森林极限试炼 40 波，填满 Limbo 第 2 页全部 15 格；实装 6 种 DLC 植物：火焰豌豆射手 / 寒冰坚果含裂纹与眨眼 / 回血芦荟穿透满血南瓜壳 / 电能豌豆射手穿透整行+邻行连锁电弧 / 寒冰大喷菇穿透减速 / 冰镇辣椒整行冰爆冻结+邻行减速，反编译 `.reanim` + `1×` 部件与 `reanim_2x/` 85 张 `2×` 超分覆写全量隔离于 `hd2x_mods/dlc/`，缩略图 `38`/`39`）。
+    - `GAMEMODE_CHALLENGE_DLC_SHOWCASE` / `DLC_ENDLESS`（新植物试炼 30 波 & 森林极限试炼 40 波，填满 Limbo 第 2 页全部 15 格；实装 6 种 DLC 植物：火焰豌豆射手 / 寒冰坚果含裂纹与眨眼 / 回血芦荟穿透满血南瓜壳 / 电能豌豆射手穿透整行+邻行连锁电弧 / 寒冰大喷菇穿透减速 / 冰镇辣椒整行冰爆冻结+邻行减速，并已接入**大图鉴 DLC 植物翻页**与**选卡界面 `DLC 植物` 全图自由选卡标签**；另移植 3 种 `2×` 高清 DLC 专属僵尸：骑士僵尸 `2200` 铁盔 / 吸血鬼僵尸吸血回血 / 伐木工僵尸双倍重斧伤，部署于森林/雪夜/万圣节/极限试炼关，全部 `.reanim` + `1×` 部件与 `reanim_2x/` 共 155 张 `2×` 超分覆写全量隔离于 `hd2x_mods/dlc/`，缩略图 `38`/`39`）。
 
 ---
 

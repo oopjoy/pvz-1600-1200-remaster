@@ -68,7 +68,8 @@ private:
 		SeedChooserScreen_Almanac = 103,
 		SeedChooserScreen_Menu = 104,
 		SeedChooserScreen_Store = 105,
-		SeedChooserScreen_Imitater = 106
+		SeedChooserScreen_Imitater = 106,
+		SeedChooserScreen_DlcTab = 107
 	};
 
 public:
@@ -79,6 +80,8 @@ public:
 	std::unique_ptr<GameButton> mAlmanacButton;
 	std::unique_ptr<GameButton> mMenuButton;
 	std::unique_ptr<GameButton> mImitaterButton;
+	std::unique_ptr<GameButton> mDlcTabButton;
+	int                     mChooserSubPage = 0;
 	ChosenSeed              mChosenSeeds[NUM_SEED_TYPES];
 	LawnApp*                mApp;
 	Board*                  mBoard;

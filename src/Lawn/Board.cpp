@@ -971,6 +971,9 @@ void Board::LoadBackgroundImages()
 				mCustomBackdropImage = std::move(aImg);
 			}
 		}
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_KNIGHT, true);
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_VAMPIRE, true);
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_LUMBERJACK, true);
 	}
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS)

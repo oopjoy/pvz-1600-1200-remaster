@@ -2362,7 +2362,8 @@ void Challenge::InitZombieWavesSurvival()
 		if (mBoard->GetSurvivalFlagsCompleted() < 10 && aRandZombie == ZOMBIE_REDEYE_GARGANTUAR)								continue;
 		if (mApp->IsSurvivalNormal(mApp->mGameMode) && aRandZombie > ZOMBIE_SNORKEL)								continue;
 		if (mBoard->IsZombieTypeSpawnedOnly(aRandZombie) || Zombie::IsZombotany(aRandZombie) ||
-			aRandZombie == ZOMBIE_DUCKY_TUBE || aRandZombie == ZOMBIE_YETI)											continue;
+			aRandZombie == ZOMBIE_DUCKY_TUBE || aRandZombie == ZOMBIE_YETI ||
+			aRandZombie >= ZOMBIE_DLC_KNIGHT)											continue;
 
 		mBoard->mZombieAllowed[aRandZombie] = true;
 		aCapacity--;
@@ -2548,8 +2549,11 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_FOOTBALL] = true;
 		aList[ZOMBIE_POGO] = true;
 		aList[ZOMBIE_GARGANTUAR] = true;
+		aList[ZOMBIE_DLC_LUMBERJACK] = true;
+		aList[ZOMBIE_DLC_KNIGHT] = true;
 		if (aGameMode == GAMEMODE_CHALLENGE_DLC_ENDLESS)
 		{
+			aList[ZOMBIE_DLC_VAMPIRE] = true;
 			aList[ZOMBIE_JACK_IN_THE_BOX] = true;
 			aList[ZOMBIE_ZAMBONI] = true;
 			aList[ZOMBIE_REDEYE_GARGANTUAR] = true;
@@ -2565,6 +2569,8 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_ZAMBONI] = true;
 		aList[ZOMBIE_BOBSLED] = true;
 		aList[ZOMBIE_GARGANTUAR] = true;
+		aList[ZOMBIE_DLC_LUMBERJACK] = true;
+		aList[ZOMBIE_DLC_KNIGHT] = true;
 	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_HALLOWEEN)
 	{
@@ -2578,6 +2584,8 @@ void Challenge::InitZombieWaves()
 		aList[ZOMBIE_FOOTBALL] = true;
 		aList[ZOMBIE_BUNGEE] = true;
 		aList[ZOMBIE_GARGANTUAR] = true;
+		aList[ZOMBIE_DLC_VAMPIRE] = true;
+		aList[ZOMBIE_DLC_KNIGHT] = true;
 	}
 	else if (aGameMode == GAMEMODE_CHALLENGE_DLC_ALLPOOL)
 	{

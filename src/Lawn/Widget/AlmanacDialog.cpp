@@ -76,6 +76,21 @@ AlmanacDialog::AlmanacDialog(LawnApp* theApp) : LawnDialog(theApp, DIALOG_ALMANA
 	mIndexButton->mTextOffsetX = 8;
 	mIndexButton->mTextOffsetY = 1;
 
+	mDlcPlantsButton = std::make_unique<GameButton>(AlmanacDialog::ALMANAC_BUTTON_DLC_PLANTS);
+	mDlcPlantsButton->SetLabel((PvzpStringTranslate("[COST]") != "Cost") ? "DLC 植物 (6)" : "DLC Plants (6)");
+	mDlcPlantsButton->mButtonImage = Sexy::IMAGE_ALMANAC_INDEXBUTTON;
+	mDlcPlantsButton->mOverImage = Sexy::IMAGE_ALMANAC_INDEXBUTTONHIGHLIGHT;
+	mDlcPlantsButton->mDownImage = nullptr;
+	mDlcPlantsButton->SetFont(Sexy::FONT_BRIANNETOD12);
+	mDlcPlantsButton->SetLabelColor(aColor);
+	mDlcPlantsButton->SetLabelHiliteColor(aColor);
+	mDlcPlantsButton->Resize(212, 567, 164, 26);
+	mDlcPlantsButton->mParentWidget = this;
+	mDlcPlantsButton->mTextOffsetX = 4;
+	mDlcPlantsButton->mTextOffsetY = 1;
+	mDlcPlantsButton->mBtnNoDraw = true;
+	mDlcPlantsButton->mDisabled = true;
+
 	mPlantButton = std::make_unique<GameButton>(AlmanacDialog::ALMANAC_BUTTON_PLANT);
 	mPlantButton->SetLabel("[VIEW_PLANTS]");
 	mPlantButton->mButtonImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON;
@@ -146,6 +161,7 @@ void AlmanacDialog::SetupPlant()
 	else if (mSelectedSeed == SEED_INSTANT_COFFEE)	aPosY += 20;
 	else if (mSelectedSeed == SEED_GRAVEBUSTER)		aPosY += 55;
 
+	Plant::PreloadPlantResources(mSelectedSeed);
 	mPlant = std::make_unique<Plant>();
 	mPlant->mBoard = nullptr;
 	mPlant->mIsOnBoard = false;
@@ -172,7 +188,8 @@ void AlmanacDialog::SetPage(AlmanacPage thePage)
 
 	if (mOpenPage == AlmanacPage::ALMANAC_PAGE_INDEX)
 	{
-		mPlant = std::make_unique<Plant>();
+		Plant::PreloadPlantResources(mSelectedSeed);
+	mPlant = std::make_unique<Plant>();
 		mPlant->mBoard = nullptr;
 		mPlant->mIsOnBoard = false;
 		mPlant->PlantInitialize(0, 0, SeedType::SEED_SUNFLOWER, SeedType::SEED_NONE);
@@ -188,6 +205,11 @@ void AlmanacDialog::SetPage(AlmanacPage thePage)
 		mIndexButton->mBtnNoDraw = true;
 		mPlantButton->mBtnNoDraw = false;
 		mZombieButton->mBtnNoDraw = false;
+		if (mDlcPlantsButton)
+		{
+			mDlcPlantsButton->mBtnNoDraw = true;
+			mDlcPlantsButton->mDisabled = true;
+		}
 	}
 	else
 	{
@@ -200,12 +222,27 @@ void AlmanacDialog::SetPage(AlmanacPage thePage)
 		mIndexButton->mBtnNoDraw = false;
 		mPlantButton->mBtnNoDraw = true;
 		mZombieButton->mBtnNoDraw = true;
+		if (mDlcPlantsButton)
+		{
+			const bool aShowDlc = (mOpenPage == AlmanacPage::ALMANAC_PAGE_PLANTS);
+			mDlcPlantsButton->mBtnNoDraw = !aShowDlc;
+			mDlcPlantsButton->mDisabled = !aShowDlc;
+		}
 	}
 }
 
 void AlmanacDialog::ShowPlant(SeedType theSeedType)
 {
 	mSelectedSeed = theSeedType;
+	const bool aIsDlc = (theSeedType >= SeedType::SEED_DLC_FIREPEA && theSeedType <= SeedType::SEED_DLC_CHILLYPEPPER);
+	mPlantSubPage = aIsDlc ? 1 : 0;
+	if (mDlcPlantsButton)
+	{
+		const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+		mDlcPlantsButton->SetLabel(mPlantSubPage == 0
+			? (aIsZh ? "DLC 植物 (6)" : "DLC Plants (6)")
+			: (aIsZh ? "原版植物" : "Vanilla Plants"));
+	}
 	SetPage(ALMANAC_PAGE_PLANTS);
 }
 
@@ -221,6 +258,7 @@ void AlmanacDialog::Update()
 	mIndexButton->Update();
 	mPlantButton->Update();
 	mZombieButton->Update();
+	if (mDlcPlantsButton) mDlcPlantsButton->Update();
 	if (mPlant) mPlant->Update();
 	if (mZombie) mZombie->Update();
 	for (const std::unique_ptr<Zombie>& aZombie : mZombiePerfTest)
@@ -234,7 +272,8 @@ void AlmanacDialog::Update()
 	int aMouseX = mApp->mWidgetManager->mLastMouseX;
 	int aMouseY = mApp->mWidgetManager->mLastMouseY;
 	if (SeedHitTest(aMouseX, aMouseY) != SeedType::SEED_NONE || ZombieHitTest(aMouseX, aMouseY) != ZombieType::ZOMBIE_INVALID ||
-		mCloseButton->IsMouseOver() || mIndexButton->IsMouseOver() || mPlantButton->IsMouseOver() || mZombieButton->IsMouseOver())
+		mCloseButton->IsMouseOver() || mIndexButton->IsMouseOver() || mPlantButton->IsMouseOver() || mZombieButton->IsMouseOver() ||
+		(mDlcPlantsButton && !mDlcPlantsButton->mDisabled && mDlcPlantsButton->IsMouseOver()))
 	{
 		mApp->SetCursor(CURSOR_HAND);
 	}
@@ -277,23 +316,44 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 	PvzpDrawString(g, "[SUBURBAN_ALMANAC_PLANTS]", BOARD_WIDTH / 2, 48, Sexy::FONT_HOUSEOFTERROR20, Color(213, 159, 43), DrawStringJustification::DS_ALIGN_CENTER);
 
 	SeedType aSeedMouseOn = SeedHitTest(mApp->mWidgetManager->mLastMouseX, mApp->mWidgetManager->mLastMouseY);
-	for (SeedType aSeedType = SeedType::SEED_PEASHOOTER; aSeedType < NUM_ALMANAC_SEEDS; aSeedType = (SeedType)(aSeedType + 1))
+	if (mPlantSubPage == 1)
 	{
-		int aPosX, aPosY;
-		GetSeedPosition(aSeedType, aPosX, aPosY);
-		if (mApp->HasSeedType(aSeedType))
+		for (int i = 0; i < 6; ++i)
 		{
-			if (aSeedType == SeedType::SEED_IMITATER)
+			SeedType aSeedType = static_cast<SeedType>(static_cast<int>(SeedType::SEED_DLC_FIREPEA) + i);
+			Plant::PreloadPlantResources(aSeedType);
+			int aPosX, aPosY;
+			GetSeedPosition(aSeedType, aPosX, aPosY);
+			DrawSeedPacket(g, aPosX, aPosY, aSeedType, SeedType::SEED_NONE, 0, 255, true, false);
+			if (aSeedType == aSeedMouseOn)
+				g->DrawImage(Sexy::IMAGE_SEEDPACKETFLASH, aPosX, aPosY);
+		}
+		const bool aIsZhHdr = (PvzpStringTranslate("[COST]") != "Cost");
+		const char* aDlcNote = aIsZhHdr
+			? "DLC 扩展植物 (6种)：可在选卡界面 [DLC 植物] 标签自由选用！"
+			: "DLC Expansion Plants (6): Pick freely via [DLC] tab in Seed Chooser!";
+		PvzpDrawStringWrapped(g, aDlcNote, Rect(28, 190, 410, 80), Sexy::FONT_BRIANNETOD12, Color(72, 48, 28), DS_ALIGN_LEFT);
+	}
+	else
+	{
+		for (SeedType aSeedType = SeedType::SEED_PEASHOOTER; aSeedType < NUM_ALMANAC_SEEDS; aSeedType = (SeedType)(aSeedType + 1))
+		{
+			int aPosX, aPosY;
+			GetSeedPosition(aSeedType, aPosX, aPosY);
+			if (mApp->HasSeedType(aSeedType))
 			{
-				if (aSeedType == aSeedMouseOn)
+				if (aSeedType == SeedType::SEED_IMITATER)
+				{
+					if (aSeedType == aSeedMouseOn)
+						g->DrawImage(Sexy::IMAGE_ALMANAC_IMITATER, aPosX, aPosY);
 					g->DrawImage(Sexy::IMAGE_ALMANAC_IMITATER, aPosX, aPosY);
-				g->DrawImage(Sexy::IMAGE_ALMANAC_IMITATER, aPosX, aPosY);
-			}
-			else
-			{
-				DrawSeedPacket(g, aPosX, aPosY, aSeedType, SeedType::SEED_NONE, 0, 255, true, false);
-				if (aSeedType == aSeedMouseOn)
-					g->DrawImage(Sexy::IMAGE_SEEDPACKETFLASH, aPosX, aPosY);
+				}
+				else
+				{
+					DrawSeedPacket(g, aPosX, aPosY, aSeedType, SeedType::SEED_NONE, 0, 255, true, false);
+					if (aSeedType == aSeedMouseOn)
+						g->DrawImage(Sexy::IMAGE_SEEDPACKETFLASH, aPosX, aPosY);
+				}
 			}
 		}
 	}
@@ -434,6 +494,45 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 		}
 		if (aNoteBeta) { aDescriptionName += "{NORMAL}"; aDescriptionName += aNoteBeta; }
 	}
+	if (mSelectedSeed >= SeedType::SEED_DLC_FIREPEA && mSelectedSeed <= SeedType::SEED_DLC_CHILLYPEPPER)
+	{
+		aName = Plant::GetNameString(mSelectedSeed, SeedType::SEED_NONE);
+		const bool aZhDlc = (PvzpStringTranslate("[COST]") != "Cost");
+		switch (mSelectedSeed)
+		{
+		case SeedType::SEED_DLC_FIREPEA:
+			aDescriptionName = aZhDlc
+				? "发射灼热的火焰豌豆，命中目标造成双倍伤害并对周围僵尸产生溅射。\n\n{KEYWORD}伤害：{STAT}中等（40 + 溅射）\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "Shoots flaming peas dealing double damage with splash around the target.\n\n{KEYWORD}Damage: {STAT}Heavy (40 + splash)\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+			break;
+		case SeedType::SEED_DLC_ICENUT:
+			aDescriptionName = aZhDlc
+				? "由坚冰铸就的坚果墙，被僵尸啃咬时造成冰刺反伤与减速；被啃碎时爆发寒霜冲击。\n\n{KEYWORD}韧性：{STAT}高（4000）\n{KEYWORD}特性：{STAT}反伤 5 + 减速 + 亡语冰爆"
+				: "A frosty defensive nut that chills and thorns biting zombies, bursting with frost when eaten.\n\n{KEYWORD}Toughness: {STAT}High (4000)\n{KEYWORD}Trait: {STAT}5 Thorns + Chill + Frost Burst";
+			break;
+		case SeedType::SEED_DLC_ALOE:
+			aDescriptionName = aZhDlc
+				? "周期性为右侧相邻格子的植物恢复大量生命值；当外层南瓜壳满血时可穿透治疗内部植物。\n\n{KEYWORD}治疗：{STAT}每 7 秒恢复 600 点\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "Periodically heals the plant to its right, piercing full-HP Pumpkins to mend the plant inside.\n\n{KEYWORD}Heal: {STAT}600 HP every 7s\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+			break;
+		case SeedType::SEED_DLC_ELECTRICPEA:
+			aDescriptionName = aZhDlc
+				? "发射高压电能球，穿透整行所有僵尸并无视铁门与梯子，同时向邻行释放连锁电弧。\n\n{KEYWORD}伤害：{STAT}穿透 20 + 邻行电弧 15\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "Fires high-voltage orbs that pierce the entire lane past shields and arc to nearby rows.\n\n{KEYWORD}Damage: {STAT}20 Pierce + 15 Arc\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+			break;
+		case SeedType::SEED_DLC_ICYFUME:
+			aDescriptionName = aZhDlc
+				? "全天候无需咖啡豆，喷射穿透护盾的极寒冻雾，对前方大片僵尸造成伤害并减速。\n\n{KEYWORD}伤害：{STAT}穿透 25 + 群体减速\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "Awake day and night, spraying piercing frost fumes that chill and damage all zombies ahead.\n\n{KEYWORD}Damage: {STAT}25 Pierce + Chill\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+			break;
+		case SeedType::SEED_DLC_CHILLYPEPPER:
+			aDescriptionName = aZhDlc
+				? "瞬间引爆整行极寒冲击波，重创整行僵尸并清除梯子，冻结幸存目标同时减速上下邻行。\n\n{KEYWORD}伤害：{STAT}1200 + 整行冻结 + 邻行减速\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "Unleashes an instant lane-wide frost blast dealing 1200 dmg, freezing survivors and chilling adjacent rows.\n\n{KEYWORD}Damage: {STAT}1200 + Freeze + Adj. Chill\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+			break;
+		default: break;
+		}
+	}
 	PvzpDrawString(g, aName, 617, 288, Sexy::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
 	PvzpDrawStringWrapped(g, aDescriptionName, Rect(485, 309, 258, 206), Sexy::FONT_BRIANNETOD12, Color(40, 50, 90), DS_ALIGN_LEFT);
 
@@ -446,7 +545,7 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 		std::string aRechargeStr = PvzpReplaceString(
 			"{KEYWORD}{WAIT_TIME}: {STAT}{WAIT_TIME_LENGTH}",
 			"{WAIT_TIME_LENGTH}",
-			aPlantDef.mRefreshTime == 750 ? "[WAIT_TIME_SHORT]" : aPlantDef.mRefreshTime == 3000 ? "[WAIT_TIME_LONG]" : "[WAIT_TIME_VERY_LONG]"
+			aPlantDef.mRefreshTime <= 1500 ? "[WAIT_TIME_SHORT]" : aPlantDef.mRefreshTime == 3000 ? "[WAIT_TIME_LONG]" : "[WAIT_TIME_VERY_LONG]"
 		);
 		aRechargeStr = PvzpReplaceString(aRechargeStr, "{WAIT_TIME}", "[WAIT_TIME]");
 		PvzpDrawStringWrapped(g, aRechargeStr, Rect(600, 520, 139, 50), Sexy::FONT_BRIANNETOD12, Color(40, 50, 90), DS_ALIGN_RIGHT);
@@ -559,12 +658,41 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 	g->DrawImage(Sexy::IMAGE_ALMANAC_ZOMBIECARD, 455, 78);
 
 	const ZombieDefinition& aZombieDef = GetZombieDefinition(mSelectedZombie);
+	const bool aIsZhZ = (PvzpStringTranslate("[COST]") != "Cost");
 	std::string aName = ZombieHasSilhouette(mSelectedZombie) ? "???" : std::format("[{}]", aZombieDef.mZombieName);
+	if (mSelectedZombie == ZombieType::ZOMBIE_DLC_KNIGHT)
+		aName = aIsZhZ ? "骑士僵尸" : "Knight Zombie";
+	else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_VAMPIRE)
+		aName = aIsZhZ ? "吸血鬼僵尸" : "Vampire Zombie";
+	else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+		aName = aIsZhZ ? "伐木工僵尸" : "Lumberjack Zombie";
 	PvzpDrawString(g, aName, 613, 362, Sexy::FONT_DWARVENTODCRAFT18GREENINSET, Color(190, 255, 235, 255), DS_ALIGN_CENTER);
 
 	std::string aDescription;
 	DrawStringJustification aAlign;
-	if (ZombieHasDescription(mSelectedZombie))
+	if (mSelectedZombie >= ZombieType::ZOMBIE_DLC_KNIGHT && mSelectedZombie <= ZombieType::ZOMBIE_DLC_LUMBERJACK)
+	{
+		if (mSelectedZombie == ZombieType::ZOMBIE_DLC_KNIGHT)
+		{
+			aDescription = aIsZhZ
+				? "身披厚重精铁骑士盔甲的强力前排，护甲极高但惧怕磁力菇。\n\n{KEYWORD}韧性：{STAT}极高（2200 铁盔 + 270 本体）\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "A heavily armored medieval brute whose iron helm resists massive fire, yet yields to Magnet-shrooms.\n\n{KEYWORD}Toughness: {STAT}Very High (2200 Helm + 270)\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+		}
+		else if (mSelectedZombie == ZombieType::ZOMBIE_DLC_VAMPIRE)
+		{
+			aDescription = aIsZhZ
+				? "行动迅捷的暗夜猎手，啃咬植物时会吸取生命为自己回血。\n\n{KEYWORD}韧性：{STAT}中等（550）  速度：较快\n{KEYWORD}特性：{STAT}啃咬植物吸血回复"
+				: "A swift gothic hunter that drains vitality to heal itself with every bite.\n\n{KEYWORD}Toughness: {STAT}Medium (550)  Speed: Fast\n{KEYWORD}Trait: {STAT}Lifesteal on bite";
+		}
+		else
+		{
+			aDescription = aIsZhZ
+				? "手持重斧的森林壮汉，血厚甲实，挥斧砍伐植物造成双倍啃咬伤害。\n\n{KEYWORD}韧性：{STAT}高（550 护具 + 700 本体）\n{KEYWORD}特性：{STAT}双倍重斧伤害"
+				: "A sturdy forest brute wielding a heavy axe that chops plants at double speed.\n\n{KEYWORD}Toughness: {STAT}High (550 Hat + 700)\n{KEYWORD}Trait: {STAT}2x axe bite damage";
+		}
+		aAlign = DS_ALIGN_LEFT;
+	}
+	else if (ZombieHasDescription(mSelectedZombie))
 	{
 		aDescription = PvzpStringTranslate(std::format("[{}_DESCRIPTION]", aZombieDef.mZombieName));
 		const bool aIsZhUi = (PvzpStringTranslate("[COST]") != "Cost");
@@ -692,12 +820,19 @@ void AlmanacDialog::Draw(Graphics* g)
 	mIndexButton->Draw(g);
 	mPlantButton->Draw(g);
 	mZombieButton->Draw(g);
+	if (mDlcPlantsButton) mDlcPlantsButton->Draw(g);
 }
 
 void AlmanacDialog::GetSeedPosition(SeedType theSeedType, int& x, int& y)
 {
 	if (theSeedType == SeedType::SEED_IMITATER)
 		x = 20, y = 23;
+	else if (theSeedType >= SeedType::SEED_DLC_FIREPEA && theSeedType <= SeedType::SEED_DLC_CHILLYPEPPER)
+	{
+		int aIdx = static_cast<int>(theSeedType) - static_cast<int>(SeedType::SEED_DLC_FIREPEA);
+		x = (aIdx % 8) * 52 + 26;
+		y = (aIdx / 8) * 78 + 92;
+	}
 	else
 	{
 		x = theSeedType % 8 * 52 + 26;
@@ -709,6 +844,18 @@ SeedType AlmanacDialog::SeedHitTest(int x, int y)
 {
 	if (mMouseVisible && mOpenPage == AlmanacPage::ALMANAC_PAGE_PLANTS)
 	{
+		if (mPlantSubPage == 1)
+		{
+			for (int i = 0; i < 6; ++i)
+			{
+				SeedType aSeedType = static_cast<SeedType>(static_cast<int>(SeedType::SEED_DLC_FIREPEA) + i);
+				int aSeedX, aSeedY;
+				GetSeedPosition(aSeedType, aSeedX, aSeedY);
+				if (Rect(aSeedX, aSeedY, SEED_PACKET_WIDTH, SEED_PACKET_HEIGHT).Contains(x, y))
+					return aSeedType;
+			}
+			return SeedType::SEED_NONE;
+		}
 		for (SeedType aSeedType = SeedType::SEED_PEASHOOTER; aSeedType < NUM_ALMANAC_SEEDS; aSeedType = (SeedType)(aSeedType + 1))
 		{
 			if (mApp->HasSeedType(aSeedType))
@@ -817,11 +964,22 @@ void AlmanacDialog::MouseUp([[maybe_unused]] int x, [[maybe_unused]] int y, [[ma
 	else if (mZombieButton->IsMouseOver())	SetPage(ALMANAC_PAGE_ZOMBIES);
 	else if (mCloseButton->IsMouseOver())	mApp->KillAlmanacDialog();
 	else if (mIndexButton->IsMouseOver())	SetPage(ALMANAC_PAGE_INDEX);
+	else if (mDlcPlantsButton && !mDlcPlantsButton->mDisabled && mDlcPlantsButton->IsMouseOver())
+	{
+		mPlantSubPage = (mPlantSubPage == 0) ? 1 : 0;
+		const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+		mDlcPlantsButton->SetLabel(mPlantSubPage == 0
+			? (aIsZh ? "DLC 植物 (6)" : "DLC Plants (6)")
+			: (aIsZh ? "原版植物" : "Vanilla Plants"));
+		mSelectedSeed = (mPlantSubPage == 1) ? SeedType::SEED_DLC_FIREPEA : SeedType::SEED_PEASHOOTER;
+		SetupPlant();
+	}
 }
 
 void AlmanacDialog::MouseDown(int x, int y, [[maybe_unused]] int theClickCount)
 {
-	if (mPlantButton->IsMouseOver() || mCloseButton->IsMouseOver() || mIndexButton->IsMouseOver())
+	if (mPlantButton->IsMouseOver() || mCloseButton->IsMouseOver() || mIndexButton->IsMouseOver() ||
+		(mDlcPlantsButton && !mDlcPlantsButton->mDisabled && mDlcPlantsButton->IsMouseOver()))
 		mApp->PlaySample(Sexy::SOUND_TAP);
 	if (mZombieButton->IsMouseOver())
 		mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);

@@ -114,6 +114,9 @@ constinit const ZombieDefinition gZombieDefs[NUM_ZOMBIE_TYPES] = {
 	{ .mZombieType = ZOMBIE_SQUASH_HEAD, .mReanimationType = REANIM_ZOMBIE, .mZombieValue = 3, .mStartingLevel = 99, .mFirstAllowedWave = 10, .mPickWeight = 2000, .mZombieName = "ZOMBIE" },
 	{ .mZombieType = ZOMBIE_TALLNUT_HEAD, .mReanimationType = REANIM_ZOMBIE, .mZombieValue = 4, .mStartingLevel = 99, .mFirstAllowedWave = 10, .mPickWeight = 2000, .mZombieName = "ZOMBIE" },
 	{ .mZombieType = ZOMBIE_REDEYE_GARGANTUAR, .mReanimationType = REANIM_GARGANTUAR, .mZombieValue = 10, .mStartingLevel = 48, .mFirstAllowedWave = 15, .mPickWeight = 6000, .mZombieName = "REDEYED_GARGANTUAR" },
+	{ .mZombieType = ZOMBIE_DLC_KNIGHT, .mReanimationType = REANIM_DLC_ZOMBIE_KNIGHT, .mZombieValue = 6, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1800, .mZombieName = "DLC_KNIGHT_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_VAMPIRE, .mReanimationType = REANIM_DLC_ZOMBIE_VAMPIRE, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 4, .mPickWeight = 1800, .mZombieName = "DLC_VAMPIRE_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_LUMBERJACK, .mReanimationType = REANIM_DLC_ZOMBIE_LUMBERJACK, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 4, .mPickWeight = 2000, .mZombieName = "DLC_LUMBERJACK_ZOMBIE" },
 };
 
 static ZombieType gBossZombieList[] = {
@@ -905,6 +908,25 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		mVariant = false;
 		break;
 	}
+	case ZombieType::ZOMBIE_DLC_KNIGHT:
+		mBodyHealth = 270;
+		mHelmType = HelmType::HELMTYPE_PAIL;
+		mHelmHealth = 2200;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
+	case ZombieType::ZOMBIE_DLC_VAMPIRE:
+		mBodyHealth = 550;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
+	case ZombieType::ZOMBIE_DLC_LUMBERJACK:
+		mBodyHealth = 700;
+		mHelmType = HelmType::HELMTYPE_TRAFFIC_CONE;
+		mHelmHealth = 550;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
 	case ZombieType::ZOMBIE_CACHED_POLEVAULTER_WITH_POLE:
 	case ZombieType::NUM_ZOMBIE_TYPES:
 	case ZombieType::NUM_CACHED_ZOMBIE_TYPES:
@@ -1328,6 +1350,19 @@ void Zombie::PickRandomSpeed()
 		if (mApp->HasBetaHardFlag(LawnApp::BETA_OPT_EXMODE) &&
 			!mApp->IsScaryPotterLevel() && !mApp->IsWallnutBowlingLevel() && !mApp->IsLittleTroubleLevel())
 			mVelX *= 1.15f;
+	}
+
+	if (mZombieType == ZombieType::ZOMBIE_DLC_VAMPIRE)
+	{
+		mVelX = RandRangeFloat(0.42f, 0.56f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_KNIGHT)
+	{
+		mVelX = RandRangeFloat(0.24f, 0.32f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+	{
+		mVelX = RandRangeFloat(0.28f, 0.38f);
 	}
 
 	UpdateAnimSpeed();
@@ -3636,6 +3671,11 @@ void Zombie::SetupReanimForLostHead()
 	ReanimShowPrefix("anim_head", RENDER_GROUP_HIDDEN);
 	ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
 	ReanimShowPrefix("anim_tongue", RENDER_GROUP_HIDDEN);
+	if (mZombieType == ZombieType::ZOMBIE_DLC_KNIGHT)
+	{
+		ReanimShowPrefix("Zombie_knight_helmet", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("Zombie_knight_visor", RENDER_GROUP_HIDDEN);
+	}
 }
 
 void Zombie::DropHead(unsigned int theDamageFlags)
@@ -3944,6 +3984,11 @@ void Zombie::SetupReanimForLostArm(unsigned int theDamageFlags)
 		case ZombieType::ZOMBIE_YETI:
 			GetTrackPosition("Zombie_outerarm_hand", aPosX, aPosY);
 			aBodyReanim->SetImageOverride("Zombie_yeti_outerarm_upper", IMAGE_REANIM_ZOMBIE_YETI_OUTERARM_UPPER2);
+			break;
+		case ZombieType::ZOMBIE_DLC_KNIGHT:
+		case ZombieType::ZOMBIE_DLC_LUMBERJACK:
+			ReanimShowPrefix("outerarm_lower", RENDER_GROUP_HIDDEN);
+			ReanimShowPrefix("outerarm_hand", RENDER_GROUP_HIDDEN);
 			break;
 		default:
 			GetTrackPosition("Zombie_outerarm_lower", aPosX, aPosY);
@@ -6922,7 +6967,15 @@ void Zombie::StartEating()
 	}
 	else
 	{
-		if (mZombieType != ZombieType::ZOMBIE_SNORKEL)
+		if (mZombieType == ZombieType::ZOMBIE_DLC_KNIGHT)
+		{
+			PlayZombieReanim("anim_punch", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
+		}
+		else if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+		{
+			PlayZombieReanim("anim_axeattack", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
+		}
+		else if (mZombieType != ZombieType::ZOMBIE_SNORKEL)
 		{
 			PlayZombieReanim("anim_eat", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
 		}
@@ -7284,6 +7337,14 @@ void Zombie::EatPlant(Plant* thePlant)
 		return;
 
 	int aEatDamage = DAMAGE_PER_EAT;
+	if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+	{
+		aEatDamage = DAMAGE_PER_EAT * 2;
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_VAMPIRE && !IsDeadOrDying())
+	{
+		mBodyHealth = std::min(mBodyMaxHealth, mBodyHealth + 6);
+	}
 	if (mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD && !mApp->IsIZombieLevel())
 	{
 		if (mApp->mIs95Mode)
@@ -7967,16 +8028,28 @@ void Zombie::DropHelm(unsigned int theDamageFlags)
 	float aPosX = mPosX + aDrawPos.mImageOffsetX + aDrawPos.mHeadX + 14.0f;
 	float aPosY = mPosY + aDrawPos.mImageOffsetY + aDrawPos.mHeadY + aDrawPos.mBodyY + 18.0f;
 	ParticleEffect aEffect = ParticleEffect::PARTICLE_NONE;
-	if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE)
+	Reanimation* aHelmReanim = mApp->ReanimationTryToGet(mBodyReanimID);
+	if (mZombieType == ZombieType::ZOMBIE_DLC_KNIGHT)
 	{
-		GetTrackPosition("anim_cone", aPosX, aPosY);
+		ReanimShowPrefix("Zombie_knight_visor", RENDER_GROUP_HIDDEN);
+		aEffect = ParticleEffect::PARTICLE_ZOMBIE_PAIL;
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+	{
+		aEffect = ParticleEffect::PARTICLE_ZOMBIE_TRAFFIC_CONE;
+	}
+	else if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE)
+	{
+		if (aHelmReanim && aHelmReanim->TrackExists("anim_cone"))
+			GetTrackPosition("anim_cone", aPosX, aPosY);
 		ReanimShowPrefix("anim_cone", RENDER_GROUP_HIDDEN);
 		ReanimShowPrefix("anim_hair", RENDER_GROUP_NORMAL);
 		aEffect = ParticleEffect::PARTICLE_ZOMBIE_TRAFFIC_CONE;
 	}
 	else if (mHelmType == HelmType::HELMTYPE_PAIL)
 	{
-		GetTrackPosition("anim_bucket", aPosX, aPosY);
+		if (aHelmReanim && aHelmReanim->TrackExists("anim_bucket"))
+			GetTrackPosition("anim_bucket", aPosX, aPosY);
 		ReanimShowPrefix("anim_bucket", RENDER_GROUP_HIDDEN);
 		ReanimShowPrefix("anim_hair", RENDER_GROUP_NORMAL);
 		aEffect = ParticleEffect::PARTICLE_ZOMBIE_PAIL;
@@ -8033,21 +8106,20 @@ int Zombie::TakeHelmDamage(int theDamage, unsigned int theDamageFlags)
 	if (aDamageIndexBeforeDamage != aDamageIndexAfterDamage)
 	{
 		Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
-		if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE && aDamageIndexAfterDamage == 1 && aBodyReanim)
+		if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE && aDamageIndexAfterDamage == 1 && aBodyReanim && aBodyReanim->TrackExists("anim_cone"))
 		{
 			aBodyReanim->SetImageOverride("anim_cone", IMAGE_REANIM_ZOMBIE_CONE2);
 		}
-		else if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE && aDamageIndexAfterDamage == 2 && aBodyReanim)
+		else if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE && aDamageIndexAfterDamage == 2 && aBodyReanim && aBodyReanim->TrackExists("anim_cone"))
 		{
 			aBodyReanim->SetImageOverride("anim_cone", IMAGE_REANIM_ZOMBIE_CONE3);
 		}
-		else if (mHelmType == HelmType::HELMTYPE_PAIL && aDamageIndexAfterDamage == 1)
+		else if (mHelmType == HelmType::HELMTYPE_PAIL && aDamageIndexAfterDamage == 1 && aBodyReanim && aBodyReanim->TrackExists("anim_bucket"))
 		{
 			aBodyReanim->SetImageOverride("anim_bucket", IMAGE_REANIM_ZOMBIE_BUCKET2);
 		}
-		else if (mHelmType == HelmType::HELMTYPE_PAIL && aDamageIndexAfterDamage == 2)
+		else if (mHelmType == HelmType::HELMTYPE_PAIL && aDamageIndexAfterDamage == 2 && aBodyReanim && aBodyReanim->TrackExists("anim_bucket"))
 		{
-			PVZP_ASSERT(aBodyReanim);
 			aBodyReanim->SetImageOverride("anim_bucket", IMAGE_REANIM_ZOMBIE_BUCKET3);
 		}
 		else if (mHelmType == HelmType::HELMTYPE_DIGGER && aDamageIndexAfterDamage == 1)
