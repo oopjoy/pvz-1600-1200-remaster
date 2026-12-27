@@ -183,7 +183,7 @@ Plant* Projectile::FindCollisionTargetPlant()
 
 	for (Plant* aPlant : mBoard->mPlants)
 	{
-		if (aPlant->mDead)
+		if (aPlant->mDead || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 			continue;
 		if (aPlant->mRow != mRow)
 			continue;

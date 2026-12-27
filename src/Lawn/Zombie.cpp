@@ -4123,7 +4123,7 @@ void Zombie::DropArm(unsigned int theDamageFlags)
 	{
 		return;
 	}
-	if (mShieldType == ShieldType::SHIELDTYPE_DOOR || mShieldType == ShieldType::SHIELDTYPE_NEWSPAPER)
+	if ((mShieldType == ShieldType::SHIELDTYPE_DOOR && mZombieType != ZombieType::ZOMBIE_DLC_LUMBERJACK) || mShieldType == ShieldType::SHIELDTYPE_NEWSPAPER)
 	{
 		return;
 	}
@@ -7986,6 +7986,7 @@ void Zombie::DropShield(unsigned int theDamageFlags)
 		{
 			ReanimShowPrefix("Zombie_lumberjack_log", RENDER_GROUP_HIDDEN);
 			mShieldType = ShieldType::SHIELDTYPE_NONE;
+			PickRandomSpeed();
 			if (!TestBit(theDamageFlags, static_cast<int>(DamageFlags::DAMAGE_DOESNT_LEAVE_BODY)))
 				mApp->PlayFoley(FoleyType::FOLEY_BONK);
 			if (!mIsEating && !IsDeadOrDying())
@@ -8961,7 +8962,7 @@ bool Zombie::IsFireResistant()
 	return
 		mZombieType == ZombieType::ZOMBIE_CATAPULT ||
 		mZombieType == ZombieType::ZOMBIE_ZAMBONI ||
-		mShieldType == ShieldType::SHIELDTYPE_DOOR ||
+		(mShieldType == ShieldType::SHIELDTYPE_DOOR && mZombieType != ZombieType::ZOMBIE_DLC_LUMBERJACK) ||
 		mShieldType == ShieldType::SHIELDTYPE_LADDER;
 }
 
