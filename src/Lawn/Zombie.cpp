@@ -3730,6 +3730,12 @@ void Zombie::SetupReanimForLostHead()
 		ReanimShowPrefix("Zombie_knight_visor", RENDER_GROUP_HIDDEN);
 		ReanimShowPrefix("Zombie_knight_visor_open", RENDER_GROUP_HIDDEN);
 	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_PHANTOM)
+	{
+		ReanimShowPrefix("Zombie_phantom_head", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("Zombie_phantom_jaw", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("Zombie_phantom_hair", RENDER_GROUP_HIDDEN);
+	}
 }
 
 void Zombie::DropHead(unsigned int theDamageFlags)
@@ -4052,6 +4058,12 @@ void Zombie::SetupReanimForLostArm(unsigned int theDamageFlags)
 		case ZombieType::ZOMBIE_DLC_LUMBERJACK:
 			ReanimShowPrefix("Zombie_lumberjack_outerarm_lower", RENDER_GROUP_HIDDEN);
 			ReanimShowPrefix("Zombie_lumberjack_outerarm_hand", RENDER_GROUP_HIDDEN);
+			break;
+		case ZombieType::ZOMBIE_DLC_PHANTOM:
+			if (aBodyReanim->TrackExists("Zombie_phantom_outerarm_lower"))
+				GetTrackPosition("Zombie_phantom_outerarm_lower", aPosX, aPosY);
+			ReanimShowPrefix("Zombie_phantom_outerarm_lower", RENDER_GROUP_HIDDEN);
+			ReanimShowPrefix("Zombie_phantom_outerarm_hand", RENDER_GROUP_HIDDEN);
 			break;
 		default:
 			GetTrackPosition("Zombie_outerarm_lower", aPosX, aPosY);
@@ -9405,7 +9417,8 @@ void Zombie::PlayDeathAnim(unsigned int theDamageFlags)
 
 	Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
 	const bool aUseCrumble = (mZombieType == ZombieType::ZOMBIE_DLC_SKELETON && aBodyReanim && aBodyReanim->TrackExists("anim_crumble"));
-	if (aBodyReanim == nullptr || (!aBodyReanim->TrackExists("anim_death") && !aUseCrumble))
+	const bool aUseFadeout = (mZombieType == ZombieType::ZOMBIE_DLC_PHANTOM && aBodyReanim && aBodyReanim->TrackExists("anim_fadeout"));
+	if (aBodyReanim == nullptr || (!aBodyReanim->TrackExists("anim_death") && !aUseCrumble && !aUseFadeout))
 	{
 		DieNoLoot();
 		return;
