@@ -1353,12 +1353,12 @@ void GameSelector::Draw(Graphics* g)
 		if (mChangeUserButton && mChangeUserButton->mVisible)
 		{
 			int aSign2Idx = aSelectorReanim->FindTrackIndex("woodsign2");
-			SexyTransform2D aSign2Mat;
-			aSelectorReanim->GetAttachmentOverlayMatrix(aSign2Idx, aSign2Mat);
+			ReanimatorTransform aTrans2;
+			aSelectorReanim->GetCurrentTransform(aSign2Idx, &aTrans2);
 			const bool aHot2 = mChangeUserButton->mIsOver || mChangeUserButton->mIsDown;
 			const int aSink2 = mChangeUserButton->mIsDown ? 1 : 0;
-			const int aX2 = static_cast<int>(aSign2Mat.m02 + 145.5f);
-			const int aY2 = static_cast<int>(aSign2Mat.m12 + 32.0f) + aSink2;
+			const int aX2 = static_cast<int>(aTrans2.mTransX + 145.5f);
+			const int aY2 = static_cast<int>(aTrans2.mTransY + 34.0f) + aSink2;
 			const char* aLbl2 = mIsChineseUi ? "点击这里，更改用户" : "Click here to change user";
 			PvzpDrawString(g, aLbl2, aX2 + 1, aY2 + 1, aSignFont, Color(20, 14, 8, 220), DrawStringJustification::DS_ALIGN_CENTER);
 			PvzpDrawString(g, aLbl2, aX2, aY2, aSignFont, aHot2 ? Color(112, 248, 102) : Color(246, 238, 214), DrawStringJustification::DS_ALIGN_CENTER);
@@ -1368,12 +1368,12 @@ void GameSelector::Draw(Graphics* g)
 		if (mZombatarButton && mZombatarButton->mVisible)
 		{
 			int aSign3Idx = aSelectorReanim->FindTrackIndex("woodsign3");
-			SexyTransform2D aSign3Mat;
-			aSelectorReanim->GetAttachmentOverlayMatrix(aSign3Idx, aSign3Mat);
+			ReanimatorTransform aTrans3;
+			aSelectorReanim->GetCurrentTransform(aSign3Idx, &aTrans3);
 			const bool aHot3 = mZombatarButton->mIsOver || mZombatarButton->mIsDown;
 			const int aSink3 = mZombatarButton->mIsDown ? 1 : 0;
-			const int aX3 = static_cast<int>(aSign3Mat.m02 + 139.5f);
-			const int aY3 = static_cast<int>(aSign3Mat.m12 + 34.0f) + aSink3;
+			const int aX3 = static_cast<int>(aTrans3.mTransX + 139.5f);
+			const int aY3 = static_cast<int>(aTrans3.mTransY + 35.0f) + aSink3;
 			const char* aLbl3 = mIsChineseUi ? "附加关卡" : "Extra Levels";
 			PvzpDrawString(g, aLbl3, aX3 + 1, aY3 + 1, aSignFont, Color(20, 14, 8, 220), DrawStringJustification::DS_ALIGN_CENTER);
 			PvzpDrawString(g, aLbl3, aX3, aY3, aSignFont, aHot3 ? Color(112, 248, 102) : Color(246, 238, 214), DrawStringJustification::DS_ALIGN_CENTER);

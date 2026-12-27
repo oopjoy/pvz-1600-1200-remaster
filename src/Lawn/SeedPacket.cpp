@@ -1088,7 +1088,16 @@ void SeedBank::Draw(Graphics* g)
 			aMoneyColor = Color(255, 0, 0);
 		}
 
-		PvzpDrawString(g, aMoneyLabel, 34, 78, FONT_CONTINUUMBOLD14, aMoneyColor, DrawStringJustification::DS_ALIGN_CENTER);
+		if (auto* aPicoFont = dynamic_cast<Sexy::ImageFont*>(FONT_PICO129))
+		{
+			aPicoFont->SetScale(1.25f);
+			PvzpDrawString(g, aMoneyLabel, 38, 79, aPicoFont, aMoneyColor, DrawStringJustification::DS_ALIGN_CENTER);
+			aPicoFont->SetScale(1.0f);
+		}
+		else
+		{
+			PvzpDrawString(g, aMoneyLabel, 34, 78, FONT_CONTINUUMBOLD14, aMoneyColor, DrawStringJustification::DS_ALIGN_CENTER);
+		}
 	}
 
 	if (mApp->mGameScene != GameScenes::SCENE_PLAYING)
