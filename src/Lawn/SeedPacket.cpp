@@ -672,7 +672,7 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 
 		_Font* aTextFont = Sexy::FONT_PICO129;
 		// Bottom white cost bar in seeds SVG is x=[3.5, 46.5] (center 25.0), y=[53.5, 66.5] (center 60.0).
-		// fusion-pixel-12px at 24px(2x) has ink [-9.0, 0.0] from baseline -> baseline 64.5 centers ink at [55.5, 64.5].
+		// pico_num.ttf at stbtt pixelHeight2x=27 matches Mockup B (10.5px tall, ink center at baseline - 4.5 -> 64.5 centers at 60.0).
 		// Route both 1x and scaled cards (Almanac/SeedChooser/Store) through TTF DrawStringEx via ImageFont::SetScale.
 		auto* aImgFont = dynamic_cast<Sexy::ImageFont*>(aTextFont);
 		const double aOldScale = aImgFont ? aImgFont->mScale : 1.0;

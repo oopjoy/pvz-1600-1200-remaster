@@ -235,7 +235,7 @@ struct TtfFallbackFont
 };
 
 TtfFallbackFont gTtfFallback("ZCOOLKuaiLe-Regular.ttf");
-TtfFallbackFont gPicoNumFallback("fusion-pixel-12px-zh_hans.ttf");
+TtfFallbackFont gPicoNumFallback("pico_num.ttf");
 TtfFallbackFont gUiNumFallback("ui_num.ttf");
 
 struct ChineseTtfStyle
@@ -1713,7 +1713,7 @@ int ImageFont::CharWidthKern(char32_t theChar, char32_t thePrevChar)
 				? GetChineseTtfStyle(aSrcFile, anActiveFontLayer->mBaseFontLayer->mLayerName, mActiveLayerList.size())
 				: ChineseTtfStyle{};
 			const int targetPx2x = isPicoFont
-				? std::max(12, static_cast<int>(24.0 * effScale + 0.5))
+				? std::max(12, static_cast<int>(27.0 * effScale + 0.5))
 				: std::max(aStyle.mMinPx2x, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * effScale));
 			const TtfGlyphEntry* gEntry = nullptr;
 			if (isPicoFont && theChar < 128)
@@ -1873,7 +1873,7 @@ void ImageFont::DrawStringEx(Graphics* g, int theX, int theY, std::string_view t
 					? GetChineseTtfStyle(aSrcFile, anActiveFontLayer->mBaseFontLayer->mLayerName, mActiveLayerList.size())
 					: ChineseTtfStyle{};
 				const int targetPx2x = isPicoFontDraw
-					? std::max(12, static_cast<int>(24.0 * aScale + 0.5))
+					? std::max(12, static_cast<int>(27.0 * aScale + 0.5))
 					: std::max(aStyle.mMinPx2x, static_cast<int>(std::max(1, anActiveFontLayer->mBaseFontLayer->mAscent) * 2.0 * aScale));
 
 				const bool aUsePico = (isPicoFontDraw && aChar < 128);
