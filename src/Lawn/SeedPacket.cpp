@@ -35,6 +35,7 @@
 #include "../Resources.h"
 #include "MessageWidget.h"
 #include "graphics/Font.h"
+#include "graphics/ImageFont.h"
 #include "graphics/MemoryImage.h"
 #include "imagelib/ImageLib.h"
 #include "FileSystem.h"
@@ -671,25 +672,22 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 
 		_Font* aTextFont = Sexy::FONT_PICO129;
 		// Bottom white cost bar in seeds SVG is x=[3.5, 46.5] (center 25.0), y=[53.5, 66.5] (center 60.0).
-		// Both PvzpDrawString and PvzpDrawStringMatrix expect a baseline Y (never add GetAscent() again).
-		if (g->mScaleX == 1.0f && g->mScaleY == 1.0f)
+		// fusion-pixel-12px at 24px(2x) has ink [-9.0, 0.0] from baseline -> baseline 64.5 centers ink at [55.5, 64.5].
+		// Route both 1x and scaled cards (Almanac/SeedChooser/Store) through TTF DrawStringEx via ImageFont::SetScale.
+		auto* aImgFont = dynamic_cast<Sexy::ImageFont*>(aTextFont);
+		const double aOldScale = aImgFont ? aImgFont->mScale : 1.0;
+		const float aScaleX = g->mScaleX;
+		const float aScaleY = g->mScaleY;
+		if (aImgFont && (aScaleX != 1.0f || aScaleY != 1.0f))
 		{
-			int aTextOffsetX = 25 - aTextFont->StringWidth(aCostStr) / 2;
-			int aTextOffsetY = 63;
-			PvzpDrawString(g, aCostStr, x + aTextOffsetX, y + aTextOffsetY, aTextFont, Color::Black, DS_ALIGN_LEFT);
+			aImgFont->SetScale(static_cast<double>(aScaleX));
 		}
-		else
+		const int aDrawX = static_cast<int>(x + 25.0f * aScaleX - aTextFont->StringWidth(aCostStr) * 0.5f + 0.5f);
+		const int aDrawY = static_cast<int>(y + 64.5f * aScaleY + 0.5f);
+		PvzpDrawString(g, aCostStr, aDrawX, aDrawY, aTextFont, Color::Black, DS_ALIGN_LEFT);
+		if (aImgFont && (aScaleX != 1.0f || aScaleY != 1.0f))
 		{
-			int aTextOffsetX = 25 - aTextFont->StringWidth(aCostStr) / 2;
-			int aTextOffsetY = 64;
-			SexyMatrix3 aMatrix;
-			PvzpScaleTransformMatrix(aMatrix, aTextOffsetX * g->mScaleX + x, aTextOffsetY * g->mScaleY + y, g->mScaleX, g->mScaleY);
-			if (g->mScaleX > 1.8f)
-			{
-				g->SetLinearBlend(false);
-			}
-			PvzpDrawStringMatrix(g, aTextFont, aMatrix, aCostStr, Color::Black);
-			g->SetLinearBlend(true);
+			aImgFont->SetScale(aOldScale);
 		}
 	}
 
