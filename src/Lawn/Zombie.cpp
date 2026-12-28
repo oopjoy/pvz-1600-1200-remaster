@@ -125,6 +125,10 @@ constinit const ZombieDefinition gZombieDefs[NUM_ZOMBIE_TYPES] = {
 	{ .mZombieType = ZOMBIE_DLC_FISHERMAN, .mReanimationType = REANIM_DLC_ZOMBIE_FISHERMAN, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 6, .mPickWeight = 1500, .mZombieName = "DLC_FISHERMAN_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_SCARECROW, .mReanimationType = REANIM_DLC_ZOMBIE_SCARECROW, .mZombieValue = 6, .mStartingLevel = 1, .mFirstAllowedWave = 6, .mPickWeight = 1600, .mZombieName = "DLC_SCARECROW_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_LEAFBLOWER, .mReanimationType = REANIM_DLC_ZOMBIE_LEAFBLOWER, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1700, .mZombieName = "DLC_LEAFBLOWER_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_HUNTER, .mReanimationType = REANIM_DLC_ZOMBIE_HUNTER, .mZombieValue = 6, .mStartingLevel = 1, .mFirstAllowedWave = 6, .mPickWeight = 1500, .mZombieName = "DLC_HUNTER_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_BLITZER, .mReanimationType = REANIM_DLC_ZOMBIE_BLITZER, .mZombieValue = 8, .mStartingLevel = 1, .mFirstAllowedWave = 8, .mPickWeight = 1200, .mZombieName = "DLC_BLITZER_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_OLYMPIC, .mReanimationType = REANIM_DLC_ZOMBIE_OLYMPIC, .mZombieValue = 6, .mStartingLevel = 1, .mFirstAllowedWave = 6, .mPickWeight = 1500, .mZombieName = "DLC_OLYMPIC_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_BASEBALL, .mReanimationType = REANIM_DLC_ZOMBIE_BASEBALL, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1600, .mZombieName = "DLC_BASEBALL_ZOMBIE" },
 };
 
 static ZombieType gBossZombieList[] = {
@@ -987,6 +991,31 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		if (!IsOnBoard())
 			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
 		break;
+	case ZombieType::ZOMBIE_DLC_HUNTER:
+		mBodyHealth = 650;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
+	case ZombieType::ZOMBIE_DLC_BLITZER:
+		mBodyHealth = 350;
+		mHelmType = HelmType::HELMTYPE_FOOTBALL;
+		mHelmHealth = 1800;
+		ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
+	case ZombieType::ZOMBIE_DLC_OLYMPIC:
+		mBodyHealth = 900;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
+	case ZombieType::ZOMBIE_DLC_BASEBALL:
+		mBodyHealth = 300;
+		mHelmType = HelmType::HELMTYPE_TRAFFIC_CONE;
+		mHelmHealth = 700;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
 	case ZombieType::ZOMBIE_CACHED_POLEVAULTER_WITH_POLE:
 	case ZombieType::NUM_ZOMBIE_TYPES:
 	case ZombieType::NUM_CACHED_ZOMBIE_TYPES:
@@ -1437,6 +1466,22 @@ void Zombie::PickRandomSpeed()
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_LEAFBLOWER)
 	{
 		mVelX = RandRangeFloat(0.40f, 0.52f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_HUNTER)
+	{
+		mVelX = RandRangeFloat(0.28f, 0.36f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_BLITZER)
+	{
+		mVelX = RandRangeFloat(0.58f, 0.70f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_OLYMPIC)
+	{
+		mVelX = RandRangeFloat(0.48f, 0.60f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_BASEBALL)
+	{
+		mVelX = RandRangeFloat(0.32f, 0.40f);
 	}
 
 	if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel())
@@ -3780,6 +3825,11 @@ void Zombie::SetupReanimForLostHead()
 		ReanimShowPrefix("Zombie_phantom_jaw", RENDER_GROUP_HIDDEN);
 		ReanimShowPrefix("Zombie_phantom_hair", RENDER_GROUP_HIDDEN);
 	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_HUNTER)
+	{
+		ReanimShowPrefix("Zombie_hunter_hat", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("Zombie_hunter_hat_tail", RENDER_GROUP_HIDDEN);
+	}
 }
 
 void Zombie::DropHead(unsigned int theDamageFlags)
@@ -4004,6 +4054,14 @@ void Zombie::SetupReanimForLostArm(unsigned int theDamageFlags)
 		ReanimShowPrefix("zombie_scarecrow_outerarm_lower", RENDER_GROUP_HIDDEN);
 		ReanimShowPrefix("zombie_scarecrow_outerarm_hand", RENDER_GROUP_HIDDEN);
 		break;
+	case ZombieType::ZOMBIE_DLC_HUNTER:
+		ReanimShowPrefix("Zombie_hunter_outerarm_lower", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("Zombie_hunter_outerarm_hand", RENDER_GROUP_HIDDEN);
+		break;
+	case ZombieType::ZOMBIE_DLC_BLITZER:
+		ReanimShowPrefix("zombie_blitzer_leftarm_lower", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("zombie_blitzer_leftarm_hand", RENDER_GROUP_HIDDEN);
+		break;
 	default:
 		ReanimShowPrefix("Zombie_outerarm_lower", RENDER_GROUP_HIDDEN);
 		ReanimShowPrefix("Zombie_outerarm_hand", RENDER_GROUP_HIDDEN);
@@ -4118,6 +4176,24 @@ void Zombie::SetupReanimForLostArm(unsigned int theDamageFlags)
 				GetTrackPosition("zombie_scarecrow_outerarm_lower", aPosX, aPosY);
 			ReanimShowPrefix("zombie_scarecrow_outerarm_lower", RENDER_GROUP_HIDDEN);
 			ReanimShowPrefix("zombie_scarecrow_outerarm_hand", RENDER_GROUP_HIDDEN);
+			break;
+		case ZombieType::ZOMBIE_DLC_HUNTER:
+			if (aBodyReanim->TrackExists("Zombie_hunter_outerarm_lower"))
+				GetTrackPosition("Zombie_hunter_outerarm_lower", aPosX, aPosY);
+			ReanimShowPrefix("Zombie_hunter_outerarm_lower", RENDER_GROUP_HIDDEN);
+			ReanimShowPrefix("Zombie_hunter_outerarm_hand", RENDER_GROUP_HIDDEN);
+			break;
+		case ZombieType::ZOMBIE_DLC_BLITZER:
+			if (aBodyReanim->TrackExists("zombie_blitzer_leftarm_lower"))
+				GetTrackPosition("zombie_blitzer_leftarm_lower", aPosX, aPosY);
+			ReanimShowPrefix("zombie_blitzer_leftarm_lower", RENDER_GROUP_HIDDEN);
+			ReanimShowPrefix("zombie_blitzer_leftarm_hand", RENDER_GROUP_HIDDEN);
+			break;
+		case ZombieType::ZOMBIE_DLC_OLYMPIC:
+			if (aBodyReanim->TrackExists("Zombie_outerarm_lower"))
+				GetTrackPosition("Zombie_outerarm_lower", aPosX, aPosY);
+			ReanimShowPrefix("Zombie_outerarm_lower", RENDER_GROUP_HIDDEN);
+			ReanimShowPrefix("Zombie_outerarm_hand", RENDER_GROUP_HIDDEN);
 			break;
 		default:
 			GetTrackPosition("Zombie_outerarm_lower", aPosX, aPosY);
@@ -7550,6 +7626,10 @@ void Zombie::EatPlant(Plant* thePlant)
 	{
 		aEatDamage = DAMAGE_PER_EAT * 2;
 	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_BASEBALL)
+	{
+		aEatDamage = (DAMAGE_PER_EAT * 3) / 2;
+	}
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_VAMPIRE && !IsDeadOrDying())
 	{
 		mBodyHealth = std::min(mBodyMaxHealth, mBodyHealth + 4);
@@ -7577,6 +7657,10 @@ void Zombie::EatPlant(Plant* thePlant)
 	{
 		ApplyChill(false);
 		TakeDamage(5, 0U);
+	}
+	else if (thePlant->mSeedType == SeedType::SEED_DLC_VINENUT && !mApp->IsIZombieLevel() && !IsDeadOrDying())
+	{
+		TakeDamage(25, 0U);
 	}
 	if (mApp->mIsBetaMode && !mApp->IsIZombieLevel() && !IsDeadOrDying())
 	{
@@ -8297,6 +8381,14 @@ void Zombie::DropHelm(unsigned int theDamageFlags)
 		ReanimShowPrefix("anim_helmet", RENDER_GROUP_HIDDEN);
 		aEffect = ParticleEffect::PARTICLE_ZOMBIE_PAIL;
 	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_BLITZER)
+	{
+		if (aHelmReanim && aHelmReanim->TrackExists("zombie_blitzer_helmet"))
+			GetTrackPosition("zombie_blitzer_helmet", aPosX, aPosY);
+		ReanimShowPrefix("zombie_blitzer_helmet", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("anim_hair", RENDER_GROUP_NORMAL);
+		aEffect = ParticleEffect::PARTICLE_ZOMBIE_HELMET;
+	}
 	else if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE)
 	{
 		if (aHelmReanim && aHelmReanim->TrackExists("anim_cone"))
@@ -8394,12 +8486,14 @@ int Zombie::TakeHelmDamage(int theDamage, unsigned int theDamageFlags)
 		else if (mHelmType == HelmType::HELMTYPE_FOOTBALL && mZombieType != ZombieType::ZOMBIE_DLC_GIGAFOOTBALL && aDamageIndexAfterDamage == 1)
 		{
 			PVZP_ASSERT(aBodyReanim);
-			aBodyReanim->SetImageOverride("zombie_football_helmet", IMAGE_REANIM_ZOMBIE_FOOTBALL_HELMET2);
+			if (aBodyReanim->TrackExists("zombie_football_helmet"))
+				aBodyReanim->SetImageOverride("zombie_football_helmet", IMAGE_REANIM_ZOMBIE_FOOTBALL_HELMET2);
 		}
 		else if (mHelmType == HelmType::HELMTYPE_FOOTBALL && mZombieType != ZombieType::ZOMBIE_DLC_GIGAFOOTBALL && aDamageIndexAfterDamage == 2)
 		{
 			PVZP_ASSERT(aBodyReanim);
-			aBodyReanim->SetImageOverride("zombie_football_helmet", IMAGE_REANIM_ZOMBIE_FOOTBALL_HELMET3);
+			if (aBodyReanim->TrackExists("zombie_football_helmet"))
+				aBodyReanim->SetImageOverride("zombie_football_helmet", IMAGE_REANIM_ZOMBIE_FOOTBALL_HELMET3);
 		}
 		else if (mHelmType == HelmType::HELMTYPE_WALLNUT && aDamageIndexAfterDamage == 1)
 		{
@@ -8665,6 +8759,7 @@ bool Zombie::CanBeChilled()
 {
 	if (mZombieType == ZombieType::ZOMBIE_ZAMBONI || IsBobsledTeamWithSled() ||
 		mZombieType == ZombieType::ZOMBIE_DLC_SCARECROW ||
+		mZombieType == ZombieType::ZOMBIE_DLC_HUNTER ||
 		(mZombieType == ZombieType::ZOMBIE_DLC_ICEBLOCK && mHelmHealth > 0))
 		return false;
 

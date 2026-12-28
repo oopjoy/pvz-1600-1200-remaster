@@ -227,6 +227,14 @@ constinit const ReanimationParams gLawnReanimationArray[ReanimationType::NUM_REA
 	{ .mReanimationType = ReanimationType::REANIM_DLC_LEMONNADE, .mReanimFileName = "hd2x_mods/dlc/reanim/Lemonade.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_SCARECROW, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_scarecrow.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_LEAFBLOWER, .mReanimFileName = "hd2x_mods/dlc/reanim/LeafBlower.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_BLOODORANGE, .mReanimFileName = "hd2x_mods/dlc/reanim/BloodOrange.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_MORTARSHROOM, .mReanimFileName = "hd2x_mods/dlc/reanim/MortarShroom.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_VOLTSHROOM, .mReanimFileName = "hd2x_mods/dlc/reanim/VoltShroom.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_VINENUT, .mReanimFileName = "hd2x_mods/dlc/reanim/Vinenut.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_HUNTER, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_hunter.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_BLITZER, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_blitzer.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_OLYMPIC, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_olympic.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_BASEBALL, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_baseball.reanim", .mReanimParamFlags = 0 },
 };
 
 ReanimatorTransform::ReanimatorTransform() :

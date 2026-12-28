@@ -119,7 +119,11 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_DLC_SHOOTINGSTAR,    .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_SHOOTINGSTAR,    .mPacketIndex = 30, .mSeedCost = 250, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 150,  .mPlantName = "DLC_SHOOTINGSTAR" },
 	{ .mSeedType = SeedType::SEED_DLC_BEESHOOTER,      .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_BEESHOOTER,      .mPacketIndex = 0,  .mSeedCost = 200, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 140,  .mPlantName = "DLC_BEESHOOTER" },
 	{ .mSeedType = SeedType::SEED_DLC_KINGCACTUS,      .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_KINGCACTUS,      .mPacketIndex = 26, .mSeedCost = 225, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 170,  .mPlantName = "DLC_KINGCACTUS" },
-	{ .mSeedType = SeedType::SEED_DLC_LEMONNADE,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_LEMONNADE,       .mPacketIndex = 2,  .mSeedCost = 125, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_LEMONNADE" }
+	{ .mSeedType = SeedType::SEED_DLC_LEMONNADE,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_LEMONNADE,       .mPacketIndex = 2,  .mSeedCost = 125, .mRefreshTime = 3000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_LEMONNADE" },
+	{ .mSeedType = SeedType::SEED_DLC_BLOODORANGE,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_BLOODORANGE,     .mPacketIndex = 17, .mSeedCost = 175, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_BLOODORANGE" },
+	{ .mSeedType = SeedType::SEED_DLC_MORTARSHROOM,    .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_MORTARSHROOM,    .mPacketIndex = 39, .mSeedCost = 250, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 260,  .mPlantName = "DLC_MORTARSHROOM" },
+	{ .mSeedType = SeedType::SEED_DLC_VOLTSHROOM,      .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_VOLTSHROOM,      .mPacketIndex = 10, .mSeedCost = 150, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_VOLTSHROOM" },
+	{ .mSeedType = SeedType::SEED_DLC_VINENUT,         .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_VINENUT,         .mPacketIndex = 3,  .mSeedCost = 125, .mRefreshTime = 2000,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_VINENUT" }
 };
 
 Plant::Plant()
@@ -389,6 +393,17 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		break;
 	case SeedType::SEED_DLC_LIGHTNINGREED:
 		mStateCountdown = 60;
+		break;
+	case SeedType::SEED_DLC_BLOODORANGE:
+		mStateCountdown = 90;
+		break;
+	case SeedType::SEED_DLC_VOLTSHROOM:
+		mStateCountdown = 60;
+		break;
+	case SeedType::SEED_DLC_VINENUT:
+		mPlantMaxHealth = 4500;
+		mPlantHealth = 4500;
+		mStateCountdown = 100;
 		break;
 	case SeedType::SEED_DLC_SHRINKINGVIOLET:
 		if (IsInPlay())
@@ -722,6 +737,7 @@ int Plant::GetDamageRangeFlags(PlantWeapon thePlantWeapon)
 	case SeedType::SEED_KERNELPULT:
 	case SeedType::SEED_WINTERMELON:
 	case SeedType::SEED_DLC_PEPPERPULT:
+	case SeedType::SEED_DLC_MORTARSHROOM:
 		return 13;
 	case SeedType::SEED_POTATOMINE:
 		return 77;
@@ -983,7 +999,7 @@ bool Plant::FindStarFruitTarget()
 			!aZombie->IsFlying() &&
 			mSeedType != SeedType::SEED_CABBAGEPULT && mSeedType != SeedType::SEED_KERNELPULT &&
 			mSeedType != SeedType::SEED_MELONPULT && mSeedType != SeedType::SEED_WINTERMELON &&
-			mSeedType != SeedType::SEED_DLC_PEPPERPULT &&
+			mSeedType != SeedType::SEED_DLC_PEPPERPULT && mSeedType != SeedType::SEED_DLC_MORTARSHROOM &&
 			mSeedType != SeedType::SEED_CATTAIL && mSeedType != SeedType::SEED_DLC_BEESHOOTER && mSeedType != SeedType::SEED_GLOOMSHROOM &&
 			mSeedType != SeedType::SEED_CHOMPER && mSeedType != SeedType::SEED_SQUASH &&
 			mSeedType != SeedType::SEED_POTATOMINE && mSeedType != SeedType::SEED_TANGLEKELP &&
@@ -2078,8 +2094,9 @@ void Plant::MagnetShroomAttactItem(Zombie* theZombie)
 
 		theZombie->mHelmHealth = 0;
 		theZombie->mHelmType = HelmType::HELMTYPE_NONE;
-		theZombie->GetTrackPosition("zombie_football_helmet", aMagnetItem->mPosX, aMagnetItem->mPosY);
-		theZombie->ReanimShowPrefix("zombie_football_helmet", RENDER_GROUP_HIDDEN);
+		const char* aHelmTrack = (theZombie->mZombieType == ZombieType::ZOMBIE_DLC_BLITZER) ? "zombie_blitzer_helmet" : "zombie_football_helmet";
+		theZombie->GetTrackPosition(aHelmTrack, aMagnetItem->mPosX, aMagnetItem->mPosY);
+		theZombie->ReanimShowPrefix(aHelmTrack, RENDER_GROUP_HIDDEN);
 		theZombie->ReanimShowPrefix("anim_hair", RENDER_GROUP_NORMAL);
 
 		aMagnetItem->mPosX += 37.0f;
@@ -2795,6 +2812,95 @@ void Plant::UpdateAbilities()
 			{
 				mStateCountdown = 20;
 			}
+		}
+	}
+	else if (mSeedType == SeedType::SEED_DLC_BLOODORANGE)
+	{
+		Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
+		if (mState == PlantState::STATE_READY && aBodyReanim && aBodyReanim->mLoopCount > 0)
+		{
+			mState = PlantState::STATE_NOTREADY;
+			PlayIdleAnim(RandRangeFloat(10.0f, 14.0f));
+		}
+		if (mStateCountdown <= 0 && mBoard)
+		{
+			int aHitCount = 0;
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (!aZombie || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+					continue;
+				if (std::abs(aZombie->mRow - mRow) <= 1 && std::fabs(aZombie->mPosX - static_cast<float>(mX)) < 130.0f &&
+					aZombie->EffectedByDamage(1U))
+				{
+					aZombie->TakeDamage(45, 2U);
+					aHitCount++;
+				}
+			}
+			if (aHitCount > 0)
+			{
+				mStateCountdown = 220;
+				mState = PlantState::STATE_READY;
+				mApp->PlayFoley(FoleyType::FOLEY_BONK);
+				if (PvzpParticleSystem* aFx = mApp->AddPvzpParticle(mX + 40.0f, mY + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT))
+					aFx->OverrideColor(nullptr, Color(230, 50, 50));
+				if (aBodyReanim && aBodyReanim->TrackExists("anim_explode"))
+					aBodyReanim->PlayReanim("anim_explode", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 6, 22.0f);
+			}
+			else
+			{
+				mStateCountdown = 20;
+			}
+		}
+	}
+	else if (mSeedType == SeedType::SEED_DLC_VOLTSHROOM)
+	{
+		Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
+		if (mState == PlantState::STATE_READY && aBodyReanim && aBodyReanim->mLoopCount > 0)
+		{
+			mState = PlantState::STATE_NOTREADY;
+			PlayIdleAnim(RandRangeFloat(12.0f, 16.0f));
+		}
+		if (mStateCountdown <= 0 && mBoard)
+		{
+			int aZapCount = 0;
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aZapCount >= 3)
+					break;
+				if (!aZombie || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+					continue;
+				if (std::abs(aZombie->mRow - mRow) <= 1 &&
+					aZombie->mPosX >= static_cast<float>(mX) - 60.0f &&
+					aZombie->mPosX <= static_cast<float>(mX) + 300.0f &&
+					aZombie->EffectedByDamage(3U))
+				{
+					aZombie->TakeDamage(35, 2U);
+					if (PvzpParticleSystem* aFx = mApp->AddPvzpParticle(aZombie->mPosX + 40.0f, aZombie->mPosY + 50.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT))
+						aFx->OverrideColor(nullptr, Color(210, 130, 255));
+					aZapCount++;
+				}
+			}
+			if (aZapCount > 0)
+			{
+				mStateCountdown = 160;
+				mState = PlantState::STATE_READY;
+				mApp->PlayFoley(FoleyType::FOLEY_SNOW_PEA_SPARKLES);
+				if (aBodyReanim && aBodyReanim->TrackExists("anim_shooting"))
+					aBodyReanim->PlayReanim("anim_shooting", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 6, 24.0f);
+			}
+			else
+			{
+				mStateCountdown = 20;
+			}
+		}
+	}
+	else if (mSeedType == SeedType::SEED_DLC_VINENUT)
+	{
+		if (mStateCountdown <= 0)
+		{
+			mStateCountdown = 100;
+			if (mPlantHealth < mPlantMaxHealth)
+				mPlantHealth = std::min(mPlantMaxHealth, mPlantHealth + 15);
 		}
 	}
 	else if (mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
@@ -3661,7 +3767,7 @@ void Plant::UpdateShooting()
 		{
 			Fire(nullptr, mRow, PlantWeapon::WEAPON_SECONDARY);
 		}
-		else if (mSeedType == SeedType::SEED_CABBAGEPULT || mSeedType == SeedType::SEED_KERNELPULT || mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON || mSeedType == SeedType::SEED_DLC_PEPPERPULT)
+		else if (mSeedType == SeedType::SEED_CABBAGEPULT || mSeedType == SeedType::SEED_KERNELPULT || mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON || mSeedType == SeedType::SEED_DLC_PEPPERPULT || mSeedType == SeedType::SEED_DLC_MORTARSHROOM)
 		{
 			PlantWeapon aPlantWeapon = PlantWeapon::WEAPON_PRIMARY;
 			if (mState == PlantState::STATE_KERNELPULT_BUTTER)
@@ -3908,6 +4014,10 @@ float PlantFlowerPotHeightOffset(SeedType theSeedType, float theFlowerPotScale)
 	case SeedType::SEED_DLC_BEESHOOTER:
 	case SeedType::SEED_DLC_KINGCACTUS:
 	case SeedType::SEED_DLC_LEMONNADE:
+	case SeedType::SEED_DLC_BLOODORANGE:
+	case SeedType::SEED_DLC_MORTARSHROOM:
+	case SeedType::SEED_DLC_VOLTSHROOM:
+	case SeedType::SEED_DLC_VINENUT:
 	case SeedType::SEED_DLC_ALOE:
 	case SeedType::SEED_THREEPEATER:
 	case SeedType::SEED_SUNFLOWER:
@@ -5206,6 +5316,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aProjectileType = ProjectileType::PROJECTILE_KERNEL;
 		break;
 	case SeedType::SEED_MELONPULT:
+	case SeedType::SEED_DLC_MORTARSHROOM:
 		aProjectileType = ProjectileType::PROJECTILE_MELON;
 		break;
 	case SeedType::SEED_WINTERMELON:
@@ -5253,7 +5364,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aOriginX = mX + 5;
 		aOriginY = mY - 12;
 	}
-	else if (mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON || mSeedType == SeedType::SEED_DLC_PEPPERPULT)
+	else if (mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON || mSeedType == SeedType::SEED_DLC_PEPPERPULT || mSeedType == SeedType::SEED_DLC_MORTARSHROOM)
 	{
 		aOriginX = mX + 25;
 		aOriginY = mY - 46;
@@ -5402,7 +5513,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 
 	if (mSeedType == SeedType::SEED_CABBAGEPULT || mSeedType == SeedType::SEED_KERNELPULT ||
 		mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON ||
-		mSeedType == SeedType::SEED_DLC_PEPPERPULT)
+		mSeedType == SeedType::SEED_DLC_PEPPERPULT || mSeedType == SeedType::SEED_DLC_MORTARSHROOM)
 	{
 		float aRangeX, aRangeY;
 		if (theTargetZombie)
@@ -5550,7 +5661,7 @@ Zombie* Plant::FindTargetZombie(int theRow, PlantWeapon thePlantWeapon)
 			!aZombie->IsFlying() &&
 			mSeedType != SeedType::SEED_CABBAGEPULT && mSeedType != SeedType::SEED_KERNELPULT &&
 			mSeedType != SeedType::SEED_MELONPULT && mSeedType != SeedType::SEED_WINTERMELON &&
-			mSeedType != SeedType::SEED_DLC_PEPPERPULT &&
+			mSeedType != SeedType::SEED_DLC_PEPPERPULT && mSeedType != SeedType::SEED_DLC_MORTARSHROOM &&
 			mSeedType != SeedType::SEED_CATTAIL && mSeedType != SeedType::SEED_DLC_BEESHOOTER && mSeedType != SeedType::SEED_GLOOMSHROOM &&
 			mSeedType != SeedType::SEED_CHOMPER && mSeedType != SeedType::SEED_SQUASH &&
 			mSeedType != SeedType::SEED_POTATOMINE && mSeedType != SeedType::SEED_TANGLEKELP &&
@@ -5844,6 +5955,10 @@ std::string Plant::GetNameString(SeedType theSeedType, SeedType theImitaterType)
 	if (theSeedType == SeedType::SEED_DLC_BEESHOOTER)      return aIsZh ? "蜜蜂射手" : "Beeshooter";
 	if (theSeedType == SeedType::SEED_DLC_KINGCACTUS)      return aIsZh ? "仙人掌之王" : "King Cactus";
 	if (theSeedType == SeedType::SEED_DLC_LEMONNADE)       return aIsZh ? "柠檬手雷" : "Lemon-nade";
+	if (theSeedType == SeedType::SEED_DLC_BLOODORANGE)     return aIsZh ? "血橙" : "Blood Orange";
+	if (theSeedType == SeedType::SEED_DLC_MORTARSHROOM)    return aIsZh ? "迫击炮菇" : "Mortar-shroom";
+	if (theSeedType == SeedType::SEED_DLC_VOLTSHROOM)      return aIsZh ? "伏特菇" : "Volt-shroom";
+	if (theSeedType == SeedType::SEED_DLC_VINENUT)         return aIsZh ? "藤蔓坚果" : "Vine-nut";
 
 	const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
 	std::string aName = std::format("[{}]", aPlantDef.mPlantName);
@@ -5883,6 +5998,10 @@ std::string Plant::GetToolTip(SeedType theSeedType)
 	if (theSeedType == SeedType::SEED_DLC_BEESHOOTER)      return aIsZh ? "陆地全屏追踪射手，发射追踪蜂针打击全图与空中僵尸" : "Land-based homing shooter that fires tracking stingers across all lanes";
 	if (theSeedType == SeedType::SEED_DLC_KINGCACTUS)      return aIsZh ? "一次齐射三根重型尖刺，兼具高爆发与防空能力" : "Fires a 3-spike volley with high burst damage and anti-air reach";
 	if (theSeedType == SeedType::SEED_DLC_LEMONNADE)       return aIsZh ? "引爆强酸柠檬炸弹，3×3 范围破盾重创并减速幸存僵尸" : "Explodes in a 3x3 acid blast that bypasses shields and chills survivors";
+	if (theSeedType == SeedType::SEED_DLC_BLOODORANGE)     return aIsZh ? "周期性释放 3×3 猩红冲击波，破盾重击周围所有僵尸" : "Periodically unleashes a 3x3 crimson shockwave bypassing shields";
+	if (theSeedType == SeedType::SEED_DLC_MORTARSHROOM)    return aIsZh ? "昼夜皆可作战的重炮蘑菇，越过障碍抛射重型溅射炮弹" : "Heavy artillery shroom that lobs high-damage splash shells over obstacles";
+	if (theSeedType == SeedType::SEED_DLC_VOLTSHROOM)      return aIsZh ? "向三行近中距离最多 3 只僵尸释放高压破盾电弧（防空）" : "Discharges high-voltage shield-piercing arcs hitting up to 3 zombies across 3 lanes";
+	if (theSeedType == SeedType::SEED_DLC_VINENUT)         return aIsZh ? "荆棘缠绕的高血量坚果，被啃时反伤僵尸并持续自我回血" : "Thorny 4500-HP nut that reflects bite damage and slowly regenerates";
 
 	const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
 	std::string aToolTip = std::format("[{}_TOOLTIP]", aPlantDef.mPlantName);

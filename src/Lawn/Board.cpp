@@ -697,7 +697,10 @@ void Board::PickZombieWaves()
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_BLOOD_MOON ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FROZEN_WOODS ||
 				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_BEE_SWARM ||
-				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT)
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_CHECKMATE ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_MIRROR_LAWN ||
+				 aGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_VOLT_MORTAR)
 			mNumWaves = 30;
 		else
 			mNumWaves = 40;
@@ -1011,6 +1014,12 @@ void Board::LoadBackgroundImages()
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FROZEN_WOODS ||
 			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_BEE_SWARM)
 		aDlcBgName = "dlc_frozen_woods.jpg";
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_CHECKMATE ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_VOLT_MORTAR)
+		aDlcBgName = "dlc_checkmate.jpg";
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_MIRROR_LAWN ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_CHAMPIONS_CUP)
+		aDlcBgName = "dlc_flipped_day.jpg";
 	if (aDlcBgName)
 	{
 		std::filesystem::path aBaseDir;
@@ -1045,6 +1054,10 @@ void Board::LoadBackgroundImages()
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_FISHERMAN, true);
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_SCARECROW, true);
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_LEAFBLOWER, true);
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_HUNTER, true);
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_BLITZER, true);
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_OLYMPIC, true);
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ZOMBIE_BASEBALL, true);
 	}
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHOWCASE ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS ||
@@ -1054,7 +1067,9 @@ void Board::LoadBackgroundImages()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_LIGHTNING_STORM ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHRINK_RAY ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_BEE_SWARM ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT)
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_VOLT_MORTAR ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_CHAMPIONS_CUP)
 	{
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_FIREPEA);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_ICENUT);
@@ -1076,6 +1091,10 @@ void Board::LoadBackgroundImages()
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_BEESHOOTER);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_KINGCACTUS);
 		Plant::PreloadPlantResources(SeedType::SEED_DLC_LEMONNADE);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_BLOODORANGE);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_MORTARSHROOM);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_VOLTSHROOM);
+		Plant::PreloadPlantResources(SeedType::SEED_DLC_VINENUT);
 	}
 }
 
@@ -1141,6 +1160,10 @@ void Board::PickBackground()
 	case GameMode::GAMEMODE_CHALLENGE_DLC_FOREST:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_ENDLESS:
 	case GameMode::GAMEMODE_CHALLENGE_DLC_ALL_STARS:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_CHECKMATE:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_MIRROR_LAWN:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_VOLT_MORTAR:
+	case GameMode::GAMEMODE_CHALLENGE_DLC_CHAMPIONS_CUP:
 		mBackground = BackgroundType::BACKGROUND_1_DAY;
 		break;
 
@@ -2060,7 +2083,11 @@ bool Board::IsRandomExcludedLevel()
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_BLOOD_MOON ||
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_FROZEN_WOODS ||
 		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_BEE_SWARM ||
-		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT;
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_CHECKMATE ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_MIRROR_LAWN ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_VOLT_MORTAR ||
+		aMode == GameMode::GAMEMODE_CHALLENGE_DLC_CHAMPIONS_CUP;
 }
 
 LawnMower* Board::GetBottomLawnMower()
@@ -3810,6 +3837,14 @@ void Board::UpdateToolTip(const HitResult* theHitResult)
 			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "稻草人僵尸" : "Scarecrow Zombie";
 		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_LEAFBLOWER)
 			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "吹叶工僵尸" : "Leafblower Zombie";
+		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_HUNTER)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "猎人僵尸" : "Hunter Zombie";
+		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_BLITZER)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "突击橄榄球" : "Blitzer Zombie";
+		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_OLYMPIC)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "奥运冠军僵尸" : "Olympic Champion";
+		else if (aZombie->mZombieType == ZombieType::ZOMBIE_DLC_BASEBALL)
+			aZombieName = (PvzpStringTranslate("[COST]") != "Cost") ? "棒球僵尸" : "Baseball Zombie";
 		mToolTip->SetTitle(aZombieName);
 		if (mApp->CanShowAlmanac() && aZombie->mZombieType != ZombieType::ZOMBIE_REDEYE_GARGANTUAR)
 		{
@@ -9463,7 +9498,9 @@ bool Board::HasConveyorBeltSeedBank()
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_LIGHTNING_STORM ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHRINK_RAY ||
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_BEE_SWARM ||
-		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT;
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_VOLT_MORTAR ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_CHAMPIONS_CUP;
 }
 
 int Board::GetNumSeedsInBank()
@@ -9610,7 +9647,7 @@ bool Board::StageHasFog()
 		!mApp->IsSlotMachineLevel() && !mApp->IsLastStandLevel() &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST &&
-		!(mApp->mGameMode >= GameMode::GAMEMODE_CHALLENGE_DLC_FOREST && mApp->mGameMode <= GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT) &&
+		!(mApp->mGameMode >= GameMode::GAMEMODE_CHALLENGE_DLC_FOREST && mApp->mGameMode <= GameMode::GAMEMODE_CHALLENGE_DLC_CHAMPIONS_CUP) &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
 		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM)

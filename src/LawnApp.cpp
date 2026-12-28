@@ -2414,6 +2414,10 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 	case SeedType::SEED_DLC_BEESHOOTER:
 	case SeedType::SEED_DLC_KINGCACTUS:
 	case SeedType::SEED_DLC_LEMONNADE:
+	case SeedType::SEED_DLC_BLOODORANGE:
+	case SeedType::SEED_DLC_MORTARSHROOM:
+	case SeedType::SEED_DLC_VOLTSHROOM:
+	case SeedType::SEED_DLC_VINENUT:
 		return true;
 	case SeedType::SEED_GATLINGPEA:
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_GATLINGPEA] > 0;
@@ -3355,6 +3359,10 @@ std::string LawnApp::GetLocalizedChallengeName(const ChallengeDefinition& theDef
 		case GameMode::GAMEMODE_CHALLENGE_DLC_FROZEN_WOODS:    return "DLC: Frozen Woods";
 		case GameMode::GAMEMODE_CHALLENGE_DLC_BEE_SWARM:       return "DLC: Bee Swarm";
 		case GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT:    return "DLC: Meteor Night";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_CHECKMATE:       return "DLC: Checkmate Arena";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_MIRROR_LAWN:     return "DLC: Mirror Lawn";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_VOLT_MORTAR:     return "DLC: Volt & Mortar";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_CHAMPIONS_CUP:   return "DLC: Champions Cup";
 		default: break;
 		}
 	}

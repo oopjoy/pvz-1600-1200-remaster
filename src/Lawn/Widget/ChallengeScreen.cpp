@@ -143,7 +143,11 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_BLOOD_MOON, .mChallengeIconIndex = 49, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 9, .mCol = 0, .mChallengeName = "DLC: 血月万圣夜" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_FROZEN_WOODS, .mChallengeIconIndex = 50, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 9, .mCol = 1, .mChallengeName = "DLC: 极寒森林" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_BEE_SWARM, .mChallengeIconIndex = 51, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 9, .mCol = 2, .mChallengeName = "DLC: 蜂群突击" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT, .mChallengeIconIndex = 52, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 9, .mCol = 3, .mChallengeName = "DLC: 流星之夜" }
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT, .mChallengeIconIndex = 52, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 9, .mCol = 3, .mChallengeName = "DLC: 流星之夜" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_CHECKMATE, .mChallengeIconIndex = 53, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 10, .mCol = 0, .mChallengeName = "DLC: 棋盘对决" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_MIRROR_LAWN, .mChallengeIconIndex = 54, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 10, .mCol = 1, .mChallengeName = "DLC: 镜像草坪" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_VOLT_MORTAR, .mChallengeIconIndex = 55, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 10, .mCol = 2, .mChallengeName = "DLC: 雷炮轰鸣" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_CHAMPIONS_CUP, .mChallengeIconIndex = 56, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 10, .mCol = 3, .mChallengeName = "DLC: 冠军杯总决赛" }
 };
 
 ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)

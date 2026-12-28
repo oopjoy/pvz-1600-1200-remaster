@@ -43,7 +43,7 @@
 | `hd2x/data/` | `17` | `37.56 MiB` | `2×` 矢量重绘艺术字图集（切英文时改名暂存至 `hd2x/data_zh/`） |
 | `hd2x_mods/beta/` | `15` | `0.65 MiB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载） |
 | `hd2x_mods/expansion/` | `8` | `0.36 MiB` | **扩展关卡包缩略图隔离层**（`thumbs/25..32`） |
-| `hd2x_mods/dlc/` | `1,059` | `44.32 MiB` | **DLC 独立隔离层**（9 张 `2800×1200` 背景、20 张缩略图 `33..52`、9 首独立 OGG 配乐、20 种新植物 + 11 种新僵尸 + 独立电球/等离子彗星弹 `.reanim` 与 `reanim_2x/` 494 张 `2×` 超分覆写） |
+| `hd2x_mods/dlc/` | `1,325` | `55.90 MiB` | **DLC 独立隔离层**（11 张 `2800×1200` 背景、24 张缩略图 `33..56`、11 首独立 OGG 配乐、24 种新植物 + 15 种新僵尸 + 独立电球/等离子彗星弹 `.reanim` 与 `reanim_2x/` 619 张 `2×` 超分覆写） |
 | `fonts/` | `5` | `16.43 MiB` | 4 套开源 OFL 中文字体（`ZCOOLKuaiLe-Regular.ttf` 默认、`LXGWMarkerGothic-Regular.ttf` 缺字兜底、`ChillRound-Bold.otf` 同时作为金币/价签数字体、`fusion-pixel-12px-zh_hans.ttf`）+ `pico_num.ttf`（卡片与阳光框像素数字） |
 | `lang/en/` & `lang/zh/` | `44` / `2` | `0.86` / `0.14 MiB` | **零重复双语差异包**（`lang/zh/` 仅存 2 个文本文件，不重复拷贝 `data/`） |
 
@@ -125,7 +125,7 @@
     - `GAMEMODE_CHALLENGE_BOBSLED_EXTREME`（冰河雪橇极限，40 波，泳池 4 路永久冰道 + 冰车/雪橇/海豚/巨人，`31_bobsled_extreme.png`）；
     - `GAMEMODE_CHALLENGE_AIR_RAID_EXTREME`（气球大空袭强化，30 波，浓雾 + 气球/蹦极/梯子/小丑，`32_air_raid_extreme.png`）；
     - `GAMEMODE_CHALLENGE_DLC_FOREST` / `DLC_SNOWY_FOREST` / `DLC_HALLOWEEN` / `DLC_ALLPOOL` / `DLC_HIGHGROUND`（5 张隔离于 `hd2x_mods/dlc/` 的 `2800×1200` 2× 地图关，各 30 波，配 5 首独立 OGG 配乐，缩略图 `33..37`；全泳池预放 6 睡莲 + 6 泳池清洁车，夜间高台原生 `GRIDSQUARE_HIGH_GROUND` + 开局提示）；
-    - Page 3 DLC 2.0 扩展包（`mRow = 8..11`，已启用 `1/3 → 2/3 → 3/3` 三页循环、`mChallengeRecords[160]` 兼容扩容与缩略图上限 `128`，已实装 8 关：`DLC_COLOSSEUM` / `DLC_STORMY_FOREST` / `DLC_LIGHTNING_STORM` / `DLC_SHRINK_RAY` / `DLC_BLOOD_MOON` / `DLC_FROZEN_WOODS` / `DLC_BEE_SWARM` / `DLC_METEOR_NIGHT`，缩略图 `45..52`；新增 4 张 `2800×1200` 背景 `dlc_gladiantuar.jpg` / `dlc_stormy_forest.jpg` / `dlc_blood_moon.jpg` / `dlc_frozen_woods.jpg` + 4 首 BGM `ColossalClash.ogg` / `HarvestMoon.ogg` / `BrainDrain.ogg` / `FrostySepulchers.ogg`；累计 `20` 种 `2×` DLC 植物接入图鉴 `DLC 植物 (20)` 与选卡，累计 `11` 种 `2×` DLC 僵尸接入图鉴 `DLC 僵尸 (11)`；`hd2x_mods/dlc/reanim_2x/` 共 `494` 张 `2×` 超分覆写）。
+    - Page 3 DLC 2.0 扩展包（`mRow = 8..11`，已启用 `1/3 → 2/3 → 3/3` 三页循环、`mChallengeRecords[160]` 兼容扩容与缩略图上限 `128`，已完结 12 关：`DLC_COLOSSEUM` / `DLC_STORMY_FOREST` / `DLC_LIGHTNING_STORM` / `DLC_SHRINK_RAY` / `DLC_BLOOD_MOON` / `DLC_FROZEN_WOODS` / `DLC_BEE_SWARM` / `DLC_METEOR_NIGHT` / `DLC_CHECKMATE` / `DLC_MIRROR_LAWN` / `DLC_VOLT_MORTAR` / `DLC_CHAMPIONS_CUP`，缩略图 `45..56`；新增 6 张 `2800×1200` 背景 + 6 首独立 OGG BGM；累计 `24` 种 `2×` DLC 植物接入图鉴 `DLC 植物 (24)` 与选卡 3 满行，累计 `15` 种 `2×` DLC 僵尸接入图鉴 `DLC 僵尸 (15)` 3 满行；`hd2x_mods/dlc/reanim_2x/` 共 `619` 张 `2×` 超分覆写）。
 
 ---
 
