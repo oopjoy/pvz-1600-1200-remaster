@@ -2406,6 +2406,10 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 	case SeedType::SEED_DLC_CHARDGUARD:
 	case SeedType::SEED_DLC_PLASMAPEA:
 	case SeedType::SEED_DLC_PEPPERPULT:
+	case SeedType::SEED_DLC_LIGHTNINGREED:
+	case SeedType::SEED_DLC_SHRINKINGVIOLET:
+	case SeedType::SEED_DLC_OAKARCHER:
+	case SeedType::SEED_DLC_ICEQUEENPEA:
 		return true;
 	case SeedType::SEED_GATLINGPEA:
 		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_GATLINGPEA] > 0;
@@ -3339,6 +3343,10 @@ std::string LawnApp::GetLocalizedChallengeName(const ChallengeDefinition& theDef
 		case GameMode::GAMEMODE_CHALLENGE_DLC_FROST_FORTRESS:  return "DLC: Frost Fortress";
 		case GameMode::GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT:   return "DLC: Phantom Night";
 		case GameMode::GAMEMODE_CHALLENGE_DLC_ALL_STARS:       return "DLC: All-Stars Finale";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_COLOSSEUM:       return "DLC: Colosseum Clash";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_STORMY_FOREST:   return "DLC: Stormy Forest";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_LIGHTNING_STORM: return "DLC: Lightning Storm";
+		case GameMode::GAMEMODE_CHALLENGE_DLC_SHRINK_RAY:      return "DLC: Shrink Ray Chaos";
 		default: break;
 		}
 	}

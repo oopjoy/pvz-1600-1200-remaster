@@ -111,7 +111,11 @@ constinit const PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
 	{ .mSeedType = SeedType::SEED_DLC_HURRIKALE,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_HURRIKALE,     .mPacketIndex = 27, .mSeedCost = 100, .mRefreshTime = 1500,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_HURRIKALE" },
 	{ .mSeedType = SeedType::SEED_DLC_CHARDGUARD,    .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_CHARDGUARD,    .mPacketIndex = 2,  .mSeedCost = 75,  .mRefreshTime = 1500,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_CHARDGUARD" },
 	{ .mSeedType = SeedType::SEED_DLC_PLASMAPEA,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_PLASMAPEA,     .mPacketIndex = 4,  .mSeedCost = 225, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 115,  .mPlantName = "DLC_PLASMAPEA" },
-	{ .mSeedType = SeedType::SEED_DLC_PEPPERPULT,    .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_PEPPERPULT,    .mPacketIndex = 14, .mSeedCost = 200, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 300,  .mPlantName = "DLC_PEPPERPULT" }
+	{ .mSeedType = SeedType::SEED_DLC_PEPPERPULT,      .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_PEPPERPULT,      .mPacketIndex = 14, .mSeedCost = 200, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 300,  .mPlantName = "DLC_PEPPERPULT" },
+	{ .mSeedType = SeedType::SEED_DLC_LIGHTNINGREED,   .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_LIGHTNINGREED,   .mPacketIndex = 10, .mSeedCost = 125, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_LIGHTNINGREED" },
+	{ .mSeedType = SeedType::SEED_DLC_SHRINKINGVIOLET, .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_SHRINKINGVIOLET, .mPacketIndex = 18, .mSeedCost = 50,  .mRefreshTime = 1500,   .mSubClass = PlantSubClass::SUBCLASS_NORMAL,  .mLaunchRate = 0,    .mPlantName = "DLC_SHRINKINGVIOLET" },
+	{ .mSeedType = SeedType::SEED_DLC_OAKARCHER,       .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_OAKARCHER,       .mPacketIndex = 16, .mSeedCost = 175, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 210,  .mPlantName = "DLC_OAKARCHER" },
+	{ .mSeedType = SeedType::SEED_DLC_ICEQUEENPEA,     .mPlantImage = nullptr, .mReanimationType = ReanimationType::REANIM_DLC_ICEQUEENPEA,     .mPacketIndex = 4,  .mSeedCost = 225, .mRefreshTime = 750,    .mSubClass = PlantSubClass::SUBCLASS_SHOOTER, .mLaunchRate = 180,  .mPlantName = "DLC_ICEQUEENPEA" }
 };
 
 Plant::Plant()
@@ -251,6 +255,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 	case SeedType::SEED_DLC_FIREPEA:
 	case SeedType::SEED_DLC_ELECTRICPEA:
 	case SeedType::SEED_DLC_PLASMAPEA:
+	case SeedType::SEED_DLC_ICEQUEENPEA:
 		if (aBodyReanim)
 		{
 			aBodyReanim->mAnimRate = RandRangeFloat(15.0f, 20.0f);
@@ -376,6 +381,20 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 		mPlantHealth = 4000;
 		mLaunchCounter = 3;
 		mStateCountdown = 0;
+		break;
+	case SeedType::SEED_DLC_LIGHTNINGREED:
+		mStateCountdown = 60;
+		break;
+	case SeedType::SEED_DLC_SHRINKINGVIOLET:
+		if (IsInPlay())
+		{
+			mDoSpecialCountdown = 70;
+			if (aBodyReanim && aBodyReanim->TrackExists("anim_bloom"))
+			{
+				aBodyReanim->SetFramesForLayer("anim_bloom");
+				aBodyReanim->mLoopType = ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD;
+			}
+		}
 		break;
 	case SeedType::SEED_CHERRYBOMB:
 	case SeedType::SEED_JALAPENO:
@@ -673,6 +692,8 @@ int Plant::GetDamageRangeFlags(PlantWeapon thePlantWeapon)
 	{
 	case SeedType::SEED_CACTUS:
 		return thePlantWeapon == PlantWeapon::WEAPON_SECONDARY ? 1 : 2;
+	case SeedType::SEED_DLC_OAKARCHER:
+		return 3;
 	case SeedType::SEED_CHERRYBOMB:
 	case SeedType::SEED_JALAPENO:
 	case SeedType::SEED_COBCANNON:
@@ -2708,6 +2729,48 @@ void Plant::UpdateAbilities()
 	else if (mSeedType == SeedType::SEED_LILYPAD)                                               UpdateLilypad();
 	else if (mSeedType == SeedType::SEED_IMITATER)                                              UpdateImitater();
 	else if (mSeedType == SeedType::SEED_INSTANT_COFFEE)                                        UpdateCoffeeBean();
+	else if (mSeedType == SeedType::SEED_DLC_LIGHTNINGREED)
+	{
+		Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
+		if (mState == PlantState::STATE_READY && aBodyReanim && aBodyReanim->mLoopCount > 0)
+		{
+			mState = PlantState::STATE_NOTREADY;
+			PlayIdleAnim(RandRangeFloat(12.0f, 16.0f));
+		}
+		if (mStateCountdown <= 0 && mBoard)
+		{
+			int aChainCount = 0;
+			for (Zombie* aZombie : mBoard->mZombies)
+			{
+				if (aChainCount >= 4)
+					break;
+				if (!aZombie || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+					continue;
+				if (std::abs(aZombie->mRow - mRow) <= 1 &&
+					aZombie->mPosX >= static_cast<float>(mX) - 20.0f &&
+					aZombie->mPosX <= static_cast<float>(mX) + 340.0f &&
+					aZombie->EffectedByDamage(3U))
+				{
+					aZombie->TakeDamage(15, 2U);
+					if (PvzpParticleSystem* aFx = mApp->AddPvzpParticle(aZombie->mPosX + 40.0f, aZombie->mPosY + 50.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT))
+						aFx->OverrideColor(nullptr, Color(120, 235, 255));
+					aChainCount++;
+				}
+			}
+			if (aChainCount > 0)
+			{
+				mStateCountdown = 140;
+				mState = PlantState::STATE_READY;
+				mApp->PlayFoley(FoleyType::FOLEY_SNOW_PEA_SPARKLES);
+				if (aBodyReanim && aBodyReanim->TrackExists("anim_attack"))
+					aBodyReanim->PlayReanim("anim_attack", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 6, 24.0f);
+			}
+			else
+			{
+				mStateCountdown = 20;
+			}
+		}
+	}
 	else if (mSeedType == SeedType::SEED_DLC_GHOSTPEPPER)
 	{
 		if (mStateCountdown <= 0)
@@ -3218,7 +3281,7 @@ Reanimation* Plant::AttachBlinkAnim(Reanimation* theReanimBody)
 			aTrackToAttach = "anim_face2";
 		}
 	}
-	else if (mSeedType == SeedType::SEED_PEASHOOTER || mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_REPEATER || mSeedType == SeedType::SEED_LEFTPEATER || mSeedType == SeedType::SEED_GATLINGPEA || mSeedType == SeedType::SEED_DLC_FIREPEA || mSeedType == SeedType::SEED_DLC_ELECTRICPEA || mSeedType == SeedType::SEED_DLC_PLASMAPEA)
+	else if (mSeedType == SeedType::SEED_PEASHOOTER || mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_REPEATER || mSeedType == SeedType::SEED_LEFTPEATER || mSeedType == SeedType::SEED_GATLINGPEA || mSeedType == SeedType::SEED_DLC_FIREPEA || mSeedType == SeedType::SEED_DLC_ELECTRICPEA || mSeedType == SeedType::SEED_DLC_PLASMAPEA || mSeedType == SeedType::SEED_DLC_ICEQUEENPEA)
 	{
 		if (theReanimBody->TrackExists("anim_stem"))
 		{
@@ -3798,6 +3861,7 @@ float PlantFlowerPotHeightOffset(SeedType theSeedType, float theFlowerPotScale)
 	case SeedType::SEED_DLC_FIREPEA:
 	case SeedType::SEED_DLC_ELECTRICPEA:
 	case SeedType::SEED_DLC_PLASMAPEA:
+	case SeedType::SEED_DLC_ICEQUEENPEA:
 	case SeedType::SEED_DLC_ICYFUME:
 	case SeedType::SEED_DLC_CHILLYPEPPER:
 	case SeedType::SEED_DLC_BONKCHOY:
@@ -3805,6 +3869,9 @@ float PlantFlowerPotHeightOffset(SeedType theSeedType, float theFlowerPotScale)
 	case SeedType::SEED_DLC_HURRIKALE:
 	case SeedType::SEED_DLC_CHARDGUARD:
 	case SeedType::SEED_DLC_PEPPERPULT:
+	case SeedType::SEED_DLC_LIGHTNINGREED:
+	case SeedType::SEED_DLC_SHRINKINGVIOLET:
+	case SeedType::SEED_DLC_OAKARCHER:
 	case SeedType::SEED_DLC_ALOE:
 	case SeedType::SEED_THREEPEATER:
 	case SeedType::SEED_SUNFLOWER:
@@ -4685,6 +4752,35 @@ void Plant::DoSpecial()
 		Die();
 		break;
 	}
+	case SeedType::SEED_DLC_SHRINKINGVIOLET:
+	{
+		mApp->PlayFoley(FoleyType::FOLEY_PLANT);
+		mApp->PlayFoley(FoleyType::FOLEY_FROZEN);
+		if (PvzpParticleSystem* aPop = mApp->AddPvzpParticle(mX + 40.0f, mY + 40.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT))
+			aPop->OverrideColor(nullptr, Color(210, 100, 255));
+		for (Zombie* aZombie : mBoard->mZombies)
+		{
+			if (!aZombie || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
+				continue;
+			if (std::abs(aZombie->mRow - mRow) <= 1 && std::fabs(aZombie->mPosX - static_cast<float>(mX)) < 140.0f)
+			{
+				if (aZombie->mZombieType == ZombieType::ZOMBIE_IMP)
+				{
+					aZombie->DieWithLoot();
+				}
+				else if (aZombie->mZombieType != ZombieType::ZOMBIE_BOSS && aZombie->mScaleZombie > 0.7f)
+				{
+					aZombie->mScaleZombie = 0.62f;
+					aZombie->mBodyHealth = std::max(1, (aZombie->mBodyHealth + 1) / 2);
+					if (aZombie->mHelmHealth > 0) aZombie->mHelmHealth = std::max(1, (aZombie->mHelmHealth + 1) / 2);
+					if (aZombie->mShieldHealth > 0) aZombie->mShieldHealth = std::max(1, (aZombie->mShieldHealth + 1) / 2);
+					aZombie->ApplyChill(false);
+				}
+			}
+		}
+		Die();
+		break;
+	}
 	case SeedType::SEED_DLC_HURRIKALE:
 	{
 		mApp->PlaySample(Sexy::SOUND_BLOVER);
@@ -5028,6 +5124,12 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 	case SeedType::SEED_DLC_PLASMAPEA:
 		aProjectileType = ProjectileType::PROJECTILE_DLC_PLASMA_PEA;
 		break;
+	case SeedType::SEED_DLC_OAKARCHER:
+		aProjectileType = ProjectileType::PROJECTILE_SPIKE;
+		break;
+	case SeedType::SEED_DLC_ICEQUEENPEA:
+		aProjectileType = ProjectileType::PROJECTILE_WINTERMELON;
+		break;
 	case SeedType::SEED_PUFFSHROOM:
 	case SeedType::SEED_SCAREDYSHROOM:
 	case SeedType::SEED_SEASHROOM:
@@ -5062,7 +5164,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 	}
 
 	mApp->PlayFoley(FoleyType::FOLEY_THROW);
-	if (mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_WINTERMELON || mSeedType == SeedType::SEED_DLC_ELECTRICPEA || mSeedType == SeedType::SEED_DLC_PLASMAPEA)
+	if (mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_WINTERMELON || mSeedType == SeedType::SEED_DLC_ELECTRICPEA || mSeedType == SeedType::SEED_DLC_PLASMAPEA || mSeedType == SeedType::SEED_DLC_ICEQUEENPEA)
 	{
 		mApp->PlayFoley(FoleyType::FOLEY_SNOW_PEA_SPARKLES);
 	}
@@ -5111,7 +5213,7 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aOriginX = mX + 12;
 		aOriginY = mY - 56;
 	}
-	else if (mSeedType == SeedType::SEED_PEASHOOTER || mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_REPEATER || mSeedType == SeedType::SEED_DLC_FIREPEA || mSeedType == SeedType::SEED_DLC_ELECTRICPEA || mSeedType == SeedType::SEED_DLC_PLASMAPEA)
+	else if (mSeedType == SeedType::SEED_PEASHOOTER || mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_REPEATER || mSeedType == SeedType::SEED_DLC_FIREPEA || mSeedType == SeedType::SEED_DLC_ELECTRICPEA || mSeedType == SeedType::SEED_DLC_PLASMAPEA || mSeedType == SeedType::SEED_DLC_ICEQUEENPEA)
 	{
 		int aOffsetX, aOffsetY;
 		GetPeaHeadOffset(aOffsetX, aOffsetY);
@@ -5225,6 +5327,11 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 
 	Projectile* aProjectile = mBoard->AddProjectile(aOriginX, aOriginY, mRenderOrder - 1, theRow, aProjectileType);
 	aProjectile->mDamageRangeFlags = GetDamageRangeFlags(thePlantWeapon);
+	if (mSeedType == SeedType::SEED_DLC_OAKARCHER)
+	{
+		Projectile* aArrow2 = mBoard->AddProjectile(aOriginX + 18, aOriginY, mRenderOrder - 1, theRow, aProjectileType);
+		aArrow2->mDamageRangeFlags = GetDamageRangeFlags(thePlantWeapon);
+	}
 
 	if (mSeedType == SeedType::SEED_CABBAGEPULT || mSeedType == SeedType::SEED_KERNELPULT ||
 		mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON ||
@@ -5661,7 +5768,11 @@ std::string Plant::GetNameString(SeedType theSeedType, SeedType theImitaterType)
 	if (theSeedType == SeedType::SEED_DLC_HURRIKALE)    return aIsZh ? "飓风甘蓝" : "Hurrikale";
 	if (theSeedType == SeedType::SEED_DLC_CHARDGUARD)   return aIsZh ? "甜菜护卫" : "Chard Guard";
 	if (theSeedType == SeedType::SEED_DLC_PLASMAPEA)    return aIsZh ? "等离子豌豆" : "Plasma Peashooter";
-	if (theSeedType == SeedType::SEED_DLC_PEPPERPULT)   return aIsZh ? "胡椒投手" : "Pepper-pult";
+	if (theSeedType == SeedType::SEED_DLC_PEPPERPULT)      return aIsZh ? "胡椒投手" : "Pepper-pult";
+	if (theSeedType == SeedType::SEED_DLC_LIGHTNINGREED)   return aIsZh ? "闪电芦苇" : "Lightning Reed";
+	if (theSeedType == SeedType::SEED_DLC_SHRINKINGVIOLET) return aIsZh ? "缩小紫罗兰" : "Shrinking Violet";
+	if (theSeedType == SeedType::SEED_DLC_OAKARCHER)       return aIsZh ? "橡木弓手" : "Oak Archer";
+	if (theSeedType == SeedType::SEED_DLC_ICEQUEENPEA)     return aIsZh ? "冰后豌豆" : "Ice Queen Pea";
 
 	const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
 	std::string aName = std::format("[{}]", aPlantDef.mPlantName);
@@ -5692,7 +5803,11 @@ std::string Plant::GetToolTip(SeedType theSeedType)
 	if (theSeedType == SeedType::SEED_DLC_HURRIKALE)    return aIsZh ? "吹起寒风将整行僵尸推回右侧并施加减速" : "Pushes all zombies in the lane back with a chilling gale";
 	if (theSeedType == SeedType::SEED_DLC_CHARDGUARD)   return aIsZh ? "将靠近的僵尸狠狠击退并造成伤害（可充能 3 次）" : "Flings approaching zombies backward up to 3 times";
 	if (theSeedType == SeedType::SEED_DLC_PLASMAPEA)    return aIsZh ? "高速发射穿透整行并连锁电击的等离子彗星弹" : "Rapidly fires piercing plasma comet orbs with chain arcs";
-	if (theSeedType == SeedType::SEED_DLC_PEPPERPULT)   return aIsZh ? "越过障碍抛射炽热燃烧胡椒，造成范围火焰溅射" : "Lobs flaming peppers over obstacles with fire splash";
+	if (theSeedType == SeedType::SEED_DLC_PEPPERPULT)      return aIsZh ? "越过障碍抛射炽热燃烧胡椒，造成范围火焰溅射" : "Lobs flaming peppers over obstacles with fire splash";
+	if (theSeedType == SeedType::SEED_DLC_LIGHTNINGREED)   return aIsZh ? "向三行范围内最多 4 只僵尸释放连锁闪电（可击气球）" : "Zaps up to 4 zombies across 3 lanes with chain lightning";
+	if (theSeedType == SeedType::SEED_DLC_SHRINKINGVIOLET) return aIsZh ? "缩小周围 3×3 僵尸令其血量减半并减速，直接秒杀小鬼" : "Shrinks 3x3 zombies halving their HP and instantly vaporizes Imps";
+	if (theSeedType == SeedType::SEED_DLC_OAKARCHER)       return aIsZh ? "射出双发重箭造成高额爆发，可击落气球僵尸" : "Fires twin heavy arrows dealing high burst damage and popping Balloons";
+	if (theSeedType == SeedType::SEED_DLC_ICEQUEENPEA)     return aIsZh ? "发射大号极寒冰球，造成重伤与范围冰冻溅射减速" : "Fires massive freezing ice peas with splash damage and chill";
 
 	const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
 	std::string aToolTip = std::format("[{}_TOOLTIP]", aPlantDef.mPlantName);

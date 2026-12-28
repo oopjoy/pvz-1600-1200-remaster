@@ -121,6 +121,8 @@ constinit const ZombieDefinition gZombieDefs[NUM_ZOMBIE_TYPES] = {
 	{ .mZombieType = ZOMBIE_DLC_GIGAFOOTBALL, .mReanimationType = REANIM_DLC_ZOMBIE_GIGAFOOTBALL, .mZombieValue = 9, .mStartingLevel = 1, .mFirstAllowedWave = 8, .mPickWeight = 1200, .mZombieName = "DLC_GIGAFOOTBALL_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_ICEBLOCK, .mReanimationType = REANIM_DLC_ZOMBIE_ICEBLOCK, .mZombieValue = 6, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1800, .mZombieName = "DLC_ICEBLOCK_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_PHANTOM, .mReanimationType = REANIM_DLC_ZOMBIE_PHANTOM, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1800, .mZombieName = "DLC_PHANTOM_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_GLADIANTUAR, .mReanimationType = REANIM_DLC_ZOMBIE_GLADIANTUAR, .mZombieValue = 12, .mStartingLevel = 1, .mFirstAllowedWave = 10, .mPickWeight = 1000, .mZombieName = "DLC_GLADIANTUAR_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_FISHERMAN, .mReanimationType = REANIM_DLC_ZOMBIE_FISHERMAN, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 6, .mPickWeight = 1500, .mZombieName = "DLC_FISHERMAN_ZOMBIE" },
 };
 
 static ZombieType gBossZombieList[] = {
@@ -960,6 +962,19 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		mBodyHealth = 420;
 		PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
 		break;
+	case ZombieType::ZOMBIE_DLC_GLADIANTUAR:
+		mBodyHealth = 3600;
+		mHelmType = HelmType::HELMTYPE_TRAFFIC_CONE;
+		mHelmHealth = 800;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
+	case ZombieType::ZOMBIE_DLC_FISHERMAN:
+		mBodyHealth = 520;
+		mPhaseCounter = 320;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
 	case ZombieType::ZOMBIE_CACHED_POLEVAULTER_WITH_POLE:
 	case ZombieType::NUM_ZOMBIE_TYPES:
 	case ZombieType::NUM_CACHED_ZOMBIE_TYPES:
@@ -1394,6 +1409,14 @@ void Zombie::PickRandomSpeed()
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_PHANTOM)
 	{
 		mVelX = RandRangeFloat(0.48f, 0.62f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_GLADIANTUAR)
+	{
+		mVelX = RandRangeFloat(0.18f, 0.24f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_FISHERMAN)
+	{
+		mVelX = RandRangeFloat(0.24f, 0.30f);
 	}
 
 	if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel())
@@ -3713,6 +3736,7 @@ bool Zombie::CanLoseBodyParts()
 		mZombieType != ZombieType::ZOMBIE_CATAPULT &&
 		mZombieType != ZombieType::ZOMBIE_GARGANTUAR &&
 		mZombieType != ZombieType::ZOMBIE_REDEYE_GARGANTUAR &&
+		mZombieType != ZombieType::ZOMBIE_DLC_GLADIANTUAR &&
 		mZombieType != ZombieType::ZOMBIE_BOSS &&
 		mZombieHeight != ZombieHeight::HEIGHT_ZOMBIQUARIUM &&
 		!IsFlying() &&
@@ -4728,6 +4752,59 @@ void Zombie::UpdateActions()
 	if (mZombieType == ZombieType::ZOMBIE_SNORKEL)
 	{
 		UpdateZombieSnorkel();
+	}
+	if (mZombieType == ZombieType::ZOMBIE_DLC_FISHERMAN && !IsDeadOrDying() && !mMindControlled &&
+		!mIsEating && mIceTrapCounter <= 0 && mButteredCounter <= 0 && mPosX < 740.0f)
+	{
+		if (mPhaseCounter > 0)
+		{
+			mPhaseCounter--;
+		}
+		else
+		{
+			mPhaseCounter = 450;
+			Plant* aHookTarget = nullptr;
+			int aBestCol = -1;
+			for (Plant* aPlant : mBoard->mPlants)
+			{
+				if (!aPlant || aPlant->mDead || aPlant->mSquished || aPlant->mRow != mRow)
+					continue;
+				if (aPlant->mSeedType == SeedType::SEED_COBCANNON || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER ||
+					aPlant->mSeedType == SeedType::SEED_SPIKEWEED || aPlant->mSeedType == SeedType::SEED_SPIKEROCK ||
+					aPlant->mSeedType == SeedType::SEED_LILYPAD || aPlant->mSeedType == SeedType::SEED_FLOWERPOT ||
+					aPlant->mSeedType == SeedType::SEED_PUMPKINSHELL)
+					continue;
+				if (static_cast<float>(aPlant->mX) < mPosX && aPlant->mPlantCol > aBestCol)
+				{
+					aBestCol = aPlant->mPlantCol;
+					aHookTarget = aPlant;
+				}
+			}
+			if (aHookTarget)
+			{
+				mApp->PlayFoley(FoleyType::FOLEY_THROW);
+				const int aDstCol = aHookTarget->mPlantCol + 1;
+				PlantsOnLawn aDstLawn{};
+				if (aDstCol < MAX_GRID_SIZE_X)
+					mBoard->GetPlantsOnLawn(aDstCol, mRow, &aDstLawn);
+				if (aDstCol < MAX_GRID_SIZE_X && aDstLawn.mNormalPlant == nullptr &&
+					mBoard->mGridSquareType[aDstCol][mRow] != GridSquareType::GRIDSQUARE_POOL &&
+					mBoard->mGridSquareType[aDstCol][mRow] != GridSquareType::GRIDSQUARE_NONE)
+				{
+					aHookTarget->mPlantCol = aDstCol;
+					aHookTarget->mX = mBoard->GridToPixelX(aDstCol, mRow);
+					aHookTarget->mY = mBoard->GridToPixelY(aDstCol, mRow);
+					aHookTarget->mRenderOrder = aHookTarget->CalcRenderOrder();
+				}
+				else
+				{
+					aHookTarget->mPlantHealth -= 120;
+					aHookTarget->mEatenFlashCountdown = 25;
+					if (aHookTarget->mPlantHealth <= 0)
+						aHookTarget->Die();
+				}
+			}
+		}
 	}
 	if (mZombieType == ZombieType::ZOMBIE_BALLOON)
 	{
@@ -7060,6 +7137,10 @@ void Zombie::StartEating()
 		{
 			PlayZombieReanim("anim_haunt", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
 		}
+		else if (mZombieType == ZombieType::ZOMBIE_DLC_GLADIANTUAR)
+		{
+			PlayZombieReanim("anim_smash", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
+		}
 		else if (mZombieType != ZombieType::ZOMBIE_SNORKEL)
 		{
 			PlayZombieReanim("anim_eat", ReanimLoopType::REANIM_LOOP, 20, 0.0f);
@@ -7431,7 +7512,11 @@ void Zombie::EatPlant(Plant* thePlant)
 		return;
 
 	int aEatDamage = DAMAGE_PER_EAT;
-	if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK && mShieldType == ShieldType::SHIELDTYPE_NONE)
+	if (mZombieType == ZombieType::ZOMBIE_DLC_GLADIANTUAR)
+	{
+		aEatDamage = DAMAGE_PER_EAT * 4;
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK && mShieldType == ShieldType::SHIELDTYPE_NONE)
 	{
 		aEatDamage = DAMAGE_PER_EAT * 2;
 	}
@@ -8176,6 +8261,11 @@ void Zombie::DropHelm(unsigned int theDamageFlags)
 	{
 		ReanimShowPrefix("anim_ice", RENDER_GROUP_HIDDEN);
 		aEffect = ParticleEffect::PARTICLE_SNOWPEA_SPLAT;
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_GLADIANTUAR)
+	{
+		ReanimShowPrefix("anim_helmet", RENDER_GROUP_HIDDEN);
+		aEffect = ParticleEffect::PARTICLE_ZOMBIE_PAIL;
 	}
 	else if (mHelmType == HelmType::HELMTYPE_TRAFFIC_CONE)
 	{

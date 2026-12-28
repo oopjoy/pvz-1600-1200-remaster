@@ -237,7 +237,8 @@ std::unique_ptr<MemoryImage> ReanimatorCache::MakeCachedPlantFrame(SeedType theS
 
 		if (theSeedType == SeedType::SEED_PEASHOOTER || theSeedType == SeedType::SEED_SNOWPEA || theSeedType == SeedType::SEED_REPEATER ||
 			theSeedType == SeedType::SEED_LEFTPEATER || theSeedType == SeedType::SEED_GATLINGPEA || theSeedType == SeedType::SEED_DLC_FIREPEA ||
-			theSeedType == SeedType::SEED_DLC_ELECTRICPEA || theSeedType == SeedType::SEED_DLC_PLASMAPEA)
+			theSeedType == SeedType::SEED_DLC_ELECTRICPEA || theSeedType == SeedType::SEED_DLC_PLASMAPEA ||
+			theSeedType == SeedType::SEED_DLC_ICEQUEENPEA)
 		{
 			DrawReanimatorFrame(&aMemoryGraphics, -aOffsetX, -aOffsetY, aPlantDef.mReanimationType, "anim_head_idle", theDrawVariation);
 		}
@@ -329,7 +330,7 @@ std::unique_ptr<MemoryImage> ReanimatorCache::MakeCachedZombieFrame(ZombieType t
 		{
 			aTrackName = "anim_walk";
 		}
-		else if (theZombieType == ZombieType::ZOMBIE_GARGANTUAR)
+		else if (theZombieType == ZombieType::ZOMBIE_GARGANTUAR || theZombieType == ZombieType::ZOMBIE_DLC_GLADIANTUAR)
 		{
 			aPosY = 60.0f;
 		}

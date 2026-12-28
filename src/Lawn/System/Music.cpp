@@ -110,7 +110,9 @@ bool Music::IsDlcOggTune(MusicTune theTune)
 		theTune == MusicTune::MUSIC_TUNE_DLC_SNOWY_FOREST ||
 		theTune == MusicTune::MUSIC_TUNE_DLC_HALLOWEEN ||
 		theTune == MusicTune::MUSIC_TUNE_DLC_ALLPOOL ||
-		theTune == MusicTune::MUSIC_TUNE_DLC_HIGHGROUND;
+		theTune == MusicTune::MUSIC_TUNE_DLC_HIGHGROUND ||
+		theTune == MusicTune::MUSIC_TUNE_DLC_COLOSSEUM ||
+		theTune == MusicTune::MUSIC_TUNE_DLC_STORMY_FOREST;
 }
 
 bool Music::LoadDlcOggMusic(MusicFile theMusicFile, const char* theFileName)
@@ -459,6 +461,30 @@ void Music::PlayMusic(MusicTune theMusicTune, int theOffset, int theDrumsOffset)
 		}
 		break;
 
+	case MusicTune::MUSIC_TUNE_DLC_COLOSSEUM:
+		if (LoadDlcOggMusic(MusicFile::MUSIC_FILE_DLC_COLOSSEUM, "ColossalClash.ogg"))
+		{
+			mCurMusicFileMain = MusicFile::MUSIC_FILE_DLC_COLOSSEUM;
+			PlayFromOffset(mCurMusicFileMain, 0, 1.0);
+		}
+		else
+		{
+			PlayMusic(MusicTune::MUSIC_TUNE_FINAL_BOSS_BRAINIAC_MANIAC, -1, -1);
+		}
+		break;
+
+	case MusicTune::MUSIC_TUNE_DLC_STORMY_FOREST:
+		if (LoadDlcOggMusic(MusicFile::MUSIC_FILE_DLC_STORMY_FOREST, "HarvestMoon.ogg"))
+		{
+			mCurMusicFileMain = MusicFile::MUSIC_FILE_DLC_STORMY_FOREST;
+			PlayFromOffset(mCurMusicFileMain, 0, 1.0);
+		}
+		else
+		{
+			PlayMusic(MusicTune::MUSIC_TUNE_NIGHT_MOONGRAINS, -1, -1);
+		}
+		break;
+
 	default:
 		PVZP_ASSERT(false);
 		break;
@@ -700,6 +726,12 @@ void Music::StartGameMusic()
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_ALLPOOL);
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_HIGHGROUND)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_HIGHGROUND);
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_COLOSSEUM ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_SHRINK_RAY)
+		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_COLOSSEUM);
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_STORMY_FOREST ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_LIGHTNING_STORM)
+		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_STORMY_FOREST);
 	else if (mApp->IsFinalBossLevel())
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_FINAL_BOSS_BRAINIAC_MANIAC);
 	else if (mApp->IsWallnutBowlingLevel() || mApp->IsWhackAZombieLevel() || mApp->IsLittleTroubleLevel() || mApp->IsBungeeBlitzLevel() ||

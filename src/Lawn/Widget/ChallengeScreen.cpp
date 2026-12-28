@@ -135,7 +135,11 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_GIGA_GAUNTLET, .mChallengeIconIndex = 41, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 1, .mChallengeName = "DLC: 暗黑橄榄球试炼" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_FROST_FORTRESS, .mChallengeIconIndex = 42, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 2, .mChallengeName = "DLC: 冰封堡垒" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_PHANTOM_NIGHT, .mChallengeIconIndex = 43, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 3, .mChallengeName = "DLC: 幽灵惊魂夜" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_ALL_STARS, .mChallengeIconIndex = 44, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 4, .mChallengeName = "DLC: 全明星大决战" }
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_ALL_STARS, .mChallengeIconIndex = 44, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 7, .mCol = 4, .mChallengeName = "DLC: 全明星大决战" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_COLOSSEUM, .mChallengeIconIndex = 45, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 8, .mCol = 0, .mChallengeName = "DLC: 角斗场试炼" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_STORMY_FOREST, .mChallengeIconIndex = 46, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 8, .mCol = 1, .mChallengeName = "DLC: 暴风雨之森" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_LIGHTNING_STORM, .mChallengeIconIndex = 47, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 8, .mCol = 2, .mChallengeName = "DLC: 雷霆万钧" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_SHRINK_RAY, .mChallengeIconIndex = 48, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 8, .mCol = 3, .mChallengeName = "DLC: 缩小大作战" }
 };
 
 ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
@@ -152,7 +156,7 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 		{
 			const ChallengeDefinition& aLastDef = GetChallengeDefinition(aModeIdx);
 			if (aLastDef.mPage == CHALLENGE_PAGE_LIMBO && aLastDef.mRow >= 4)
-				mLimboSubPage = 1;
+				mLimboSubPage = aLastDef.mRow / 4;
 		}
 	}
 	mClip = false;
@@ -298,7 +302,7 @@ void ChallengeScreen::LoadStandaloneThumbOverrides()
 				continue;
 
 			int aIdx = std::stoi(aStem.substr(0, aPos));
-			if (aIdx < 0 || aIdx > 64)
+			if (aIdx < 0 || aIdx > 128)
 				continue;
 
 			std::unique_ptr<ImageLib::Image> aSrc(ImageLib::GetImage(Sexy::PathToU8(aPath), false));
@@ -479,8 +483,10 @@ void ChallengeScreen::UpdateButtons()
 		const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
 		mLimboSubPageButton->SetVisible(mPageIndex == CHALLENGE_PAGE_LIMBO);
 		mLimboSubPageButton->mLabel = (mLimboSubPage == 0)
-			? (aIsZh ? "扩展关卡 (2/2)" : "Expansion (2/2)")
-			: (aIsZh ? "经典附加 (1/2)" : "Extra (1/2)");
+			? (aIsZh ? "扩展关卡 (2/3)" : "Expansion (2/3)")
+			: (mLimboSubPage == 1)
+				? (aIsZh ? "DLC 2.0 (3/3)" : "DLC 2.0 (3/3)")
+				: (aIsZh ? "经典附加 (1/3)" : "Extra (1/3)");
 	}
 
 	const bool aCheatPagingEnabled =
@@ -718,9 +724,11 @@ void ChallengeScreen::Draw(Graphics* g)
 		mPageIndex == CHALLENGE_PAGE_SURVIVAL ? "[PICK_AREA]" :
 		mPageIndex == CHALLENGE_PAGE_PUZZLE ? "[SCARY_POTTER]" :
 		mPageIndex == CHALLENGE_PAGE_LIMBO
-			? (mLimboSubPage == 1
-				? (aIsZh ? "扩展关卡包" : "Expansion Pack")
-				: (aIsZh ? mApp->GetString("EXTRA_LEVELS_TITLE", "附加关卡") : "Extra Levels"))
+			? (mLimboSubPage == 2
+				? (aIsZh ? "DLC 2.0 扩展包" : "DLC 2.0 Pack")
+				: (mLimboSubPage == 1
+					? (aIsZh ? "扩展关卡包" : "Expansion Pack")
+					: (aIsZh ? mApp->GetString("EXTRA_LEVELS_TITLE", "附加关卡") : "Extra Levels")))
 			: "[PICK_CHALLENGE]";
 	PvzpDrawString(g, aTitleString, 400, 58, Sexy::FONT_HOUSEOFTERROR28, Color(220, 220, 220), DS_ALIGN_CENTER);
 
@@ -805,7 +813,7 @@ void ChallengeScreen::ButtonDepress(int theId)
 
 	if (theId == ChallengeScreen::ChallengeScreen_LimboSubPage)
 	{
-		mLimboSubPage = (mLimboSubPage == 0) ? 1 : 0;
+		mLimboSubPage = (mLimboSubPage + 1) % 3;
 		UpdateButtons();
 		return;
 	}

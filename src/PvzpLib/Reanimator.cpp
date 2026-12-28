@@ -215,6 +215,12 @@ constinit const ReanimationParams gLawnReanimationArray[ReanimationType::NUM_REA
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_ICEBLOCK, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_iceblock.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_PHANTOM, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_phantom.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_PLASMA_ORB, .mReanimFileName = "hd2x_mods/dlc/reanim/PlasmaPea.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_LIGHTNINGREED, .mReanimFileName = "hd2x_mods/dlc/reanim/Reed.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_SHRINKINGVIOLET, .mReanimFileName = "hd2x_mods/dlc/reanim/ShrinkingViolet.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_OAKARCHER, .mReanimFileName = "hd2x_mods/dlc/reanim/OakArcher.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ICEQUEENPEA, .mReanimFileName = "hd2x_mods/dlc/reanim/IceQueenPea.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_GLADIANTUAR, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_gladiantuar.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_FISHERMAN, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_fisherman.reanim", .mReanimParamFlags = 0 },
 };
 
 ReanimatorTransform::ReanimatorTransform() :
