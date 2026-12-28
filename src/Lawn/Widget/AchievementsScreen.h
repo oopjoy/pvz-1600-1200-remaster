@@ -59,6 +59,8 @@ public:
 	std::string_view description;
 };
 
+const AchievementItem& GetLocalizedAchievementItem(int theId);
+
 extern const AchievementItem gAchievementList[MAX_ACHIEVEMENTS];
 
 class AchievementsWidget : public Widget {

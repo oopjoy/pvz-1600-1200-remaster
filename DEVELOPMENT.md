@@ -40,10 +40,10 @@
 | `hd2x/images/` | `314` | `40.35 MiB` | `2×` 场景、UI、精修 SVG 渲染图、独立拆分缩略图（`challenge_thumbs/`、`survival_thumbs/`）与独立拆分卡框（`seeds/00~08`） |
 | `hd2x/reanim/` | `1,817` | `46.82 MiB` | **`100%` 全覆盖**（`144` 套原版 + `41` 套 DLC 共 `185` 套 `.reanim` 骨骼部件全部 `2×` 化，`0` 缺口） |
 | `hd2x/particles/` | `81` | `2.56 MiB` | **`100%` 全覆盖**的 `2×` 粒子贴图 |
-| `hd2x/data/` | `17` | `37.56 MiB` | `2×` 矢量重绘艺术字图集（切英文时改名暂存至 `hd2x/data_zh/`） |
+| `hd2x/data/` | `1` | `0.00 MiB` | 中文 TTF 模式哨兵目录（`.zh_ttf_active`；17 张旧中文位图字集已退役清理，切英文时改名暂存至 `hd2x/data_zh/`） |
 | `hd2x_mods/beta/` | `15` | `0.65 MiB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载） |
 | `hd2x_mods/expansion/` | `8` | `0.36 MiB` | **扩展关卡包缩略图隔离层**（`thumbs/25..32`） |
-| `hd2x_mods/dlc/` | `1,325` | `55.90 MiB` | **DLC 独立隔离层**（11 张 `2800×1200` 背景、24 张缩略图 `33..56`、11 首独立 OGG 配乐、24 种新植物 + 15 种新僵尸 + 独立电球/等离子彗星弹 `.reanim` 与 `reanim_2x/` 619 张 `2×` 超分覆写） |
+| `hd2x_mods/dlc/` | `1,325` | `39.24 MiB` | **DLC 独立隔离层**（11 张 `2800×1200` 背景、24 张缩略图 `33..56`、11 首独立 OGG 配乐、24 种新植物 + 15 种新僵尸 + 独立电球/等离子彗星弹 `.reanim` 与 `reanim_2x/` 619 张 `2×` 超分覆写） |
 | `fonts/` | `5` | `16.43 MiB` | 4 套开源 OFL 中文字体（`ZCOOLKuaiLe-Regular.ttf` 默认、`LXGWMarkerGothic-Regular.ttf` 缺字兜底、`ChillRound-Bold.otf` 同时作为金币/价签数字体、`fusion-pixel-12px-zh_hans.ttf`）+ `pico_num.ttf`（卡片与阳光框像素数字） |
 | `lang/en/` & `lang/zh/` | `44` / `2` | `0.86` / `0.14 MiB` | **零重复双语差异包**（`lang/zh/` 仅存 2 个文本文件，不重复拷贝 `data/`） |
 

@@ -602,6 +602,7 @@ StoreScreen* LawnApp::ShowStoreScreen()
 {
 	//FinishModelessDialogs();
 	PVZP_ASSERT(!GetDialog(static_cast<int>(Dialogs::DIALOG_STORE)));
+	SyncWideHudViewport(false);
 
 	StoreScreen* aStoreScreen = new StoreScreen(this);
 	AddDialog(aStoreScreen);
@@ -616,6 +617,8 @@ void LawnApp::KillStoreScreen()
 	{
 		KillDialog(Dialogs::DIALOG_STORE);
 		ClearUpdateBacklog(false);
+		if (mBoard && mBoard->IsWideHudActive())
+			SyncWideHudViewport(true);
 	}
 }
 
@@ -716,6 +719,7 @@ AlmanacDialog* LawnApp::DoAlmanacDialog(SeedType theSeedType, ZombieType theZomb
 	mTimer.Start();
 
 	//FinishModelessDialogs();
+	SyncWideHudViewport(false);
 
 	AlmanacDialog* aDialog = new AlmanacDialog(this);
 	AddDialog(Dialogs::DIALOG_ALMANAC, aDialog);
@@ -1159,6 +1163,8 @@ bool LawnApp::KillAlmanacDialog()
 	{
 		KillDialog(Dialogs::DIALOG_ALMANAC);
 		ClearUpdateBacklog(false);
+		if (mBoard && mBoard->IsWideHudActive())
+			SyncWideHudViewport(true);
 		return true;
 	}
 

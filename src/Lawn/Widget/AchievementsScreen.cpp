@@ -31,6 +31,7 @@
 #include "graphics/Font.h"
 #include "../../PvzpLib/Reanimator.h"
 #include "../../PvzpLib/PvzpParticle.h"
+#include "../../PvzpLib/PvzpStringFile.h"
 #include "widget/WidgetManager.h"
 #include "graphics/Graphics.h"
 
@@ -58,6 +59,36 @@ constinit const AchievementItem gAchievementList[MAX_ACHIEVEMENTS] = {
 	{ "智慧参天", "将智慧树培育成 100 英尺高。" },
 	{ "胡子模式", "开启胡子模式（输入 mustache）。" }
 };
+
+static constinit const AchievementItem gAchievementListEn[MAX_ACHIEVEMENTS] = {
+	{ "Home Lawn Security", "Complete Adventure Mode." },
+	{ "Nobel Peas Prize", "Get the golden sunflower trophy." },
+	{ "Better Off Dead", "Get to a streak of 10 in I, Zombie Endless." },
+	{ "China Shop", "Get to a streak of 15 in Vasebreaker Endless." },
+	{ "SPUDOW!", "Blow up a zombie using a Potato Mine." },
+	{ "Explodonator", "Blast 10 zombies at once with a Cherry Bomb." },
+	{ "Morticulturalist", "Collect all 49 plants (including Crazy Dave's shop)." },
+	{ "Don't Pea in the Pool", "Complete a daytime pool level without using pea shooters." },
+	{ "Roll Some Heads", "Bowl over 5 zombies with a single Wall-nut." },
+	{ "Grounded", "Defeat a normal roof level without using catapult plants." },
+	{ "Zombologist", "Discover the Yeti Zombie." },
+	{ "Penny Pincher", "Pick up 30 coins in a row on a single level without letting any disappear." },
+	{ "Sunny Days", "Get 8000 sun during a single level." },
+	{ "Popcorn Party", "Defeat 2 Gargantuars with Corn Cob missiles in a single level." },
+	{ "Good Morning", "Complete a daytime level by planting only Mushrooms and Coffee Beans." },
+	{ "No Fungus Among Us", "Complete a nighttime level without planting any Mushrooms." },
+	{ "Beyond the Grave", "Beat all 20 mini games." },
+	{ "Immortal", "Get to 20 flags in Survival Endless." },
+	{ "Towering Wisdom", "Grow the Tree of Wisdom to 100 feet." },
+	{ "Mustache Mode", "Enable Mustache Mode (type 'mustache')." }
+};
+
+const AchievementItem& GetLocalizedAchievementItem(int theId)
+{
+	const int aIdx = (theId >= 0 && theId < MAX_ACHIEVEMENTS) ? theId : 0;
+	const bool aIsZh = (PvzpStringTranslate("[COST]") != "Cost");
+	return aIsZh ? gAchievementList[aIdx] : gAchievementListEn[aIdx];
+}
 
 AchievementsWidget::AchievementsWidget(LawnApp* theApp) {
 	mApp = theApp;
@@ -145,7 +176,8 @@ void AchievementsWidget::Draw(Graphics* g) {
 		g->SetFont(FONT_DWARVENTODCRAFT15);
 		g->SetColor(Color(21, 175, 0));
 
-		std::string aName = mApp->GetString(gAchievementList[i].name, gAchievementList[i].name);
+		const AchievementItem& aAch = GetLocalizedAchievementItem(i);
+		std::string aName(aAch.name);
 		g->DrawString(aName, aTextXPos, aTextYPos);
 
 		// Achievement descriptions
@@ -154,7 +186,7 @@ void AchievementsWidget::Draw(Graphics* g) {
 		g->SetFont(FONT_DWARVENTODCRAFT12);
 		g->SetColor(Color(255, 255, 255));
 
-		std::string aDesc = mApp->GetString(gAchievementList[i].description, gAchievementList[i].description);
+		std::string aDesc(aAch.description);
 		g->WriteWordWrapped(aPos, aDesc, 12);
 	}
 

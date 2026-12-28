@@ -2832,7 +2832,7 @@ void Plant::UpdateAbilities()
 				if (std::abs(aZombie->mRow - mRow) <= 1 && std::fabs(aZombie->mPosX - static_cast<float>(mX)) < 130.0f &&
 					aZombie->EffectedByDamage(1U))
 				{
-					aZombie->TakeDamage(45, 2U);
+					aZombie->TakeDamage(45, 1U << DamageFlags::DAMAGE_BYPASSES_SHIELD);
 					aHitCount++;
 				}
 			}
@@ -2874,7 +2874,7 @@ void Plant::UpdateAbilities()
 					aZombie->mPosX <= static_cast<float>(mX) + 300.0f &&
 					aZombie->EffectedByDamage(3U))
 				{
-					aZombie->TakeDamage(35, 2U);
+					aZombie->TakeDamage(35, 1U << DamageFlags::DAMAGE_BYPASSES_SHIELD);
 					if (PvzpParticleSystem* aFx = mApp->AddPvzpParticle(aZombie->mPosX + 40.0f, aZombie->mPosY + 50.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT))
 						aFx->OverrideColor(nullptr, Color(210, 130, 255));
 					aZapCount++;

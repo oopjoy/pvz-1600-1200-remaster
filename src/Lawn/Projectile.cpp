@@ -902,7 +902,7 @@ void Projectile::DoImpact(Zombie* theZombie)
 		if (mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA ||
 			mProjectileType == ProjectileType::PROJECTILE_DLC_PLASMA_PEA)
 		{
-			aDamageFlags |= 2U; // bypass screen door / ladder shields
+			aDamageFlags |= (1U << DamageFlags::DAMAGE_BYPASSES_SHIELD); // bypass screen door / ladder shields
 		}
 		theZombie->TakeDamage(GetProjectileDef().mDamage, aDamageFlags);
 		if (mProjectileType == ProjectileType::PROJECTILE_FIREBALL && mIs95IceFire && !theZombie->IsDeadOrDying())
@@ -922,9 +922,10 @@ void Projectile::DoImpact(Zombie* theZombie)
 					break;
 				if (!aArcZ || aArcZ == theZombie || aArcZ->mDead || aArcZ->IsDeadOrDying() || aArcZ->mMindControlled)
 					continue;
-				if (std::abs(aArcZ->mRow - mRow) <= 1 && std::fabs(aArcZ->mPosX - mPosX) < 120.0f)
+				if (std::abs(aArcZ->mRow - mRow) <= 1 && std::fabs(aArcZ->mPosX - mPosX) < 120.0f &&
+					aArcZ->EffectedByDamage(3U))
 				{
-					aArcZ->TakeDamage(15, 2U);
+					aArcZ->TakeDamage(15, 1U << DamageFlags::DAMAGE_BYPASSES_SHIELD);
 					if (PvzpParticleSystem* aArcFx = mApp->AddPvzpParticle(aArcZ->mPosX + 40.0f, aArcZ->mPosY + 50.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT))
 						aArcFx->OverrideColor(nullptr, aArcColor);
 					aArcCount++;

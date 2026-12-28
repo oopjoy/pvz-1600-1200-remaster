@@ -4899,10 +4899,14 @@ void Zombie::UpdateActions()
 				PlantsOnLawn aDstLawn{};
 				if (aDstCol < MAX_GRID_SIZE_X)
 					mBoard->GetPlantsOnLawn(aDstCol, mRow, &aDstLawn);
+				const SeedType aTerrainCheckSeed = Plant::IsUpgrade(aHookTarget->mSeedType)
+					? (aHookTarget->mSeedType == SeedType::SEED_CATTAIL ? SeedType::SEED_LILYPAD : SeedType::SEED_PEASHOOTER)
+					: aHookTarget->mSeedType;
 				const bool aCanPull = (aDstCol < MAX_GRID_SIZE_X &&
 					aDstLawn.mNormalPlant == nullptr &&
 					aDstLawn.mPumpkinPlant == nullptr &&
-					mBoard->CanPlantAt(aDstCol, mRow, aHookTarget->mSeedType) == PlantingReason::PLANTING_OK);
+					(aHookTarget->mSeedType != SeedType::SEED_CATTAIL || aDstLawn.mUnderPlant == nullptr) &&
+					mBoard->CanPlantAt(aDstCol, mRow, aTerrainCheckSeed) == PlantingReason::PLANTING_OK);
 				if (aCanPull)
 				{
 					aHookTarget->mPlantCol = aDstCol;

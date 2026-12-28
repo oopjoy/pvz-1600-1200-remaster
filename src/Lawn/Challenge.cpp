@@ -3391,8 +3391,8 @@ void Challenge::DrawRain(Graphics* g)
 	int aTimeOffsetXEst = PvzpAnimateCurve(0, 100, static_cast<int>(aTime % 100u), 0, -100, CURVE_LINEAR);
 	int aTimeOffsetYEst = PvzpAnimateCurve(0, 20, static_cast<int>(aTime % 20u), -100, 0, CURVE_LINEAR);
 
-	// Draw the distant rain
-	for (int aHorCnt = 9; aHorCnt > 0; aHorCnt--)
+	// Draw the distant rain (extended left to -200 for Wide HUD)
+	for (int aHorCnt = 9; aHorCnt >= -2; aHorCnt--)
 	{
 		for (int aVerCnt = 7; aVerCnt > 0; aVerCnt--)
 		{
@@ -3404,8 +3404,8 @@ void Challenge::DrawRain(Graphics* g)
 
 	float aTimeOffsetXCls = PvzpAnimateCurve(0, 161, static_cast<int>(aTime % 161u), 0, -100, CURVE_LINEAR);
 	float aTimeOffsetYCls = PvzpAnimateCurve(0, 33, static_cast<int>(aTime % 33u), -100, 0, CURVE_LINEAR);
-	// Draw the nearby rain
-	for (int aHorCnt = 0; aHorCnt < 9; aHorCnt++)
+	// Draw the nearby rain (extended left to -200 for Wide HUD)
+	for (int aHorCnt = -2; aHorCnt < 9; aHorCnt++)
 	{
 		for (int aVerCnt = 0; aVerCnt < 7; aVerCnt++)
 		{

@@ -192,7 +192,7 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 	mLimboSubPageButton->mTextDownOffsetY = 1;
 	mLimboSubPageButton->SetLabelColor(Color(42, 42, 90));
 	mLimboSubPageButton->SetLabelHiliteColor(Color(42, 42, 90));
-	mLimboSubPageButton->Resize(654, 568, 128, 26);
+	mLimboSubPageButton->Resize(671, 568, 111, 26);
 
 	for (int aPageIdx = CHALLENGE_PAGE_SURVIVAL; aPageIdx < MAX_CHALLANGE_PAGES; aPageIdx++)
 	{
@@ -209,7 +209,7 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 		aPageButton->SetFont(Sexy::FONT_BRIANNETOD12);
 		aPageButton->SetLabelColor(Color(255, 240, 0));
 		aPageButton->SetLabelHiliteColor(Color(220, 220, 0));
-		aPageButton->Resize(200 + 100 * aPageIdx, 540, 100, 75);
+		aPageButton->Resize(200 + 100 * aPageIdx, 568, 100, 26);
 	}
 
 	for (int aChallengeMode = 0; aChallengeMode < NUM_CHALLENGE_MODES; aChallengeMode++)
