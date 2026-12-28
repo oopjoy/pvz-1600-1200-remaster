@@ -43,7 +43,7 @@
 | `hd2x/data/` | `17` | `37.56 MiB` | `2×` 矢量重绘艺术字图集（切英文时改名暂存至 `hd2x/data_zh/`） |
 | `hd2x_mods/beta/` | `15` | `0.65 MiB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载） |
 | `hd2x_mods/expansion/` | `8` | `0.36 MiB` | **扩展关卡包缩略图隔离层**（`thumbs/25..32`） |
-| `hd2x_mods/dlc/` | `687` | `23.16 MiB` | **DLC 独立隔离层**（5 张 `2800×1200` 背景、12 张缩略图 `33..44`、5 首独立 OGG 配乐、12 种新植物 + 7 种新僵尸 + 独立电球/等离子彗星弹 `.reanim` 与 `reanim_2x/` 322 张 `2×` 超分覆写） |
+| `hd2x_mods/dlc/` | `687` | `23.39 MiB` | **DLC 独立隔离层**（5 张 `2800×1200` 背景、12 张缩略图 `33..44`、5 首独立 OGG 配乐、12 种新植物 + 7 种新僵尸 + 独立电球/等离子彗星弹 `.reanim` 与 `reanim_2x/` 322 张 `2×` 超分覆写） |
 | `fonts/` | `5` | `16.43 MiB` | 4 套开源 OFL 中文字体（`ZCOOLKuaiLe-Regular.ttf` 默认、`LXGWMarkerGothic-Regular.ttf` 缺字兜底、`ChillRound-Bold.otf` 同时作为金币/价签数字体、`fusion-pixel-12px-zh_hans.ttf`）+ `pico_num.ttf`（卡片与阳光框像素数字） |
 | `lang/en/` & `lang/zh/` | `44` / `2` | `0.86` / `0.14 MiB` | **零重复双语差异包**（`lang/zh/` 仅存 2 个文本文件，不重复拷贝 `data/`） |
 

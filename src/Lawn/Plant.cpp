@@ -5688,7 +5688,7 @@ std::string Plant::GetToolTip(SeedType theSeedType)
 	if (theSeedType == SeedType::SEED_DLC_GHOSTPEPPER)  return aIsZh ? "免疫啃咬，持续惊吓周围 3×3 僵尸并在 10 秒后自爆" : "Untargetable chili that haunts 3x3 zombies before exploding";
 	if (theSeedType == SeedType::SEED_DLC_HURRIKALE)    return aIsZh ? "吹起寒风将整行僵尸推回右侧并施加减速" : "Pushes all zombies in the lane back with a chilling gale";
 	if (theSeedType == SeedType::SEED_DLC_CHARDGUARD)   return aIsZh ? "将靠近的僵尸狠狠击退并造成伤害（可充能 3 次）" : "Flings approaching zombies backward up to 3 times";
-	if (theSeedType == SeedType::SEED_DLC_PLASMAPEA)    return aIsZh ? "高速发射穿透整行并连锁电击的高能等离子球" : "Rapidly fires piercing plasma orbs with chain arcs";
+	if (theSeedType == SeedType::SEED_DLC_PLASMAPEA)    return aIsZh ? "高速发射穿透整行并连锁电击的等离子彗星弹" : "Rapidly fires piercing plasma comet orbs with chain arcs";
 	if (theSeedType == SeedType::SEED_DLC_PEPPERPULT)   return aIsZh ? "越过障碍抛射炽热燃烧胡椒，造成范围火焰溅射" : "Lobs flaming peppers over obstacles with fire splash";
 
 	const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
