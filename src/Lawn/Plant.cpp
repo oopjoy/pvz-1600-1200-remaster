@@ -2794,7 +2794,7 @@ void Plant::UpdateAbilities()
 					aZombie->mPosX <= static_cast<float>(mX) + 340.0f &&
 					aZombie->EffectedByDamage(3U))
 				{
-					aZombie->TakeDamage(15, 2U);
+					aZombie->TakeDamage(15, 1U << DamageFlags::DAMAGE_BYPASSES_SHIELD);
 					if (PvzpParticleSystem* aFx = mApp->AddPvzpParticle(aZombie->mPosX + 40.0f, aZombie->mPosY + 50.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT))
 						aFx->OverrideColor(nullptr, Color(120, 235, 255));
 					aChainCount++;

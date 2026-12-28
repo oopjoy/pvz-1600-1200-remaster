@@ -617,7 +617,7 @@ void LawnApp::KillStoreScreen()
 	{
 		KillDialog(Dialogs::DIALOG_STORE);
 		ClearUpdateBacklog(false);
-		if (mBoard && mBoard->IsWideHudActive())
+		if (mBoard && mBoard->IsWideHudActive() && !GetDialog(Dialogs::DIALOG_ALMANAC))
 			SyncWideHudViewport(true);
 	}
 }
@@ -1163,7 +1163,7 @@ bool LawnApp::KillAlmanacDialog()
 	{
 		KillDialog(Dialogs::DIALOG_ALMANAC);
 		ClearUpdateBacklog(false);
-		if (mBoard && mBoard->IsWideHudActive())
+		if (mBoard && mBoard->IsWideHudActive() && !GetDialog(Dialogs::DIALOG_STORE))
 			SyncWideHudViewport(true);
 		return true;
 	}
