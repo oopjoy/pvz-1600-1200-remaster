@@ -139,7 +139,11 @@ constinit const ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_COLOSSEUM, .mChallengeIconIndex = 45, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 8, .mCol = 0, .mChallengeName = "DLC: 角斗场试炼" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_STORMY_FOREST, .mChallengeIconIndex = 46, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 8, .mCol = 1, .mChallengeName = "DLC: 暴风雨之森" },
 	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_LIGHTNING_STORM, .mChallengeIconIndex = 47, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 8, .mCol = 2, .mChallengeName = "DLC: 雷霆万钧" },
-	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_SHRINK_RAY, .mChallengeIconIndex = 48, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 8, .mCol = 3, .mChallengeName = "DLC: 缩小大作战" }
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_SHRINK_RAY, .mChallengeIconIndex = 48, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 8, .mCol = 3, .mChallengeName = "DLC: 缩小大作战" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_BLOOD_MOON, .mChallengeIconIndex = 49, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 9, .mCol = 0, .mChallengeName = "DLC: 血月万圣夜" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_FROZEN_WOODS, .mChallengeIconIndex = 50, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 9, .mCol = 1, .mChallengeName = "DLC: 极寒森林" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_BEE_SWARM, .mChallengeIconIndex = 51, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 9, .mCol = 2, .mChallengeName = "DLC: 蜂群突击" },
+	{ .mChallengeMode = GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT, .mChallengeIconIndex = 52, .mPage = ChallengePage::CHALLENGE_PAGE_LIMBO, .mRow = 9, .mCol = 3, .mChallengeName = "DLC: 流星之夜" }
 };
 
 ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)

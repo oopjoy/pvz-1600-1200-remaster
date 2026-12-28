@@ -221,6 +221,12 @@ constinit const ReanimationParams gLawnReanimationArray[ReanimationType::NUM_REA
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ICEQUEENPEA, .mReanimFileName = "hd2x_mods/dlc/reanim/IceQueenPea.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_GLADIANTUAR, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_gladiantuar.reanim", .mReanimParamFlags = 0 },
 	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_FISHERMAN, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_fisherman.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_SHOOTINGSTAR, .mReanimFileName = "hd2x_mods/dlc/reanim/Shootingstar.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_BEESHOOTER, .mReanimFileName = "hd2x_mods/dlc/reanim/BeeShooter.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_KINGCACTUS, .mReanimFileName = "hd2x_mods/dlc/reanim/KingCactus.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_LEMONNADE, .mReanimFileName = "hd2x_mods/dlc/reanim/Lemonade.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_SCARECROW, .mReanimFileName = "hd2x_mods/dlc/reanim/Zombie_scarecrow.reanim", .mReanimParamFlags = 0 },
+	{ .mReanimationType = ReanimationType::REANIM_DLC_ZOMBIE_LEAFBLOWER, .mReanimFileName = "hd2x_mods/dlc/reanim/LeafBlower.reanim", .mReanimParamFlags = 0 },
 };
 
 ReanimatorTransform::ReanimatorTransform() :

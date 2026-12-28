@@ -123,6 +123,8 @@ constinit const ZombieDefinition gZombieDefs[NUM_ZOMBIE_TYPES] = {
 	{ .mZombieType = ZOMBIE_DLC_PHANTOM, .mReanimationType = REANIM_DLC_ZOMBIE_PHANTOM, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1800, .mZombieName = "DLC_PHANTOM_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_GLADIANTUAR, .mReanimationType = REANIM_DLC_ZOMBIE_GLADIANTUAR, .mZombieValue = 12, .mStartingLevel = 1, .mFirstAllowedWave = 10, .mPickWeight = 1000, .mZombieName = "DLC_GLADIANTUAR_ZOMBIE" },
 	{ .mZombieType = ZOMBIE_DLC_FISHERMAN, .mReanimationType = REANIM_DLC_ZOMBIE_FISHERMAN, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 6, .mPickWeight = 1500, .mZombieName = "DLC_FISHERMAN_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_SCARECROW, .mReanimationType = REANIM_DLC_ZOMBIE_SCARECROW, .mZombieValue = 6, .mStartingLevel = 1, .mFirstAllowedWave = 6, .mPickWeight = 1600, .mZombieName = "DLC_SCARECROW_ZOMBIE" },
+	{ .mZombieType = ZOMBIE_DLC_LEAFBLOWER, .mReanimationType = REANIM_DLC_ZOMBIE_LEAFBLOWER, .mZombieValue = 5, .mStartingLevel = 1, .mFirstAllowedWave = 5, .mPickWeight = 1700, .mZombieName = "DLC_LEAFBLOWER_ZOMBIE" },
 };
 
 static ZombieType gBossZombieList[] = {
@@ -975,6 +977,16 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		if (!IsOnBoard())
 			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
 		break;
+	case ZombieType::ZOMBIE_DLC_SCARECROW:
+		mBodyHealth = 1200;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
+	case ZombieType::ZOMBIE_DLC_LEAFBLOWER:
+		mBodyHealth = 650;
+		if (!IsOnBoard())
+			PlayZombieReanim("anim_idle", ReanimLoopType::REANIM_LOOP, 0, 12.0f);
+		break;
 	case ZombieType::ZOMBIE_CACHED_POLEVAULTER_WITH_POLE:
 	case ZombieType::NUM_ZOMBIE_TYPES:
 	case ZombieType::NUM_CACHED_ZOMBIE_TYPES:
@@ -1417,6 +1429,14 @@ void Zombie::PickRandomSpeed()
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_FISHERMAN)
 	{
 		mVelX = RandRangeFloat(0.24f, 0.30f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_SCARECROW)
+	{
+		mVelX = RandRangeFloat(0.24f, 0.30f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_DLC_LEAFBLOWER)
+	{
+		mVelX = RandRangeFloat(0.40f, 0.52f);
 	}
 
 	if (mApp && mApp->mIs95Mode && !mApp->IsIZombieLevel())
@@ -3980,6 +4000,10 @@ void Zombie::SetupReanimForLostArm(unsigned int theDamageFlags)
 		ReanimShowTrack("Zombie_disco_outerarm_lower", RENDER_GROUP_HIDDEN);
 		ReanimShowTrack("Zombie_disco_outerhand", RENDER_GROUP_HIDDEN);
 		break;
+	case ZombieType::ZOMBIE_DLC_SCARECROW:
+		ReanimShowPrefix("zombie_scarecrow_outerarm_lower", RENDER_GROUP_HIDDEN);
+		ReanimShowPrefix("zombie_scarecrow_outerarm_hand", RENDER_GROUP_HIDDEN);
+		break;
 	default:
 		ReanimShowPrefix("Zombie_outerarm_lower", RENDER_GROUP_HIDDEN);
 		ReanimShowPrefix("Zombie_outerarm_hand", RENDER_GROUP_HIDDEN);
@@ -4088,6 +4112,12 @@ void Zombie::SetupReanimForLostArm(unsigned int theDamageFlags)
 				GetTrackPosition("Zombie_phantom_outerarm_lower", aPosX, aPosY);
 			ReanimShowPrefix("Zombie_phantom_outerarm_lower", RENDER_GROUP_HIDDEN);
 			ReanimShowPrefix("Zombie_phantom_outerarm_hand", RENDER_GROUP_HIDDEN);
+			break;
+		case ZombieType::ZOMBIE_DLC_SCARECROW:
+			if (aBodyReanim->TrackExists("zombie_scarecrow_outerarm_lower"))
+				GetTrackPosition("zombie_scarecrow_outerarm_lower", aPosX, aPosY);
+			ReanimShowPrefix("zombie_scarecrow_outerarm_lower", RENDER_GROUP_HIDDEN);
+			ReanimShowPrefix("zombie_scarecrow_outerarm_hand", RENDER_GROUP_HIDDEN);
 			break;
 		default:
 			GetTrackPosition("Zombie_outerarm_lower", aPosX, aPosY);
@@ -8634,6 +8664,7 @@ Zombie::~Zombie()
 bool Zombie::CanBeChilled()
 {
 	if (mZombieType == ZombieType::ZOMBIE_ZAMBONI || IsBobsledTeamWithSled() ||
+		mZombieType == ZombieType::ZOMBIE_DLC_SCARECROW ||
 		(mZombieType == ZombieType::ZOMBIE_DLC_ICEBLOCK && mHelmHealth > 0))
 		return false;
 

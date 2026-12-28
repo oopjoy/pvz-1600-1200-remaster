@@ -167,7 +167,7 @@ SeedChooserScreen::SeedChooserScreen()
 	mDlcTabButton->mParentWidget = this;
 	mDlcTabButton->mTextOffsetY = 1;
 	const bool aAllowDlcSeeds =
-		(mApp->mGameMode >= GameMode::GAMEMODE_CHALLENGE_DLC_FOREST && mApp->mGameMode <= GameMode::GAMEMODE_CHALLENGE_DLC_SHRINK_RAY) ||
+		(mApp->mGameMode >= GameMode::GAMEMODE_CHALLENGE_DLC_FOREST && mApp->mGameMode <= GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT) ||
 		mApp->mIs95Mode || mApp->mIsRandomMode || mApp->mIsBetaMode;
 	if (!aAllowDlcSeeds)
 	{
@@ -206,7 +206,7 @@ SeedChooserScreen::SeedChooserScreen()
 		aChosenSeed.mImitaterType = SEED_NONE;
 		aChosenSeed.mCrazyDavePicked = false;
 	}
-	for (int i = 0; i < 16; ++i)
+	for (int i = 0; i < 20; ++i)
 	{
 		SeedType aSeedType = static_cast<SeedType>(static_cast<int>(SeedType::SEED_DLC_FIREPEA) + i);
 		ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
@@ -338,7 +338,7 @@ void SeedChooserScreen::GetSeedPositionInChooser(int theIndex, int& x, int& y)
 		x = mImitaterButton->mX;
 		y = mImitaterButton->mY;
 	}
-	else if (theIndex >= SEED_DLC_FIREPEA && theIndex <= SEED_DLC_ICEQUEENPEA)
+	else if (theIndex >= SEED_DLC_FIREPEA && theIndex <= SEED_DLC_LEMONNADE)
 	{
 		int aIdx = theIndex - SEED_DLC_FIREPEA;
 		int aRow = aIdx / 8;
@@ -409,7 +409,7 @@ void SeedChooserScreen::Draw(Graphics* g)
 
 	if (mChooserSubPage == 1)
 	{
-		for (int i = 0; i < 16; ++i)
+		for (int i = 0; i < 20; ++i)
 		{
 			SeedType aSeedShadow = static_cast<SeedType>(static_cast<int>(SeedType::SEED_DLC_FIREPEA) + i);
 			Plant::PreloadPlantResources(aSeedShadow);
@@ -421,8 +421,8 @@ void SeedChooserScreen::Draw(Graphics* g)
 		}
 		const bool aIsZhNote = (PvzpStringTranslate("[COST]") != "Cost");
 		const char* aNote = aIsZhNote
-			? "DLC 扩展植物（共 16 种）\n点击卡片加入卡槽，点下方按钮切回原版植物"
-			: "DLC Expansion Plants (16)\nClick to add to bank; click button below for Vanilla";
+			? "DLC 扩展植物（共 20 种）\n点击卡片加入卡槽，点下方按钮切回原版植物"
+			: "DLC Expansion Plants (20)\nClick to add to bank; click button below for Vanilla";
 		PvzpDrawStringWrapped(g, aNote, Rect(26, 365, 415, 100), Sexy::FONT_BRIANNETOD12, Color(240, 230, 190), DS_ALIGN_LEFT);
 	}
 	else
@@ -490,13 +490,13 @@ void SeedChooserScreen::Draw(Graphics* g)
 	};
 	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
 		aDrawChooserSeed(aSeedType, false);
-	for (int i = 0; i < 16; ++i)
+	for (int i = 0; i < 20; ++i)
 		aDrawChooserSeed(static_cast<SeedType>(static_cast<int>(SeedType::SEED_DLC_FIREPEA) + i), true);
 
 	mImitaterButton->Draw(g);
 	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEED_TYPES; aSeedType = (SeedType)(aSeedType + 1))
 	{
-		if (aSeedType >= NUM_SEEDS_IN_CHOOSER && (aSeedType < SEED_DLC_FIREPEA || aSeedType > SEED_DLC_ICEQUEENPEA))
+		if (aSeedType >= NUM_SEEDS_IN_CHOOSER && (aSeedType < SEED_DLC_FIREPEA || aSeedType > SEED_DLC_LEMONNADE))
 			continue;
 		ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
 		ChosenSeedState aSeedState = aChosenSeed.mSeedState;
@@ -614,7 +614,7 @@ void SeedChooserScreen::Update()
 
 	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEED_TYPES; aSeedType = (SeedType)(aSeedType + 1))
 	{
-		if (aSeedType >= NUM_SEEDS_IN_CHOOSER && (aSeedType < SEED_DLC_FIREPEA || aSeedType > SEED_DLC_ICEQUEENPEA))
+		if (aSeedType >= NUM_SEEDS_IN_CHOOSER && (aSeedType < SEED_DLC_FIREPEA || aSeedType > SEED_DLC_LEMONNADE))
 			continue;
 		if (mApp->HasSeedType(aSeedType))
 		{
@@ -811,7 +811,7 @@ void SeedChooserScreen::PickRandomSeeds()
 	}
 	for (SeedType aSeedFlying = SEED_PEASHOOTER; aSeedFlying < NUM_SEED_TYPES; aSeedFlying = (SeedType)(aSeedFlying + 1))
 	{
-		if (aSeedFlying >= NUM_SEEDS_IN_CHOOSER && (aSeedFlying < SEED_DLC_FIREPEA || aSeedFlying > SEED_DLC_ICEQUEENPEA))
+		if (aSeedFlying >= NUM_SEEDS_IN_CHOOSER && (aSeedFlying < SEED_DLC_FIREPEA || aSeedFlying > SEED_DLC_LEMONNADE))
 			continue;
 		LandFlyingSeed(mChosenSeeds[aSeedFlying]);
 	}
@@ -884,7 +884,7 @@ SeedType SeedChooserScreen::SeedHitTest(int x, int y)
 		};
 		for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEEDS_IN_CHOOSER; aSeedType = (SeedType)(aSeedType + 1))
 			if (aHitOne(aSeedType, false)) return aSeedType;
-		for (int i = 0; i < 16; ++i)
+		for (int i = 0; i < 20; ++i)
 		{
 			SeedType aSeedType = static_cast<SeedType>(static_cast<int>(SeedType::SEED_DLC_FIREPEA) + i);
 			if (aHitOne(aSeedType, true)) return aSeedType;
@@ -897,7 +897,7 @@ SeedType SeedChooserScreen::FindSeedInBank(int theIndexInBank)
 {
 	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEED_TYPES; aSeedType = (SeedType)(aSeedType + 1))
 	{
-		if (aSeedType >= NUM_SEEDS_IN_CHOOSER && (aSeedType < SEED_DLC_FIREPEA || aSeedType > SEED_DLC_ICEQUEENPEA))
+		if (aSeedType >= NUM_SEEDS_IN_CHOOSER && (aSeedType < SEED_DLC_FIREPEA || aSeedType > SEED_DLC_LEMONNADE))
 			continue;
 		if (mApp->HasSeedType(aSeedType))
 		{
@@ -1100,7 +1100,7 @@ void SeedChooserScreen::MouseDown(int x, int y, int theClickCount)
 	{
 		for (int i = 0; i < NUM_SEED_TYPES; i++)
 		{
-			if (i >= NUM_SEEDS_IN_CHOOSER && (i < SEED_DLC_FIREPEA || i > SEED_DLC_ICEQUEENPEA))
+			if (i >= NUM_SEEDS_IN_CHOOSER && (i < SEED_DLC_FIREPEA || i > SEED_DLC_LEMONNADE))
 				continue;
 			LandFlyingSeed(mChosenSeeds[i]);
 		}
@@ -1212,7 +1212,7 @@ void SeedChooserScreen::CloseSeedChooser()
 	for (int anIndex = 0; anIndex < mBoard->mSeedBank->mNumPackets; anIndex++)
 	{
 		SeedType aSeedType = FindSeedInBank(anIndex);
-		if (aSeedType >= SeedType::SEED_DLC_FIREPEA && aSeedType <= SeedType::SEED_DLC_ICEQUEENPEA)
+		if (aSeedType >= SeedType::SEED_DLC_FIREPEA && aSeedType <= SeedType::SEED_DLC_LEMONNADE)
 			Plant::PreloadPlantResources(aSeedType);
 		ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
 		SeedPacket& aSeedPacket = mBoard->mSeedBank->mSeedPackets[anIndex];
@@ -1251,7 +1251,7 @@ void SeedChooserScreen::UpdateAfterPurchase()
 {
 	for (SeedType aSeedType = SEED_PEASHOOTER; aSeedType < NUM_SEED_TYPES; aSeedType = (SeedType)(aSeedType + 1))
 	{
-		if (aSeedType >= NUM_SEEDS_IN_CHOOSER && (aSeedType < SEED_DLC_FIREPEA || aSeedType > SEED_DLC_ICEQUEENPEA))
+		if (aSeedType >= NUM_SEEDS_IN_CHOOSER && (aSeedType < SEED_DLC_FIREPEA || aSeedType > SEED_DLC_LEMONNADE))
 			continue;
 		ChosenSeed& aChosenSeed = mChosenSeeds[aSeedType];
 		if (aChosenSeed.mSeedState == SEED_IN_BANK)

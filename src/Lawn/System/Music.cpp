@@ -112,7 +112,9 @@ bool Music::IsDlcOggTune(MusicTune theTune)
 		theTune == MusicTune::MUSIC_TUNE_DLC_ALLPOOL ||
 		theTune == MusicTune::MUSIC_TUNE_DLC_HIGHGROUND ||
 		theTune == MusicTune::MUSIC_TUNE_DLC_COLOSSEUM ||
-		theTune == MusicTune::MUSIC_TUNE_DLC_STORMY_FOREST;
+		theTune == MusicTune::MUSIC_TUNE_DLC_STORMY_FOREST ||
+		theTune == MusicTune::MUSIC_TUNE_DLC_BLOOD_MOON ||
+		theTune == MusicTune::MUSIC_TUNE_DLC_FROZEN_WOODS;
 }
 
 bool Music::LoadDlcOggMusic(MusicFile theMusicFile, const char* theFileName)
@@ -485,6 +487,30 @@ void Music::PlayMusic(MusicTune theMusicTune, int theOffset, int theDrumsOffset)
 		}
 		break;
 
+	case MusicTune::MUSIC_TUNE_DLC_BLOOD_MOON:
+		if (LoadDlcOggMusic(MusicFile::MUSIC_FILE_DLC_BLOOD_MOON, "BrainDrain.ogg"))
+		{
+			mCurMusicFileMain = MusicFile::MUSIC_FILE_DLC_BLOOD_MOON;
+			PlayFromOffset(mCurMusicFileMain, 0, 1.0);
+		}
+		else
+		{
+			PlayMusic(MusicTune::MUSIC_TUNE_NIGHT_MOONGRAINS, -1, -1);
+		}
+		break;
+
+	case MusicTune::MUSIC_TUNE_DLC_FROZEN_WOODS:
+		if (LoadDlcOggMusic(MusicFile::MUSIC_FILE_DLC_FROZEN_WOODS, "FrostySepulchers.ogg"))
+		{
+			mCurMusicFileMain = MusicFile::MUSIC_FILE_DLC_FROZEN_WOODS;
+			PlayFromOffset(mCurMusicFileMain, 0, 1.0);
+		}
+		else
+		{
+			PlayMusic(MusicTune::MUSIC_TUNE_NIGHT_MOONGRAINS, -1, -1);
+		}
+		break;
+
 	default:
 		PVZP_ASSERT(false);
 		break;
@@ -732,6 +758,12 @@ void Music::StartGameMusic()
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_STORMY_FOREST ||
 			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_LIGHTNING_STORM)
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_STORMY_FOREST);
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_BLOOD_MOON ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_METEOR_NIGHT)
+		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_BLOOD_MOON);
+	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_FROZEN_WOODS ||
+			 mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_DLC_BEE_SWARM)
+		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_DLC_FROZEN_WOODS);
 	else if (mApp->IsFinalBossLevel())
 		MakeSureMusicIsPlaying(MusicTune::MUSIC_TUNE_FINAL_BOSS_BRAINIAC_MANIAC);
 	else if (mApp->IsWallnutBowlingLevel() || mApp->IsWhackAZombieLevel() || mApp->IsLittleTroubleLevel() || mApp->IsBungeeBlitzLevel() ||
