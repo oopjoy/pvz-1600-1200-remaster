@@ -4908,9 +4908,10 @@ void Plant::DoSpecial()
 		{
 			if (!aZombie || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
 				continue;
-			if (std::abs(aZombie->mRow - mRow) <= 1 && std::fabs(aZombie->mPosX - static_cast<float>(mX)) < 140.0f)
+			if (std::abs(aZombie->mRow - mRow) <= 1 && std::fabs(aZombie->mPosX - static_cast<float>(mX)) < 140.0f &&
+				aZombie->EffectedByDamage(3U))
 			{
-				if (aZombie->mZombieType == ZombieType::ZOMBIE_IMP)
+				if (aZombie->mZombieType == ZombieType::ZOMBIE_IMP && !mApp->IsIZombieLevel())
 				{
 					aZombie->DieWithLoot();
 				}
@@ -4937,7 +4938,8 @@ void Plant::DoSpecial()
 		{
 			if (!aZombie || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled)
 				continue;
-			if (std::abs(aZombie->mRow - mRow) <= 1 && std::fabs(aZombie->mPosX - static_cast<float>(mX)) < 155.0f)
+			if (std::abs(aZombie->mRow - mRow) <= 1 && std::fabs(aZombie->mPosX - static_cast<float>(mX)) < 155.0f &&
+				aZombie->EffectedByDamage(3U))
 			{
 				aZombie->TakeDamage(900, 1U << DamageFlags::DAMAGE_BYPASSES_SHIELD);
 				if (!aZombie->mDead && !aZombie->IsDeadOrDying())

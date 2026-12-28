@@ -4860,7 +4860,7 @@ void Zombie::UpdateActions()
 		UpdateZombieSnorkel();
 	}
 	if (mZombieType == ZombieType::ZOMBIE_DLC_FISHERMAN && !IsDeadOrDying() && !mMindControlled &&
-		!mIsEating && mIceTrapCounter <= 0 && mButteredCounter <= 0 && mPosX < 740.0f)
+		!mApp->IsIZombieLevel() && !mIsEating && mIceTrapCounter <= 0 && mButteredCounter <= 0 && mPosX < 740.0f)
 	{
 		if (mPhaseCounter > 0)
 		{
@@ -4878,7 +4878,13 @@ void Zombie::UpdateActions()
 				if (aPlant->mSeedType == SeedType::SEED_COBCANNON || aPlant->mSeedType == SeedType::SEED_DLC_GHOSTPEPPER ||
 					aPlant->mSeedType == SeedType::SEED_SPIKEWEED || aPlant->mSeedType == SeedType::SEED_SPIKEROCK ||
 					aPlant->mSeedType == SeedType::SEED_LILYPAD || aPlant->mSeedType == SeedType::SEED_FLOWERPOT ||
-					aPlant->mSeedType == SeedType::SEED_PUMPKINSHELL)
+					aPlant->mSeedType == SeedType::SEED_PUMPKINSHELL || aPlant->mSeedType == SeedType::SEED_CHERRYBOMB ||
+					aPlant->mSeedType == SeedType::SEED_JALAPENO || aPlant->mSeedType == SeedType::SEED_DOOMSHROOM ||
+					aPlant->mSeedType == SeedType::SEED_ICESHROOM || aPlant->mSeedType == SeedType::SEED_SQUASH ||
+					aPlant->mSeedType == SeedType::SEED_POTATOMINE || aPlant->mSeedType == SeedType::SEED_GRAVEBUSTER ||
+					aPlant->mSeedType == SeedType::SEED_INSTANT_COFFEE || aPlant->mSeedType == SeedType::SEED_DLC_CHILLYPEPPER ||
+					aPlant->mSeedType == SeedType::SEED_DLC_HURRIKALE || aPlant->mSeedType == SeedType::SEED_DLC_SHRINKINGVIOLET ||
+					aPlant->mSeedType == SeedType::SEED_DLC_LEMONNADE)
 					continue;
 				if (static_cast<float>(aPlant->mX) < mPosX && aPlant->mPlantCol > aBestCol)
 				{
@@ -4893,9 +4899,11 @@ void Zombie::UpdateActions()
 				PlantsOnLawn aDstLawn{};
 				if (aDstCol < MAX_GRID_SIZE_X)
 					mBoard->GetPlantsOnLawn(aDstCol, mRow, &aDstLawn);
-				if (aDstCol < MAX_GRID_SIZE_X && aDstLawn.mNormalPlant == nullptr &&
-					mBoard->mGridSquareType[aDstCol][mRow] != GridSquareType::GRIDSQUARE_POOL &&
-					mBoard->mGridSquareType[aDstCol][mRow] != GridSquareType::GRIDSQUARE_NONE)
+				const bool aCanPull = (aDstCol < MAX_GRID_SIZE_X &&
+					aDstLawn.mNormalPlant == nullptr &&
+					aDstLawn.mPumpkinPlant == nullptr &&
+					mBoard->CanPlantAt(aDstCol, mRow, aHookTarget->mSeedType) == PlantingReason::PLANTING_OK);
+				if (aCanPull)
 				{
 					aHookTarget->mPlantCol = aDstCol;
 					aHookTarget->mX = mBoard->GridToPixelX(aDstCol, mRow);
@@ -4904,10 +4912,13 @@ void Zombie::UpdateActions()
 				}
 				else
 				{
-					aHookTarget->mPlantHealth -= 120;
-					aHookTarget->mEatenFlashCountdown = 25;
-					if (aHookTarget->mPlantHealth <= 0)
-						aHookTarget->Die();
+					Plant* aDmgTarget = mBoard->GetTopPlantAt(aHookTarget->mPlantCol, mRow, PlantPriority::TOPPLANT_EATING_ORDER);
+					if (!aDmgTarget)
+						aDmgTarget = aHookTarget;
+					aDmgTarget->mPlantHealth -= 120;
+					aDmgTarget->mEatenFlashCountdown = 25;
+					if (aDmgTarget->mPlantHealth <= 0)
+						aDmgTarget->Die();
 				}
 			}
 		}
@@ -7653,16 +7664,16 @@ void Zombie::EatPlant(Plant* thePlant)
 
 	thePlant->mPlantHealth -= aEatDamage;
 	thePlant->mRecentlyEatenCountdown = 50;
-	if (thePlant->mSeedType == SeedType::SEED_DLC_ICENUT && !mApp->IsIZombieLevel() && !IsDeadOrDying())
+	if (thePlant->mSeedType == SeedType::SEED_DLC_ICENUT && !mApp->IsIZombieLevel() && !IsDeadOrDying() && !mMindControlled)
 	{
 		ApplyChill(false);
 		TakeDamage(5, 0U);
 	}
-	else if (thePlant->mSeedType == SeedType::SEED_DLC_VINENUT && !mApp->IsIZombieLevel() && !IsDeadOrDying())
+	else if (thePlant->mSeedType == SeedType::SEED_DLC_VINENUT && !mApp->IsIZombieLevel() && !IsDeadOrDying() && !mMindControlled)
 	{
 		TakeDamage(25, 0U);
 	}
-	if (mApp->mIsBetaMode && !mApp->IsIZombieLevel() && !IsDeadOrDying())
+	if (mApp->mIsBetaMode && !mApp->IsIZombieLevel() && !IsDeadOrDying() && !mMindControlled)
 	{
 		if (thePlant->mSeedType == SeedType::SEED_WALLNUT)
 			TakeDamage(12, 0U);
@@ -8378,6 +8389,8 @@ void Zombie::DropHelm(unsigned int theDamageFlags)
 	}
 	else if (mZombieType == ZombieType::ZOMBIE_DLC_GLADIANTUAR)
 	{
+		if (aHelmReanim && aHelmReanim->TrackExists("anim_helmet"))
+			GetTrackPosition("anim_helmet", aPosX, aPosY);
 		ReanimShowPrefix("anim_helmet", RENDER_GROUP_HIDDEN);
 		aEffect = ParticleEffect::PARTICLE_ZOMBIE_PAIL;
 	}

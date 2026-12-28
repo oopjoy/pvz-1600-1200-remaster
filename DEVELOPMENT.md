@@ -38,7 +38,7 @@
 | 目录 | 文件数 | 体积 | 作用说明 |
 | :--- | ---: | ---: | :--- |
 | `hd2x/images/` | `314` | `40.35 MiB` | `2×` 场景、UI、精修 SVG 渲染图、独立拆分缩略图（`challenge_thumbs/`、`survival_thumbs/`）与独立拆分卡框（`seeds/00~08`） |
-| `hd2x/reanim/` | `1,817` | `46.82 MiB` | **`100%` 全覆盖**（`136 / 136` 套活跃 `.reanim` 骨骼部件全部 `2×` 化，`0` 缺口） |
+| `hd2x/reanim/` | `1,817` | `46.82 MiB` | **`100%` 全覆盖**（`144` 套原版 + `41` 套 DLC 共 `185` 套 `.reanim` 骨骼部件全部 `2×` 化，`0` 缺口） |
 | `hd2x/particles/` | `81` | `2.56 MiB` | **`100%` 全覆盖**的 `2×` 粒子贴图 |
 | `hd2x/data/` | `17` | `37.56 MiB` | `2×` 矢量重绘艺术字图集（切英文时改名暂存至 `hd2x/data_zh/`） |
 | `hd2x_mods/beta/` | `15` | `0.65 MiB` | **Beta 模式隔离热切换换皮层**（开启 Beta 模式时由 `GLInterface` 优先拦截加载） |
@@ -56,7 +56,7 @@
 | 管线类型 | 代表素材 | 具体工艺 |
 | :--- | :--- | :--- |
 | **1. 纯手写渐变 SVG** | `seeds.png`（9 格卡框）、`coinbank.png`（钱袋）、`Store_PriceTag.png`（价签）、`SelectorScreen_Store*.png`（商店钥匙/挂环/斜二侧透视标签牌） | 手写精确 SVG 路径 + `<linearGradient>` / `<radialGradient>`，通过 `resvg_py` 渲染至精确 `2×` 尺寸 |
-| **2. `vtracer` 纯 SVG 矢量化（方案 B / 高色深精描）** | **主界面 4 块木板** `SelectorScreen_WoodSign1~4`（`WoodSign2~3` 含 `_press`，`WoodSign4` 为独立新增 `2×`）；**MENU 面板 7 件套** `options_menuback`、`options_backtogamebutton0/2`、`options_checkbox0/1`、`options_sliderslot`、`options_sliderknob2`；**波浪脑花红旗** `FlagMeterParts.png` | 木板 1~3 与脑花旗从 **真 `1×` 原图** 起步：`2×/6× Lanczos` 加密网格 → `cv2.bilateralFilter` 保边去噪 → 调优 `vtracer`（`mode="spline"`, `corner_threshold=58~60`）→ 叠加手写对齐 SVG 挂杆/弹簧与 `fzse_gbk.ttf`；MENU 大石碑采用 `2× → vtracer(cp=8, ld=2)` + `2×` SSAA，4 个极小控件用 `4×` 网格精描防止尖角发软 |
+| **2. `vtracer` 纯 SVG 矢量化（方案 B / 高色深精描）** | **主界面 4 块木板** `SelectorScreen_WoodSign1~4`（`WoodSign2~3` 含 `_press`，`WoodSign4` 为独立新增 `2×`）；**MENU 面板 7 件套** `options_menuback`、`options_backtogamebutton0/2`、`options_checkbox0/1`、`options_sliderslot`、`options_sliderknob2`；**波浪脑花红旗** `FlagMeterParts.png` | 木板 1~3 与脑花旗从 **真 `1×` 原图** 起步：`2×/6× Lanczos` 加密网格 → `cv2.bilateralFilter` 保边去噪 → 调优 `vtracer`（`mode="spline"`, `corner_threshold=58~60`）→ 叠加手写对齐 SVG 挂杆/弹簧与开源矢量字体；MENU 大石碑采用 `2× → vtracer(cp=8, ld=2)` + `2×` SSAA，4 个极小控件用 `4×` 网格精描防止尖角发软 |
 | **3. 原生 `2×` 场景 + 骨骼拼装（独立单图）** | `hd2x/images/challenge_thumbs/`（含僵王博士的复仇、飞贼闪击战、我是僵尸、坚果保龄球极限、随机传送带等）、`hd2x/images/survival_thumbs/`（全 11 格） | 废弃原版长横条图集硬超分，改用 `2×` 原生场景底图 + `.reanim` 高清骨骼部件 `4×` 超采样合成独立单图，C++ 侧按关卡枚举动态加载覆盖 |
 | **4. AI 超分（RGB/Alpha 分离）** | `hd2x/reanim/`（1,817 张）、`hd2x/images/` 常规手绘场景与植物/僵尸 | 迭代边缘延拓 + 16px 边距 → `realesrgan-x4plus` 仅处理 RGB → 独立 `2×` Lanczos Alpha（杜绝半透明黑边），并修复 `Zombie_boss_neck.png`、`Credits_wearetheundead.png`、`Zen_GoldToolReticle.png` 等透明遮罩 |
 | **5. 纯数学 `2×` Lanczos** | `hd2x/particles/`（81 张）、软光效与极小颗粒 | 边缘延拓 + 纯 `2×` Lanczos（零 AI 脑补、零硬边光晕） |
@@ -125,7 +125,7 @@
     - `GAMEMODE_CHALLENGE_BOBSLED_EXTREME`（冰河雪橇极限，40 波，泳池 4 路永久冰道 + 冰车/雪橇/海豚/巨人，`31_bobsled_extreme.png`）；
     - `GAMEMODE_CHALLENGE_AIR_RAID_EXTREME`（气球大空袭强化，30 波，浓雾 + 气球/蹦极/梯子/小丑，`32_air_raid_extreme.png`）；
     - `GAMEMODE_CHALLENGE_DLC_FOREST` / `DLC_SNOWY_FOREST` / `DLC_HALLOWEEN` / `DLC_ALLPOOL` / `DLC_HIGHGROUND`（5 张隔离于 `hd2x_mods/dlc/` 的 `2800×1200` 2× 地图关，各 30 波，配 5 首独立 OGG 配乐，缩略图 `33..37`；全泳池预放 6 睡莲 + 6 泳池清洁车，夜间高台原生 `GRIDSQUARE_HIGH_GROUND` + 开局提示）；
-    - Page 3 DLC 2.0 扩展包（`mRow = 8..11`，已启用 `1/3 → 2/3 → 3/3` 三页循环、`mChallengeRecords[160]` 兼容扩容与缩略图上限 `128`，已完结 12 关：`DLC_COLOSSEUM` / `DLC_STORMY_FOREST` / `DLC_LIGHTNING_STORM` / `DLC_SHRINK_RAY` / `DLC_BLOOD_MOON` / `DLC_FROZEN_WOODS` / `DLC_BEE_SWARM` / `DLC_METEOR_NIGHT` / `DLC_CHECKMATE` / `DLC_MIRROR_LAWN` / `DLC_VOLT_MORTAR` / `DLC_CHAMPIONS_CUP`，缩略图 `45..56`；新增 6 张 `2800×1200` 背景 + 6 首独立 OGG BGM；累计 `24` 种 `2×` DLC 植物接入图鉴 `DLC 植物 (24)` 与选卡 3 满行，累计 `15` 种 `2×` DLC 僵尸接入图鉴 `DLC 僵尸 (15)` 3 满行；`hd2x_mods/dlc/reanim_2x/` 共 `619` 张 `2×` 超分覆写）。
+    - Page 3 DLC 2.0 扩展包（`mRow = 8..10`，已启用 `1/3 → 2/3 → 3/3` 三页循环、`mChallengeRecords[160]` 尾部 `PVZ2` 扩展块兼容持久化与缩略图上限 `128`，已完结 12 关：`DLC_COLOSSEUM` / `DLC_STORMY_FOREST` / `DLC_LIGHTNING_STORM` / `DLC_SHRINK_RAY` / `DLC_BLOOD_MOON` / `DLC_FROZEN_WOODS` / `DLC_BEE_SWARM` / `DLC_METEOR_NIGHT` / `DLC_CHECKMATE` / `DLC_MIRROR_LAWN` / `DLC_VOLT_MORTAR` / `DLC_CHAMPIONS_CUP`，缩略图 `45..56`；新增 6 张 `2800×1200` 背景 + 6 首独立 OGG BGM；累计 `24` 种 `2×` DLC 植物接入图鉴 `DLC 植物 (24)` 与选卡 3 满行，累计 `15` 种 `2×` DLC 僵尸接入图鉴 `DLC 僵尸 (15)` 3 满行；`hd2x_mods/dlc/reanim_2x/` 共 `619` 张 `2×` 超分覆写）。
 
 ---
 

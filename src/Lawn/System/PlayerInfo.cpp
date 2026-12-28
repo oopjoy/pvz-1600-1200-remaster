@@ -173,6 +173,26 @@ void PlayerInfo::SyncDetails(DataSync& theSync)
 			uint8_t aZombatarCreatedBefore = 0;
 			theSync.SyncUInt8(aZombatarCreatedBefore);
 			mZombatarCreatedBefore = aZombatarCreatedBefore ? 1 : 0;
+
+			try
+			{
+				uint32_t aExtMagic = 0;
+				theSync.SyncUInt32(aExtMagic);
+				if (aExtMagic == 0x50565A32u)
+				{
+					uint32_t aExtraCount = 0;
+					theSync.SyncUInt32(aExtraCount);
+					const uint32_t aReadCount = (aExtraCount < 60u) ? aExtraCount : 60u;
+					for (uint32_t i = 0; i < aReadCount; ++i)
+					{
+						theSync.SyncUInt32(mChallengeRecords[100 + i]);
+					}
+				}
+			}
+			catch (DataReaderException&)
+			{
+				// Legacy save without extended challenge records; leave [100..159] zeroed.
+			}
 		}
 		catch (DataReaderException&)
 		{
@@ -212,6 +232,15 @@ void PlayerInfo::SyncDetails(DataSync& theSync)
 	uint8_t aZombatarCreatedBefore = mZombatarCreatedBefore ? 1 : 0;
 	theSync.SyncUInt8(aZombatarCreatedBefore);
 	mZombatarCreatedBefore = aZombatarCreatedBefore;
+
+	uint32_t aExtMagic = 0x50565A32u;
+	uint32_t aExtraCount = 60u;
+	theSync.SyncUInt32(aExtMagic);
+	theSync.SyncUInt32(aExtraCount);
+	for (int i = 0; i < 60; ++i)
+	{
+		theSync.SyncUInt32(mChallengeRecords[100 + i]);
+	}
 }
 
 void PlayerInfo::LoadDetails()

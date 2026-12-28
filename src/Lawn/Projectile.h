@@ -77,7 +77,7 @@ public:
 	// Transient runtime-only fields for 95-Edition & DLC mechanics (not serialized)
 	bool                    mIs95IceFire = false;
 	int32_t                 mPierceCount = 0;
-	ZombieID                mHitZombieIDs[16] = {};
+	ZombieID                mHitZombieIDs[25] = {};
 
 public:
 	Projectile();

@@ -90,7 +90,7 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 	mTargetZombieID = ZombieID::ZOMBIEID_NULL;
 	mIs95IceFire = false;
 	mPierceCount = 0;
-	for (int i = 0; i < 16; ++i)
+	for (int i = 0; i < 25; ++i)
 		mHitZombieIDs[i] = ZombieID::ZOMBIEID_NULL;
 	mOnHighGround = mBoard->mGridSquareType[aGridX][theRow] == GridSquareType::GRIDSQUARE_HIGH_GROUND;
 	if (mBoard->StageHasRoof() && theX < 480)
@@ -285,7 +285,7 @@ Zombie* Projectile::FindCollisionTarget()
 			{
 				const ZombieID aZid = static_cast<ZombieID>(mBoard->mZombies.DataArrayGetID(aZombie));
 				bool aAlreadyHit = false;
-				const int aLim = std::min(mPierceCount, 16);
+				const int aLim = std::min(mPierceCount, 25);
 				for (int hi = 0; hi < aLim; ++hi)
 				{
 					if (mHitZombieIDs[hi] == aZid)
@@ -1053,7 +1053,7 @@ void Projectile::DoImpact(Zombie* theZombie)
 	}
 
 	if ((mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA ||
-		 mProjectileType == ProjectileType::PROJECTILE_DLC_PLASMA_PEA) && theZombie && mPierceCount < 16)
+		 mProjectileType == ProjectileType::PROJECTILE_DLC_PLASMA_PEA) && theZombie && mPierceCount < 25)
 	{
 		mHitZombieIDs[mPierceCount] = static_cast<ZombieID>(mBoard->mZombies.DataArrayGetID(theZombie));
 		mPierceCount++;
