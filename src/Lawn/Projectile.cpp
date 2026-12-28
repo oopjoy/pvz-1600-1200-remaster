@@ -52,7 +52,8 @@ constinit const ProjectileDefinition gProjectileDefinition[] = {
 	{ .mProjectileType = ProjectileType::PROJECTILE_COBBIG, .mImageRow = 0, .mDamage = 300 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_BUTTER, .mImageRow = 0, .mDamage = 40 },
 	{ .mProjectileType = ProjectileType::PROJECTILE_ZOMBIE_PEA, .mImageRow = 0, .mDamage = 20 },
-	{ .mProjectileType = ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA, .mImageRow = 0, .mDamage = 20 }
+	{ .mProjectileType = ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA, .mImageRow = 0, .mDamage = 20 },
+	{ .mProjectileType = ProjectileType::PROJECTILE_DLC_PLASMA_PEA, .mImageRow = 0, .mDamage = 25 }
 };
 
 Projectile::Projectile()
@@ -143,6 +144,15 @@ void Projectile::ProjectileInitialize(int theX, int theY, int theRenderOrder, in
 		aElecReanim->mLoopType = ReanimLoopType::REANIM_LOOP;
 		aElecReanim->mAnimRate = 24.0f;
 		AttachReanim(mAttachmentID, aElecReanim, -18.0f, -18.0f);
+		break;
+	}
+	case ProjectileType::PROJECTILE_DLC_PLASMA_PEA:
+	{
+		Reanimation* aPlasmaReanim = mApp->AddReanimation(0.0f, 0.0f, 0, ReanimationType::REANIM_DLC_PLASMA_ORB);
+		aPlasmaReanim->SetPosition(mPosX - 18.0f, mPosY - 18.0f);
+		aPlasmaReanim->mLoopType = ReanimLoopType::REANIM_LOOP;
+		aPlasmaReanim->mAnimRate = 24.0f;
+		AttachReanim(mAttachmentID, aPlasmaReanim, -18.0f, -18.0f);
 		break;
 	}
 	case ProjectileType::PROJECTILE_COBBIG:
@@ -270,7 +280,8 @@ Zombie* Projectile::FindCollisionTarget()
 			}
 
 			if ((mProjectileType == ProjectileType::PROJECTILE_SPIKE && mMotionType != ProjectileMotion::MOTION_HOMING) ||
-				mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA)
+				mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA ||
+				mProjectileType == ProjectileType::PROJECTILE_DLC_PLASMA_PEA)
 			{
 				const ZombieID aZid = static_cast<ZombieID>(mBoard->mZombies.DataArrayGetID(aZombie));
 				bool aAlreadyHit = false;
@@ -888,7 +899,8 @@ void Projectile::DoImpact(Zombie* theZombie)
 	else if (theZombie)
 	{
 		unsigned int aDamageFlags = GetDamageFlags(theZombie);
-		if (mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA)
+		if (mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA ||
+			mProjectileType == ProjectileType::PROJECTILE_DLC_PLASMA_PEA)
 		{
 			aDamageFlags |= 2U; // bypass screen door / ladder shields
 		}
@@ -897,8 +909,12 @@ void Projectile::DoImpact(Zombie* theZombie)
 		{
 			theZombie->ApplyChill(false);
 		}
-		if (mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA)
+		if (mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA ||
+			mProjectileType == ProjectileType::PROJECTILE_DLC_PLASMA_PEA)
 		{
+			const Color aArcColor = (mProjectileType == ProjectileType::PROJECTILE_DLC_PLASMA_PEA)
+				? Color(215, 130, 255)
+				: Color(255, 240, 110);
 			int aArcCount = 0;
 			for (Zombie* aArcZ : mBoard->mZombies)
 			{
@@ -910,7 +926,7 @@ void Projectile::DoImpact(Zombie* theZombie)
 				{
 					aArcZ->TakeDamage(15, 2U);
 					if (PvzpParticleSystem* aArcFx = mApp->AddPvzpParticle(aArcZ->mPosX + 40.0f, aArcZ->mPosY + 50.0f, mRenderOrder + 1, ParticleEffect::PARTICLE_SNOWPEA_SPLAT))
-						aArcFx->OverrideColor(nullptr, Color(255, 240, 110));
+						aArcFx->OverrideColor(nullptr, aArcColor);
 					aArcCount++;
 				}
 			}
@@ -1036,7 +1052,8 @@ void Projectile::DoImpact(Zombie* theZombie)
 		}
 	}
 
-	if (mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA && theZombie && mPierceCount < 16)
+	if ((mProjectileType == ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA ||
+		 mProjectileType == ProjectileType::PROJECTILE_DLC_PLASMA_PEA) && theZombie && mPierceCount < 16)
 	{
 		mHitZombieIDs[mPierceCount] = static_cast<ZombieID>(mBoard->mZombies.DataArrayGetID(theZombie));
 		mPierceCount++;
@@ -1110,6 +1127,7 @@ void Projectile::Draw(Graphics* g)
 		break;
 	case ProjectileType::PROJECTILE_FIREBALL:
 	case ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA:
+	case ProjectileType::PROJECTILE_DLC_PLASMA_PEA:
 		aImage = nullptr;
 		break;
 	case ProjectileType::PROJECTILE_SPIKE:

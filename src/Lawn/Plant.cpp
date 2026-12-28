@@ -5020,8 +5020,10 @@ void Plant::Fire(Zombie* theTargetZombie, int theRow, PlantWeapon thePlantWeapon
 		aProjectileType = ProjectileType::PROJECTILE_FIREBALL;
 		break;
 	case SeedType::SEED_DLC_ELECTRICPEA:
-	case SeedType::SEED_DLC_PLASMAPEA:
 		aProjectileType = ProjectileType::PROJECTILE_DLC_ELECTRIC_PEA;
+		break;
+	case SeedType::SEED_DLC_PLASMAPEA:
+		aProjectileType = ProjectileType::PROJECTILE_DLC_PLASMA_PEA;
 		break;
 	case SeedType::SEED_PUFFSHROOM:
 	case SeedType::SEED_SCAREDYSHROOM:
@@ -5856,9 +5858,13 @@ void Plant::PreloadPlantResources(SeedType theSeedType)
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_FIRE_PEA, true);
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_JALAPENO_FIRE, true);
 	}
-	else if (theSeedType == SeedType::SEED_DLC_ELECTRICPEA || theSeedType == SeedType::SEED_DLC_PLASMAPEA)
+	else if (theSeedType == SeedType::SEED_DLC_ELECTRICPEA)
 	{
 		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_ELECTRIC_ORB, true);
+	}
+	else if (theSeedType == SeedType::SEED_DLC_PLASMAPEA)
+	{
+		ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_DLC_PLASMA_ORB, true);
 	}
 	else if (Plant::IsNocturnal(theSeedType))
 	{

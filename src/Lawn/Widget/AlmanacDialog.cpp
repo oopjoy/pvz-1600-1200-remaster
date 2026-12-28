@@ -553,8 +553,8 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 			break;
 		case SeedType::SEED_DLC_PLASMAPEA:
 			aDescriptionName = aZhDlc
-				? "极速发射高能等离子球，穿透整行护盾并向邻行释放高压电弧，火力极为凶猛。\n\n{KEYWORD}伤害：{STAT}高速穿透 20 + 邻行电弧 15\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
-				: "Rapidly fires high-energy plasma orbs that pierce lanes and arc electricity to nearby rows.\n\n{KEYWORD}Damage: {STAT}Fast 20 Pierce + 15 Arc\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
+				? "极速发射高能等离子彗星弹，穿透整行护盾并向邻行释放紫罗兰电弧，火力极为凶猛。\n\n{KEYWORD}伤害：{STAT}高速穿透 25 + 邻行电弧 15\n{KEYWORD}来源：{STAT}PvZ DLC 扩展包"
+				: "Rapidly fires high-energy plasma comet orbs that pierce lanes and arc violet energy to nearby rows.\n\n{KEYWORD}Damage: {STAT}Fast 25 Pierce + 15 Arc\n{KEYWORD}Pack: {STAT}PvZ DLC Expansion";
 			break;
 		case SeedType::SEED_DLC_PEPPERPULT:
 			aDescriptionName = aZhDlc
