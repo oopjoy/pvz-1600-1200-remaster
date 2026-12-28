@@ -9533,6 +9533,9 @@ bool Board::StageHasFog()
 		!mApp->IsIZombieLevel() && !mApp->IsScaryPotterLevel() &&
 		!mApp->IsWallnutBowlingLevel() && !mApp->IsWhackAZombieLevel() &&
 		!mApp->IsSquirrelLevel() && !mApp->IsArtChallenge() &&
+		!mApp->IsSlotMachineLevel() && !mApp->IsLastStandLevel() &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST &&
 		!(mApp->mGameMode >= GameMode::GAMEMODE_CHALLENGE_DLC_FOREST && mApp->mGameMode <= GameMode::GAMEMODE_CHALLENGE_DLC_ALL_STARS) &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
 		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&

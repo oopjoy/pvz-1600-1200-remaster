@@ -2743,7 +2743,8 @@ void Plant::UpdateAbilities()
 			bool aFlungAny = false;
 			for (Zombie* aZombie : mBoard->mZombies)
 			{
-				if (!aZombie || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled || aZombie->IsFlying())
+				if (!aZombie || aZombie->mDead || aZombie->IsDeadOrDying() || aZombie->mMindControlled ||
+					aZombie->IsFlying() || !aZombie->EffectedByDamage(1U))
 					continue;
 				if (aZombie->mRow != mRow)
 					continue;
@@ -2755,6 +2756,7 @@ void Plant::UpdateAbilities()
 					{
 						aZombie->StopEating();
 						aZombie->mPosX = std::min(780.0f, aZombie->mPosX + 200.0f);
+						aZombie->mX = static_cast<int>(aZombie->mPosX);
 					}
 					aZombie->TakeDamage(60, 0U);
 					aFlungAny = true;
@@ -4700,6 +4702,7 @@ void Plant::DoSpecial()
 				}
 				else
 				{
+					aZombie->StopEating();
 					aZombie->mPosX = std::min(780.0f, aZombie->mPosX + 420.0f);
 					aZombie->mX = static_cast<int>(aZombie->mPosX);
 					aZombie->ApplyChill(false);

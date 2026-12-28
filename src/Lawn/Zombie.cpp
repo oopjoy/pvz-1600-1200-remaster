@@ -7431,7 +7431,7 @@ void Zombie::EatPlant(Plant* thePlant)
 		return;
 
 	int aEatDamage = DAMAGE_PER_EAT;
-	if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK)
+	if (mZombieType == ZombieType::ZOMBIE_DLC_LUMBERJACK && mShieldType == ShieldType::SHIELDTYPE_NONE)
 	{
 		aEatDamage = DAMAGE_PER_EAT * 2;
 	}
